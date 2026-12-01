@@ -1,0 +1,1472 @@
+{
+  "complete": true,
+  "missing": [],
+  "episodes": [
+    {
+      "id": "t001",
+      "task": "stack_blocks",
+      "phase": "train",
+      "collection": 0,
+      "layout_index": 6,
+      "cycle": 1,
+      "condition": "learn",
+      "actor": "/root/stack_t001",
+      "success": true,
+      "score": 100.0,
+      "decisions": 21,
+      "native_steps": 213,
+      "stop_reason": "native_terminated",
+      "tool_errors": {
+        "move": 1
+      },
+      "reflection_error": null,
+      "reflections": 1,
+      "memory_chars_before": 0,
+      "memory_chars_after": 1792,
+      "result": "episodes/t001/runs/stack_blocks__direct_memory_robodojo__0__1796140231/result.json",
+      "actor_outcome": {
+        "id": "/root/stack_t001",
+        "reported_success": true,
+        "reported_decisions": 21,
+        "reported_native_steps": 213,
+        "reported_stop_reason": "native_terminated",
+        "reflection_error": null,
+        "protocol_deviations_reported": null
+      },
+      "agent_finished": false,
+      "finish_correct": false,
+      "terminal_errors": {
+        "left": {
+          "position_m": 6.423878493415004e-05,
+          "orientation_rad": 1.6554987000445578e-06
+        },
+        "right": {
+          "position_m": 0.00021338890594122897,
+          "orientation_rad": 0.2652962487328738
+        }
+      },
+      "memory_text_before": "",
+      "memory_text_after": "- Success means all three differently textured blocks form a stable vertical stack, grippers release them, and both arms return toward their saved initial poses. This episode ended with native success during the final return rotation, before the commanded orientation tolerance was reached; do not treat pose arrival alone as proof of task completion. (1 successful episode)\n- Use calibrated head and wrist views to locate blocks and check alignment; infer new geometry from each scene rather than reusing positions. Top-down grasps with the fingers straddling a block and precision approaches worked for both moved blocks. (2 successful grasps)\n- Close while holding the grasp pose, then lift in a separate action and visually verify that the block follows. A measured opening near half despite a closed command indicated contact here, but the lift images confirmed possession. (2 successful grasp-and-lift checks)\n- Align the carried block over a stationary support, descend close to its top, open while holding position, and retract vertically before traveling away. Both placements remained stable during subsequent arm motions. (2 successful placements)\n- A high lateral approach toward the center failed because the next waypoint lacked an inverse-kinematics solution without a large joint jump. Lowering at the measured location, while keeping obstacle clearance, allowed the lateral approach to continue. Inspect the returned pose after any failed motion rather than assuming arrival. (1 failed high approach, 1 successful recovery)\n- One arm can perform both transfers while the other stays at its initial pose when reachability permits. After stacking, clear the tower, translate back toward the initial position, and restore orientation away from the blocks. (1 successful episode)",
+      "tokens": null
+    },
+    {
+      "id": "t002",
+      "task": "stack_blocks",
+      "phase": "train",
+      "collection": 0,
+      "layout_index": 4,
+      "cycle": 1,
+      "condition": "learn",
+      "actor": "/root/stack_operations/policy_t002",
+      "success": true,
+      "score": 100.0,
+      "decisions": 29,
+      "native_steps": 226,
+      "stop_reason": "native_terminated",
+      "tool_errors": {
+        "move": 1
+      },
+      "reflection_error": null,
+      "reflections": 1,
+      "memory_chars_before": 1792,
+      "memory_chars_after": 2267,
+      "result": "episodes/t002/runs/stack_blocks__direct_memory_robodojo__0__1796140755/result.json",
+      "actor_outcome": {
+        "id": "/root/stack_operations/policy_t002",
+        "reported_success": true,
+        "reported_decisions": 29,
+        "reported_native_steps": 226,
+        "reported_stop_reason": "native_terminated",
+        "reflection_error": null,
+        "protocol_deviations_reported": null
+      },
+      "agent_finished": false,
+      "finish_correct": false,
+      "terminal_errors": {
+        "left": {
+          "position_m": 7.450107061333942e-05,
+          "orientation_rad": 0.000302145620900205
+        },
+        "right": {
+          "position_m": 0.00021310635098088042,
+          "orientation_rad": 0.2770126048729743
+        }
+      },
+      "memory_text_before": "- Success means all three differently textured blocks form a stable vertical stack, grippers release them, and both arms return toward their saved initial poses. This episode ended with native success during the final return rotation, before the commanded orientation tolerance was reached; do not treat pose arrival alone as proof of task completion. (1 successful episode)\n- Use calibrated head and wrist views to locate blocks and check alignment; infer new geometry from each scene rather than reusing positions. Top-down grasps with the fingers straddling a block and precision approaches worked for both moved blocks. (2 successful grasps)\n- Close while holding the grasp pose, then lift in a separate action and visually verify that the block follows. A measured opening near half despite a closed command indicated contact here, but the lift images confirmed possession. (2 successful grasp-and-lift checks)\n- Align the carried block over a stationary support, descend close to its top, open while holding position, and retract vertically before traveling away. Both placements remained stable during subsequent arm motions. (2 successful placements)\n- A high lateral approach toward the center failed because the next waypoint lacked an inverse-kinematics solution without a large joint jump. Lowering at the measured location, while keeping obstacle clearance, allowed the lateral approach to continue. Inspect the returned pose after any failed motion rather than assuming arrival. (1 failed high approach, 1 successful recovery)\n- One arm can perform both transfers while the other stays at its initial pose when reachability permits. After stacking, clear the tower, translate back toward the initial position, and restore orientation away from the blocks. (1 successful episode)",
+      "memory_text_after": "- Success means three differently textured blocks form a stable vertical stack, both grippers release them, and both arms return to their saved initial positions and orientations. Native success occurred during the final return rotation in both episodes, before the requested orientation tolerance was reached; distinguish official termination from full pose arrival. (2 successful episodes)\n- Use calibrated head and wrist images to locate blocks and refine alignment from the current scene. Top-down grasps with open fingers straddling a block and precision final approaches worked with either arm. Do not reuse scene coordinates. (5 successful grasps)\n- Close while holding the grasp pose, then lift separately and visually confirm that the block follows. A measured gripper opening near half under a closed command supported contact, but the lift images established possession. (5 successful grasp-and-lift checks)\n- Align over the support, descend close to its top with precision control, open while holding position, and retract vertically before lateral travel. Inspect the stack again after retracting and during later motion. (4 stable stacking placements, 1 stable base relocation)\n- Cross-center lateral motion can stop at an inverse-kinematics limit before reaching the target. Read the actual returned pose and keep checking the held block. Lowering safely restored reachability once; in another episode, placing the held block on the clear central table as the new base and switching arms completed the task. Avoid assuming a failed move reached its goal. (2 failed approaches, 2 successful recoveries)\n- Choose a base reachable by the arms needed for the remaining blocks. One arm can do both stacking transfers when reach permits; relocating an outer block centrally with its nearby arm can make the other two transfers accessible to the opposite arm. (1 successful single-arm episode, 1 successful two-arm episode)\n- After release, clear the tower vertically, translate toward the saved initial position, then restore orientation away from the stack. Independent motions of separated arms can share a move, but grasp, lift, release, and retract need distinct actions with observations between them. (2 successful returns without disturbing the stack)",
+      "tokens": null
+    },
+    {
+      "id": "t003",
+      "task": "stack_blocks",
+      "phase": "train",
+      "collection": 0,
+      "layout_index": 1,
+      "cycle": 1,
+      "condition": "learn",
+      "actor": "/root/stack_operations/policy_t003",
+      "success": true,
+      "score": 100.0,
+      "decisions": 20,
+      "native_steps": 159,
+      "stop_reason": "native_terminated",
+      "tool_errors": {},
+      "reflection_error": null,
+      "reflections": 1,
+      "memory_chars_before": 2267,
+      "memory_chars_after": 2642,
+      "result": "episodes/t003/runs/stack_blocks__direct_memory_robodojo__0__1796141430/result.json",
+      "actor_outcome": {
+        "id": "/root/stack_operations/policy_t003",
+        "reported_success": true,
+        "reported_decisions": 20,
+        "reported_native_steps": 159,
+        "reported_stop_reason": "native_terminated",
+        "reflection_error": null,
+        "protocol_deviations_reported": null
+      },
+      "agent_finished": false,
+      "finish_correct": false,
+      "terminal_errors": {
+        "left": {
+          "position_m": 6.423878493415004e-05,
+          "orientation_rad": 1.6554987000445578e-06
+        },
+        "right": {
+          "position_m": 0.00021347021887919537,
+          "orientation_rad": 0.29554826712564963
+        }
+      },
+      "memory_text_before": "- Success means three differently textured blocks form a stable vertical stack, both grippers release them, and both arms return to their saved initial positions and orientations. Native success occurred during the final return rotation in both episodes, before the requested orientation tolerance was reached; distinguish official termination from full pose arrival. (2 successful episodes)\n- Use calibrated head and wrist images to locate blocks and refine alignment from the current scene. Top-down grasps with open fingers straddling a block and precision final approaches worked with either arm. Do not reuse scene coordinates. (5 successful grasps)\n- Close while holding the grasp pose, then lift separately and visually confirm that the block follows. A measured gripper opening near half under a closed command supported contact, but the lift images established possession. (5 successful grasp-and-lift checks)\n- Align over the support, descend close to its top with precision control, open while holding position, and retract vertically before lateral travel. Inspect the stack again after retracting and during later motion. (4 stable stacking placements, 1 stable base relocation)\n- Cross-center lateral motion can stop at an inverse-kinematics limit before reaching the target. Read the actual returned pose and keep checking the held block. Lowering safely restored reachability once; in another episode, placing the held block on the clear central table as the new base and switching arms completed the task. Avoid assuming a failed move reached its goal. (2 failed approaches, 2 successful recoveries)\n- Choose a base reachable by the arms needed for the remaining blocks. One arm can do both stacking transfers when reach permits; relocating an outer block centrally with its nearby arm can make the other two transfers accessible to the opposite arm. (1 successful single-arm episode, 1 successful two-arm episode)\n- After release, clear the tower vertically, translate toward the saved initial position, then restore orientation away from the stack. Independent motions of separated arms can share a move, but grasp, lift, release, and retract need distinct actions with observations between them. (2 successful returns without disturbing the stack)",
+      "memory_text_after": "- Success means three differently textured blocks form a stable vertical stack, both grippers release them, and both arms return to their saved initial positions and orientations. Native success occurred during the final return rotation in all three episodes, before the requested orientation tolerance was reached; distinguish official termination from full pose arrival. (3 successful episodes)\n- Use calibrated head and wrist images to locate blocks and refine alignment from the current scene. Top-down grasps with open fingers straddling a block and precision final approaches worked with either arm. Do not reuse scene coordinates. (7 successful grasps)\n- Close while holding the grasp pose, then lift separately and visually confirm that the block follows. A measured gripper opening near half under a closed command supported contact, but the lift images established possession. (7 successful grasp-and-lift checks)\n- Align over the support, descend close to its top with precision control, open while holding position, and retract vertically before lateral travel. Inspect the stack again after retracting and during later motion. (6 stable stacking placements, 1 stable base relocation)\n- Nearby loose blocks may move during another block's grasp or lift. Re-localize them from fresh images before the next grasp; allow clearance for open fingers as well as the target block. A neighboring block shifted and rotated in this episode, then was successfully grasped after visual re-alignment. (1 observed disturbance, 1 successful subsequent grasp)\n- Cross-center lateral motion can stop at an inverse-kinematics limit before reaching the target. Read the actual returned pose and keep checking the held block. Lowering safely restored reachability once; in another episode, placing the held block on the clear central table as the new base and switching arms completed the task. Avoid assuming a failed move reached its goal. (2 failed approaches, 2 successful recoveries)\n- Choose a base reachable by the arms needed for the remaining blocks. One arm can do both stacking transfers when reach permits; relocating an outer block centrally with its nearby arm can make the other two transfers accessible to the opposite arm. (2 successful single-arm episodes, 1 successful two-arm episode)\n- After release, clear the tower vertically, translate toward the saved initial position, then restore orientation with clearance from the stack. Independent motions of separated arms can share a move, but grasp, lift, release, and retract need distinct actions with observations between them. (3 successful returns without disturbing the stack)",
+      "tokens": null
+    },
+    {
+      "id": "t004",
+      "task": "stack_blocks",
+      "phase": "train",
+      "collection": 0,
+      "layout_index": 3,
+      "cycle": 1,
+      "condition": "learn",
+      "actor": "/root/stack_operations/policy_t004",
+      "success": true,
+      "score": 100.0,
+      "decisions": 25,
+      "native_steps": 221,
+      "stop_reason": "native_terminated",
+      "tool_errors": {
+        "move": 1
+      },
+      "reflection_error": null,
+      "reflections": 1,
+      "memory_chars_before": 2642,
+      "memory_chars_after": 2910,
+      "result": "episodes/t004/runs/stack_blocks__direct_memory_robodojo__0__1796141970/result.json",
+      "actor_outcome": {
+        "id": "/root/stack_operations/policy_t004",
+        "reported_success": true,
+        "reported_decisions": 25,
+        "reported_native_steps": 221,
+        "reported_stop_reason": "native_terminated",
+        "reflection_error": null,
+        "protocol_deviations_reported": null
+      },
+      "agent_finished": false,
+      "finish_correct": false,
+      "terminal_errors": {
+        "left": {
+          "position_m": 7.448512689549182e-05,
+          "orientation_rad": 0.0003016399093151614
+        },
+        "right": {
+          "position_m": 0.00021330677176714126,
+          "orientation_rad": 0.28013508353521266
+        }
+      },
+      "memory_text_before": "- Success means three differently textured blocks form a stable vertical stack, both grippers release them, and both arms return to their saved initial positions and orientations. Native success occurred during the final return rotation in all three episodes, before the requested orientation tolerance was reached; distinguish official termination from full pose arrival. (3 successful episodes)\n- Use calibrated head and wrist images to locate blocks and refine alignment from the current scene. Top-down grasps with open fingers straddling a block and precision final approaches worked with either arm. Do not reuse scene coordinates. (7 successful grasps)\n- Close while holding the grasp pose, then lift separately and visually confirm that the block follows. A measured gripper opening near half under a closed command supported contact, but the lift images established possession. (7 successful grasp-and-lift checks)\n- Align over the support, descend close to its top with precision control, open while holding position, and retract vertically before lateral travel. Inspect the stack again after retracting and during later motion. (6 stable stacking placements, 1 stable base relocation)\n- Nearby loose blocks may move during another block's grasp or lift. Re-localize them from fresh images before the next grasp; allow clearance for open fingers as well as the target block. A neighboring block shifted and rotated in this episode, then was successfully grasped after visual re-alignment. (1 observed disturbance, 1 successful subsequent grasp)\n- Cross-center lateral motion can stop at an inverse-kinematics limit before reaching the target. Read the actual returned pose and keep checking the held block. Lowering safely restored reachability once; in another episode, placing the held block on the clear central table as the new base and switching arms completed the task. Avoid assuming a failed move reached its goal. (2 failed approaches, 2 successful recoveries)\n- Choose a base reachable by the arms needed for the remaining blocks. One arm can do both stacking transfers when reach permits; relocating an outer block centrally with its nearby arm can make the other two transfers accessible to the opposite arm. (2 successful single-arm episodes, 1 successful two-arm episode)\n- After release, clear the tower vertically, translate toward the saved initial position, then restore orientation with clearance from the stack. Independent motions of separated arms can share a move, but grasp, lift, release, and retract need distinct actions with observations between them. (3 successful returns without disturbing the stack)",
+      "memory_text_after": "- Success means three differently textured blocks form a stable vertical stack, both grippers release them, and both arms return to their saved initial positions and orientations. Native success occurred during the final return rotation in all four episodes, before the requested orientation tolerance was reached; distinguish official termination from full pose arrival. (4 successful episodes)\n- Use calibrated head and wrist images to locate blocks and refine alignment from the current scene. Match the same visible surface across cameras; an initial depth estimate needed correction from a closer wrist view. Top-down grasps with open fingers straddling a block and precision final approaches worked with either arm. Do not reuse coordinates. (10 successful grasps, 1 corrected initial estimate)\n- Close while holding the grasp pose, then lift separately and visually confirm that the block follows. A measured gripper opening near half under a closed command supported contact, but the lift images established possession. (10 successful grasp-and-lift checks)\n- Align over the support, refine horizontal alignment from fresh wrist images, descend close to its top with precision control, open while holding position, and retract vertically before lateral travel. Inspect the stack again after retracting and during later motion. (8 stable stacking placements, 2 stable base relocations)\n- Nearby loose blocks may move during another block's grasp or lift. Re-localize from fresh images before the next grasp; allow clearance for open fingers as well as the target block. A neighboring block shifted and rotated in an earlier episode, then was grasped after visual re-alignment. (1 observed disturbance, 1 successful subsequent grasp)\n- Cross-center lateral motion can stop at an inverse-kinematics limit before reaching the target. Read the actual returned pose and check the held block. Safely lowering restored reachability; placing the held block on clear central table as the new base and switching arms also worked. Avoid assuming a failed move reached its goal. (3 failed approaches, 3 successful recoveries)\n- Choose a base reachable by the arms needed for the remaining blocks. One arm can do both stacking transfers when reach permits; relocating an outer block centrally with its nearby arm can make the other transfers accessible to the opposite arm. (2 successful single-arm episodes, 2 successful two-arm episodes)\n- After release, clear the tower vertically, translate toward the saved initial position, then restore orientation with clearance. Independent motions of separated arms can share a move, but grasp, lift, release, and retract need distinct observations. Precision long travel may exhaust the call budget while the other arm arrives; inspect each arm and continue the unfinished motion. (4 successful returns without disturbing the stack, 1 partial coordinated return completed)",
+      "tokens": null
+    },
+    {
+      "id": "t005",
+      "task": "stack_blocks",
+      "phase": "train",
+      "collection": 0,
+      "layout_index": 5,
+      "cycle": 1,
+      "condition": "learn",
+      "actor": "/root/stack_operations/policy_t005",
+      "success": true,
+      "score": 100.0,
+      "decisions": 43,
+      "native_steps": 354,
+      "stop_reason": "native_terminated",
+      "tool_errors": {
+        "move": 9
+      },
+      "reflection_error": null,
+      "reflections": 1,
+      "memory_chars_before": 2910,
+      "memory_chars_after": 2998,
+      "result": "episodes/t005/runs/stack_blocks__direct_memory_robodojo__0__1796142542/result.json",
+      "actor_outcome": {
+        "id": "/root/stack_operations/policy_t005",
+        "reported_success": true,
+        "reported_decisions": 43,
+        "reported_native_steps": 354,
+        "reported_stop_reason": "native_terminated",
+        "reflection_error": null,
+        "protocol_deviations_reported": null
+      },
+      "agent_finished": false,
+      "finish_correct": false,
+      "terminal_errors": {
+        "left": {
+          "position_m": 0.00023104778420217733,
+          "orientation_rad": 0.2801452495956636
+        },
+        "right": {
+          "position_m": 0.00010922445307093854,
+          "orientation_rad": 0.007866258645066567
+        }
+      },
+      "memory_text_before": "- Success means three differently textured blocks form a stable vertical stack, both grippers release them, and both arms return to their saved initial positions and orientations. Native success occurred during the final return rotation in all four episodes, before the requested orientation tolerance was reached; distinguish official termination from full pose arrival. (4 successful episodes)\n- Use calibrated head and wrist images to locate blocks and refine alignment from the current scene. Match the same visible surface across cameras; an initial depth estimate needed correction from a closer wrist view. Top-down grasps with open fingers straddling a block and precision final approaches worked with either arm. Do not reuse coordinates. (10 successful grasps, 1 corrected initial estimate)\n- Close while holding the grasp pose, then lift separately and visually confirm that the block follows. A measured gripper opening near half under a closed command supported contact, but the lift images established possession. (10 successful grasp-and-lift checks)\n- Align over the support, refine horizontal alignment from fresh wrist images, descend close to its top with precision control, open while holding position, and retract vertically before lateral travel. Inspect the stack again after retracting and during later motion. (8 stable stacking placements, 2 stable base relocations)\n- Nearby loose blocks may move during another block's grasp or lift. Re-localize from fresh images before the next grasp; allow clearance for open fingers as well as the target block. A neighboring block shifted and rotated in an earlier episode, then was grasped after visual re-alignment. (1 observed disturbance, 1 successful subsequent grasp)\n- Cross-center lateral motion can stop at an inverse-kinematics limit before reaching the target. Read the actual returned pose and check the held block. Safely lowering restored reachability; placing the held block on clear central table as the new base and switching arms also worked. Avoid assuming a failed move reached its goal. (3 failed approaches, 3 successful recoveries)\n- Choose a base reachable by the arms needed for the remaining blocks. One arm can do both stacking transfers when reach permits; relocating an outer block centrally with its nearby arm can make the other transfers accessible to the opposite arm. (2 successful single-arm episodes, 2 successful two-arm episodes)\n- After release, clear the tower vertically, translate toward the saved initial position, then restore orientation with clearance. Independent motions of separated arms can share a move, but grasp, lift, release, and retract need distinct observations. Precision long travel may exhaust the call budget while the other arm arrives; inspect each arm and continue the unfinished motion. (4 successful returns without disturbing the stack, 1 partial coordinated return completed)",
+      "memory_text_after": "- Success means a stable vertical stack of all three differently textured blocks, both grippers released, and both arms returned to saved initial poses. Native success ended all five episodes during the final return rotation before its requested tolerance was reached; distinguish official termination from full pose arrival. (5 successful episodes)\n- Locate blocks using calibrated head and wrist images, matching the same visible surface; refine from closer views and re-localize after disturbances. Do not reuse coordinates. Top-down grasps and a mild fixed tilt both worked with precision final approaches. (13 successful grasps; initial estimates required correction)\n- Close while holding the grasp pose, then lift separately and verify the block follows. A measured opening near half under a closed command supports contact but is not proof of possession. Preserve the grasp orientation during transfer where possible. (13 confirmed grasp-and-lift checks)\n- Refine alignment over the support, descend close to its top using precision control, open while holding position, then inspect after retracting and later motion. Keep the held block's actual position and orientation in view; grasp-site alignment alone does not prove block alignment. (10 stable stacking placements, 2 stable base relocations, 1 failed top placement)\n- Plan a base reachable at the final tower height by the arms needed. Cross-center travel, vertical retreat, and return travel can encounter IK limits. Read actual poses after failures, which may include drift. Lowering safely, choosing a clear intermediate retreat, switching arms, or relocating a base can recover reach. Repeating the same unreachable goal is insufficient. (recovered IK limits in several successful episodes)\n- Tilting a held block to overcome reach limits can change its relationship to the grasp site. A strongly tilted right-arm top placement fell beside the intact stack; re-localizing, regrasping with the closer left arm at a mild tilt, and preserving that orientation through a low release succeeded. Prefer a reachable arm and stable grasp over large in-hand orientation changes. (1 failed tilted placement, 1 successful recovery)\n- Nearby blocks can shift or rotate during manipulation. Allow clearance for open fingers and inspect all blocks before the next grasp; a displaced block was successfully regrasped after visual alignment. (1 earlier neighboring-block disturbance; 1 fallen top block recovered)\n- Clear the stack before lateral travel, then translate home and restore orientation with clearance. If vertical retreat is limited, inspect finger clearance before a staged diagonal retreat. Independent motions of separated arms can share a call, but close, lift, release, and retract need separate observations. Precision travel or rotation can exhaust a call while the other arm arrives; continue only the unfinished motion. (5 successful returns without disturbing the completed stack; 2 partial coordinated returns completed)",
+      "tokens": null
+    },
+    {
+      "id": "t006",
+      "task": "stack_blocks",
+      "phase": "train",
+      "collection": 0,
+      "layout_index": 2,
+      "cycle": 1,
+      "condition": "learn",
+      "actor": "/root/stack_operations/policy_t006",
+      "success": true,
+      "score": 100.0,
+      "decisions": 23,
+      "native_steps": 237,
+      "stop_reason": "native_terminated",
+      "tool_errors": {
+        "move": 1
+      },
+      "reflection_error": null,
+      "reflections": 1,
+      "memory_chars_before": 2998,
+      "memory_chars_after": 2923,
+      "result": "episodes/t006/runs/stack_blocks__direct_memory_robodojo__0__1796143451/result.json",
+      "actor_outcome": {
+        "id": "/root/stack_operations/policy_t006",
+        "reported_success": true,
+        "reported_decisions": 23,
+        "reported_native_steps": 237,
+        "reported_stop_reason": "native_terminated",
+        "reflection_error": null,
+        "protocol_deviations_reported": null
+      },
+      "agent_finished": false,
+      "finish_correct": false,
+      "terminal_errors": {
+        "left": {
+          "position_m": 0.00021319975025922553,
+          "orientation_rad": 0.24496187566666858
+        },
+        "right": {
+          "position_m": 6.424911439270612e-05,
+          "orientation_rad": 1.6554987000445578e-06
+        }
+      },
+      "memory_text_before": "- Success means a stable vertical stack of all three differently textured blocks, both grippers released, and both arms returned to saved initial poses. Native success ended all five episodes during the final return rotation before its requested tolerance was reached; distinguish official termination from full pose arrival. (5 successful episodes)\n- Locate blocks using calibrated head and wrist images, matching the same visible surface; refine from closer views and re-localize after disturbances. Do not reuse coordinates. Top-down grasps and a mild fixed tilt both worked with precision final approaches. (13 successful grasps; initial estimates required correction)\n- Close while holding the grasp pose, then lift separately and verify the block follows. A measured opening near half under a closed command supports contact but is not proof of possession. Preserve the grasp orientation during transfer where possible. (13 confirmed grasp-and-lift checks)\n- Refine alignment over the support, descend close to its top using precision control, open while holding position, then inspect after retracting and later motion. Keep the held block's actual position and orientation in view; grasp-site alignment alone does not prove block alignment. (10 stable stacking placements, 2 stable base relocations, 1 failed top placement)\n- Plan a base reachable at the final tower height by the arms needed. Cross-center travel, vertical retreat, and return travel can encounter IK limits. Read actual poses after failures, which may include drift. Lowering safely, choosing a clear intermediate retreat, switching arms, or relocating a base can recover reach. Repeating the same unreachable goal is insufficient. (recovered IK limits in several successful episodes)\n- Tilting a held block to overcome reach limits can change its relationship to the grasp site. A strongly tilted right-arm top placement fell beside the intact stack; re-localizing, regrasping with the closer left arm at a mild tilt, and preserving that orientation through a low release succeeded. Prefer a reachable arm and stable grasp over large in-hand orientation changes. (1 failed tilted placement, 1 successful recovery)\n- Nearby blocks can shift or rotate during manipulation. Allow clearance for open fingers and inspect all blocks before the next grasp; a displaced block was successfully regrasped after visual alignment. (1 earlier neighboring-block disturbance; 1 fallen top block recovered)\n- Clear the stack before lateral travel, then translate home and restore orientation with clearance. If vertical retreat is limited, inspect finger clearance before a staged diagonal retreat. Independent motions of separated arms can share a call, but close, lift, release, and retract need separate observations. Precision travel or rotation can exhaust a call while the other arm arrives; continue only the unfinished motion. (5 successful returns without disturbing the completed stack; 2 partial coordinated returns completed)",
+      "memory_text_after": "- Success means a stable vertical stack of all three differently textured blocks, released grippers, and both arms returned to saved initial poses. Native success ended all six episodes during final return rotation before requested orientation tolerance; distinguish official termination from full pose arrival. (6 successful episodes)\n- Locate blocks using calibrated head and wrist images of the same surface; refine from closer views and re-localize after disturbances. Do not reuse coordinates. Top-down grasps and a mild fixed tilt worked with precision approaches. (15 successful grasps; initial estimates required correction)\n- Close while holding the grasp pose, lift separately, and verify the block follows. A half-open measured gripper under a closed command supports contact but does not prove possession. Preserve grasp orientation during transfer where possible. (15 confirmed grasp-and-lift checks)\n- Refine alignment over the support, descend close to its top with precision control, open while holding position, and inspect after retracting and later motion. Check the held block's actual position and orientation; grasp-site alignment alone is insufficient. (12 stable stacking placements, 2 stable base relocations, 1 failed top placement)\n- Choose a base reachable at final tower height. Cross-center travel, retreat, and return can encounter IK limits. Read actual poses after failures, including drift. Lowering safely, using clear intermediate poses, switching arms, or relocating the base can recover reach. Lowering and adopting a mild tilt before grasping recovered a failed top-down cross-center approach; preserving that tilt through placement succeeded. Do not repeat unreachable goals unchanged. (IK recoveries in several successful episodes, including 1 additional approach recovery)\n- Tilting a held block can change its relationship to the grasp site. A strongly tilted right-arm top placement fell beside the stack; re-localizing and regrasping with the closer left arm at a mild tilt, preserving it through a low release, succeeded. Prefer stable grasps and reachable arms over large in-hand changes. (1 failed tilted placement, 1 recovery; another mild-tilt placement succeeded)\n- Nearby blocks can shift or rotate. Allow clearance for open fingers and inspect all blocks before another grasp; visual re-alignment recovered a displaced block. (1 neighboring-block disturbance; 1 fallen top block recovered)\n- Clear the stack before lateral travel, then translate home and restore orientation with clearance. If vertical retreat is limited, inspect finger clearance before a staged diagonal retreat. Separated arms can move together, but close, lift, release, and retract need separate observations. Precision motion may exhaust a call while another arm arrives; continue only unfinished motion. (6 successful returns without disturbing the stack; 2 partial coordinated returns completed)",
+      "tokens": null
+    },
+    {
+      "id": "t007",
+      "task": "stack_blocks",
+      "phase": "train",
+      "collection": 0,
+      "layout_index": 3,
+      "cycle": 2,
+      "condition": "learn",
+      "actor": "/root/stack_operations/policy_t007",
+      "success": true,
+      "score": 100.0,
+      "decisions": 27,
+      "native_steps": 264,
+      "stop_reason": "native_terminated",
+      "tool_errors": {
+        "move": 1
+      },
+      "reflection_error": null,
+      "reflections": 1,
+      "memory_chars_before": 2923,
+      "memory_chars_after": 2967,
+      "result": "episodes/t007/runs/stack_blocks__direct_memory_robodojo__0__1796144022/result.json",
+      "actor_outcome": {
+        "id": "/root/stack_operations/policy_t007",
+        "reported_success": true,
+        "reported_decisions": 27,
+        "reported_native_steps": 264,
+        "reported_stop_reason": "native_terminated",
+        "reflection_error": null,
+        "protocol_deviations_reported": null
+      },
+      "agent_finished": false,
+      "finish_correct": false,
+      "terminal_errors": {
+        "left": {
+          "position_m": 0.00012238645473686255,
+          "orientation_rad": 0.006229644925285201
+        },
+        "right": {
+          "position_m": 0.00021134490768366798,
+          "orientation_rad": 0.30674783379508236
+        }
+      },
+      "memory_text_before": "- Success means a stable vertical stack of all three differently textured blocks, released grippers, and both arms returned to saved initial poses. Native success ended all six episodes during final return rotation before requested orientation tolerance; distinguish official termination from full pose arrival. (6 successful episodes)\n- Locate blocks using calibrated head and wrist images of the same surface; refine from closer views and re-localize after disturbances. Do not reuse coordinates. Top-down grasps and a mild fixed tilt worked with precision approaches. (15 successful grasps; initial estimates required correction)\n- Close while holding the grasp pose, lift separately, and verify the block follows. A half-open measured gripper under a closed command supports contact but does not prove possession. Preserve grasp orientation during transfer where possible. (15 confirmed grasp-and-lift checks)\n- Refine alignment over the support, descend close to its top with precision control, open while holding position, and inspect after retracting and later motion. Check the held block's actual position and orientation; grasp-site alignment alone is insufficient. (12 stable stacking placements, 2 stable base relocations, 1 failed top placement)\n- Choose a base reachable at final tower height. Cross-center travel, retreat, and return can encounter IK limits. Read actual poses after failures, including drift. Lowering safely, using clear intermediate poses, switching arms, or relocating the base can recover reach. Lowering and adopting a mild tilt before grasping recovered a failed top-down cross-center approach; preserving that tilt through placement succeeded. Do not repeat unreachable goals unchanged. (IK recoveries in several successful episodes, including 1 additional approach recovery)\n- Tilting a held block can change its relationship to the grasp site. A strongly tilted right-arm top placement fell beside the stack; re-localizing and regrasping with the closer left arm at a mild tilt, preserving it through a low release, succeeded. Prefer stable grasps and reachable arms over large in-hand changes. (1 failed tilted placement, 1 recovery; another mild-tilt placement succeeded)\n- Nearby blocks can shift or rotate. Allow clearance for open fingers and inspect all blocks before another grasp; visual re-alignment recovered a displaced block. (1 neighboring-block disturbance; 1 fallen top block recovered)\n- Clear the stack before lateral travel, then translate home and restore orientation with clearance. If vertical retreat is limited, inspect finger clearance before a staged diagonal retreat. Separated arms can move together, but close, lift, release, and retract need separate observations. Precision motion may exhaust a call while another arm arrives; continue only unfinished motion. (6 successful returns without disturbing the stack; 2 partial coordinated returns completed)",
+      "memory_text_after": "- Success means a stable vertical stack of all three differently textured blocks, released grippers, and both arms returned to saved initial poses. Native success ended all seven episodes during final return rotation before requested orientation tolerance; distinguish official termination from full pose arrival. (7 successful episodes)\n- Locate blocks using calibrated head and wrist images of the same surface; refine from closer views and re-localize after disturbances. Do not reuse coordinates. Top-down grasps and a mild fixed tilt worked with precision approaches. (18 successful grasps; initial estimates required correction)\n- Close while holding the grasp pose, lift separately, and verify the block follows. A half-open measured gripper under a closed command supports contact but does not prove possession. Preserve grasp orientation during transfer where possible. (18 confirmed grasp-and-lift checks)\n- Refine alignment over the support, descend close to its top with precision control, open while holding position, and inspect after retracting and later motion. Check the held block's actual position and orientation; grasp-site alignment alone is insufficient. (14 stable stacking placements, 3 stable base relocations, 1 failed top placement)\n- Choose a base reachable at final tower height. Cross-center travel, retreat, and return can encounter IK limits. Read actual poses after failures, including drift. Lowering safely, clear intermediate poses, switching arms, or relocating the base can recover reach. Lowering and adopting a mild tilt before grasping recovered a failed top-down cross-center approach. Do not repeat unreachable goals unchanged. (Several successful IK recoveries; latest base relocation enabled both placements but retreat still needed recovery)\n- Tilting a held block can change its relationship to the grasp site. A strongly tilted right-arm top placement fell beside the stack; re-localizing and regrasping with the closer left arm at a mild tilt, preserving it through a low release, succeeded. Prefer stable grasps and reachable arms over large in-hand changes. (1 failed tilted placement, 1 recovery; another mild-tilt placement succeeded)\n- Nearby blocks can shift or rotate. Allow clearance for open fingers and inspect all blocks before another grasp; visual re-alignment recovered a displaced block. (1 neighboring-block disturbance; 1 fallen top block recovered)\n- Clear the stack before lateral travel, then translate home and restore orientation with clearance. If vertical retreat is limited, inspect finger clearance before a staged diagonal retreat toward the working arm. Separated arms can move together, but close, lift, release, and retract need separate observations. Precision motion may exhaust a call while another arm arrives; continue only unfinished motion. (7 successful returns without disturbing the stack; latest diagonal retreat recovered an IK limit; 3 partial coordinated returns completed)",
+      "tokens": null
+    },
+    {
+      "id": "t008",
+      "task": "stack_blocks",
+      "phase": "train",
+      "collection": 0,
+      "layout_index": 4,
+      "cycle": 2,
+      "condition": "learn",
+      "actor": "/root/stack_operations/policy_t008",
+      "success": true,
+      "score": 100.0,
+      "decisions": 23,
+      "native_steps": 300,
+      "stop_reason": "native_terminated",
+      "tool_errors": {},
+      "reflection_error": null,
+      "reflections": 1,
+      "memory_chars_before": 2967,
+      "memory_chars_after": 2965,
+      "result": "episodes/t008/runs/stack_blocks__direct_memory_robodojo__0__1796144686/result.json",
+      "actor_outcome": {
+        "id": "/root/stack_operations/policy_t008",
+        "reported_success": true,
+        "reported_decisions": 23,
+        "reported_native_steps": 300,
+        "reported_stop_reason": "native_terminated",
+        "reflection_error": null,
+        "protocol_deviations_reported": null
+      },
+      "agent_finished": false,
+      "finish_correct": false,
+      "terminal_errors": {
+        "left": {
+          "position_m": 7.447860578739028e-05,
+          "orientation_rad": 0.00030239874836762476
+        },
+        "right": {
+          "position_m": 9.866090399712285e-05,
+          "orientation_rad": 0.3335966809728107
+        }
+      },
+      "memory_text_before": "- Success means a stable vertical stack of all three differently textured blocks, released grippers, and both arms returned to saved initial poses. Native success ended all seven episodes during final return rotation before requested orientation tolerance; distinguish official termination from full pose arrival. (7 successful episodes)\n- Locate blocks using calibrated head and wrist images of the same surface; refine from closer views and re-localize after disturbances. Do not reuse coordinates. Top-down grasps and a mild fixed tilt worked with precision approaches. (18 successful grasps; initial estimates required correction)\n- Close while holding the grasp pose, lift separately, and verify the block follows. A half-open measured gripper under a closed command supports contact but does not prove possession. Preserve grasp orientation during transfer where possible. (18 confirmed grasp-and-lift checks)\n- Refine alignment over the support, descend close to its top with precision control, open while holding position, and inspect after retracting and later motion. Check the held block's actual position and orientation; grasp-site alignment alone is insufficient. (14 stable stacking placements, 3 stable base relocations, 1 failed top placement)\n- Choose a base reachable at final tower height. Cross-center travel, retreat, and return can encounter IK limits. Read actual poses after failures, including drift. Lowering safely, clear intermediate poses, switching arms, or relocating the base can recover reach. Lowering and adopting a mild tilt before grasping recovered a failed top-down cross-center approach. Do not repeat unreachable goals unchanged. (Several successful IK recoveries; latest base relocation enabled both placements but retreat still needed recovery)\n- Tilting a held block can change its relationship to the grasp site. A strongly tilted right-arm top placement fell beside the stack; re-localizing and regrasping with the closer left arm at a mild tilt, preserving it through a low release, succeeded. Prefer stable grasps and reachable arms over large in-hand changes. (1 failed tilted placement, 1 recovery; another mild-tilt placement succeeded)\n- Nearby blocks can shift or rotate. Allow clearance for open fingers and inspect all blocks before another grasp; visual re-alignment recovered a displaced block. (1 neighboring-block disturbance; 1 fallen top block recovered)\n- Clear the stack before lateral travel, then translate home and restore orientation with clearance. If vertical retreat is limited, inspect finger clearance before a staged diagonal retreat toward the working arm. Separated arms can move together, but close, lift, release, and retract need separate observations. Precision motion may exhaust a call while another arm arrives; continue only unfinished motion. (7 successful returns without disturbing the stack; latest diagonal retreat recovered an IK limit; 3 partial coordinated returns completed)",
+      "memory_text_after": "- Success means a stable vertical stack of all three differently textured blocks, released grippers, and both arms returned to saved initial poses. Native success ended all eight episodes during final return rotation before requested orientation tolerance; distinguish official termination from full pose arrival. (8 successful episodes)\n- Locate blocks using calibrated head and wrist images of the same surface; refine from closer views and re-localize after disturbances. Do not reuse coordinates. Top-down grasps and mild fixed tilts worked with precision approaches. (21 successful grasps; initial estimates required correction)\n- Close while holding the grasp pose, lift separately, and verify the block follows. A half-open measured gripper under a closed command supports contact but does not prove possession. Preserve grasp orientation during transfer where possible; measured poses may drift while the other arm moves. (21 confirmed grasp-and-lift checks)\n- Refine alignment over the support, descend close to its top with precision control, open while holding position, and inspect after retracting and later motion. Check the held block's actual position and orientation; grasp-site alignment alone is insufficient. (16 stable stacking placements, 4 stable base relocations, 1 failed top placement)\n- Choose a base reachable by the working arms at final tower height and during retreat. Relocating a base to shared reach enabled both arms to place and retreat without IK failure in the latest episode. Cross-center travel and return can still reach IK limits: inspect actual poses, then use safer height, intermediate poses, another arm, or base relocation. Do not repeat unreachable goals unchanged. (Several successful IK recoveries; 1 shared-reach relocation with clear retreats)\n- Large in-hand tilts can change block alignment. A strongly tilted right-arm top placement fell beside the stack; re-localizing and regrasping with the closer left arm at mild tilt, preserving it through low release, succeeded. Prefer reachable arms and stable grasps over large orientation changes. (1 failed tilted placement, 1 recovery; latest 3 mild-tilt transfers succeeded)\n- Nearby blocks can shift or rotate. Allow open-finger clearance and inspect all blocks before another grasp; visual re-alignment recovered a displaced block. (1 neighboring-block disturbance; 1 fallen top block recovered)\n- Clear the stack before lateral travel, then translate home and restore orientation with clearance. If vertical retreat is limited, inspect finger clearance before a staged diagonal retreat toward the working arm. Separated arms can move together, but each grasp, lift, release, and retreat needs its own observation. Read per-arm errors: precision calls can exhaust their step limit while one arm arrives; continue unfinished motion. (8 returns without disturbing the stack; 1 diagonal IK recovery; latest coordinated travel and rotation both needed continuation)",
+      "tokens": null
+    },
+    {
+      "id": "t009",
+      "task": "stack_blocks",
+      "phase": "train",
+      "collection": 0,
+      "layout_index": 1,
+      "cycle": 2,
+      "condition": "learn",
+      "actor": "/root/stack_operations/policy_t009",
+      "success": true,
+      "score": 100.0,
+      "decisions": 26,
+      "native_steps": 296,
+      "stop_reason": "native_terminated",
+      "tool_errors": {},
+      "reflection_error": null,
+      "reflections": 1,
+      "memory_chars_before": 2965,
+      "memory_chars_after": 2884,
+      "result": "episodes/t009/runs/stack_blocks__direct_memory_robodojo__0__1796145275/result.json",
+      "actor_outcome": {
+        "id": "/root/stack_operations/policy_t009",
+        "reported_success": true,
+        "reported_decisions": 26,
+        "reported_native_steps": 296,
+        "reported_stop_reason": "native_terminated",
+        "reflection_error": null,
+        "protocol_deviations_reported": null
+      },
+      "agent_finished": false,
+      "finish_correct": false,
+      "terminal_errors": {
+        "left": {
+          "position_m": 6.423878493415004e-05,
+          "orientation_rad": 1.6554987000445578e-06
+        },
+        "right": {
+          "position_m": 9.879354138264805e-05,
+          "orientation_rad": 0.3420502777517049
+        }
+      },
+      "memory_text_before": "- Success means a stable vertical stack of all three differently textured blocks, released grippers, and both arms returned to saved initial poses. Native success ended all eight episodes during final return rotation before requested orientation tolerance; distinguish official termination from full pose arrival. (8 successful episodes)\n- Locate blocks using calibrated head and wrist images of the same surface; refine from closer views and re-localize after disturbances. Do not reuse coordinates. Top-down grasps and mild fixed tilts worked with precision approaches. (21 successful grasps; initial estimates required correction)\n- Close while holding the grasp pose, lift separately, and verify the block follows. A half-open measured gripper under a closed command supports contact but does not prove possession. Preserve grasp orientation during transfer where possible; measured poses may drift while the other arm moves. (21 confirmed grasp-and-lift checks)\n- Refine alignment over the support, descend close to its top with precision control, open while holding position, and inspect after retracting and later motion. Check the held block's actual position and orientation; grasp-site alignment alone is insufficient. (16 stable stacking placements, 4 stable base relocations, 1 failed top placement)\n- Choose a base reachable by the working arms at final tower height and during retreat. Relocating a base to shared reach enabled both arms to place and retreat without IK failure in the latest episode. Cross-center travel and return can still reach IK limits: inspect actual poses, then use safer height, intermediate poses, another arm, or base relocation. Do not repeat unreachable goals unchanged. (Several successful IK recoveries; 1 shared-reach relocation with clear retreats)\n- Large in-hand tilts can change block alignment. A strongly tilted right-arm top placement fell beside the stack; re-localizing and regrasping with the closer left arm at mild tilt, preserving it through low release, succeeded. Prefer reachable arms and stable grasps over large orientation changes. (1 failed tilted placement, 1 recovery; latest 3 mild-tilt transfers succeeded)\n- Nearby blocks can shift or rotate. Allow open-finger clearance and inspect all blocks before another grasp; visual re-alignment recovered a displaced block. (1 neighboring-block disturbance; 1 fallen top block recovered)\n- Clear the stack before lateral travel, then translate home and restore orientation with clearance. If vertical retreat is limited, inspect finger clearance before a staged diagonal retreat toward the working arm. Separated arms can move together, but each grasp, lift, release, and retreat needs its own observation. Read per-arm errors: precision calls can exhaust their step limit while one arm arrives; continue unfinished motion. (8 returns without disturbing the stack; 1 diagonal IK recovery; latest coordinated travel and rotation both needed continuation)",
+      "memory_text_after": "- Success means a stable vertical stack of all three differently textured blocks, released grippers, and both arms returned to saved initial poses. Native success ended all nine episodes during final return rotation before requested orientation tolerance; distinguish official termination from full pose arrival. (9 successful episodes)\n- Locate blocks using calibrated head and wrist images of the same surface, refine from closer views, and re-localize after disturbances. Distinguish the top surface from visible side faces before selecting its centre: a mistaken support-face centre caused an offset release and a fallen middle block; corrected wrist alignment recovered it. Do not reuse coordinates. (24 successful grasps; 1 localization-related placement failure and recovery)\n- Close while holding the grasp pose, lift separately, and verify the block follows. A half-open measured gripper under a closed command supports contact but does not prove possession. Preserve grasp orientation during transfer where possible; measured poses may drift while the other arm moves. (24 confirmed grasp-and-lift checks)\n- Refine alignment over the support, descend close to its top with precision control, open while holding position, and inspect after retracting and later motion. Check actual block alignment and support overlap; grasp-site arrival alone is insufficient. (18 stable stacking placements, 4 stable base relocations, 2 failed placements recovered)\n- Choose a base reachable at final tower height and during retreat. A reachable cluster can be stacked entirely with one arm while the other stays home. Shared-reach base relocation can enable both arms. For IK limits inspect actual poses, then change height, intermediate pose, working arm, or base location rather than repeat unreachable goals. (Several IK recoveries; 1 shared-reach relocation; latest single-arm stack and retreat succeeded)\n- Top-down grasps and mild fixed tilts worked. Large in-hand tilts can change block alignment; a strongly tilted top placement fell beside the stack, while regrasping with the closer arm at mild tilt recovered it. (1 tilted placement failure and recovery; latest 3 top-down grasp transfers succeeded)\n- Nearby blocks can shift or rotate. Allow open-finger clearance and inspect all blocks before another grasp; re-localization and regrasping recovered displaced or fallen blocks. (2 neighboring-block disturbances; 2 fallen blocks recovered)\n- Clear the stack before lateral travel, then translate home and restore orientation with clearance. If vertical retreat is limited, inspect finger clearance before a staged diagonal retreat. Each grasp, lift, release, and retreat needs its own observation. Read per-arm errors and continue unfinished motion after a step limit. (9 returns without disturbing the stack; 1 diagonal IK recovery; latest return rotation needed continuation)",
+      "tokens": null
+    },
+    {
+      "id": "t010",
+      "task": "stack_blocks",
+      "phase": "train",
+      "collection": 0,
+      "layout_index": 6,
+      "cycle": 2,
+      "condition": "learn",
+      "actor": "/root/stack_operations/policy_t010",
+      "success": true,
+      "score": 100.0,
+      "decisions": 19,
+      "native_steps": 196,
+      "stop_reason": "native_terminated",
+      "tool_errors": {
+        "move": 1
+      },
+      "reflection_error": null,
+      "reflections": 1,
+      "memory_chars_before": 2884,
+      "memory_chars_after": 2979,
+      "result": "episodes/t010/runs/stack_blocks__direct_memory_robodojo__0__1796145964/result.json",
+      "actor_outcome": {
+        "id": "/root/stack_operations/policy_t010",
+        "reported_success": true,
+        "reported_decisions": 19,
+        "reported_native_steps": 196,
+        "reported_stop_reason": "native_terminated",
+        "reflection_error": null,
+        "protocol_deviations_reported": null
+      },
+      "agent_finished": false,
+      "finish_correct": false,
+      "terminal_errors": {
+        "left": {
+          "position_m": 6.423878493415004e-05,
+          "orientation_rad": 1.6554987000445578e-06
+        },
+        "right": {
+          "position_m": 0.0002131795075702593,
+          "orientation_rad": 0.2754747369172447
+        }
+      },
+      "memory_text_before": "- Success means a stable vertical stack of all three differently textured blocks, released grippers, and both arms returned to saved initial poses. Native success ended all nine episodes during final return rotation before requested orientation tolerance; distinguish official termination from full pose arrival. (9 successful episodes)\n- Locate blocks using calibrated head and wrist images of the same surface, refine from closer views, and re-localize after disturbances. Distinguish the top surface from visible side faces before selecting its centre: a mistaken support-face centre caused an offset release and a fallen middle block; corrected wrist alignment recovered it. Do not reuse coordinates. (24 successful grasps; 1 localization-related placement failure and recovery)\n- Close while holding the grasp pose, lift separately, and verify the block follows. A half-open measured gripper under a closed command supports contact but does not prove possession. Preserve grasp orientation during transfer where possible; measured poses may drift while the other arm moves. (24 confirmed grasp-and-lift checks)\n- Refine alignment over the support, descend close to its top with precision control, open while holding position, and inspect after retracting and later motion. Check actual block alignment and support overlap; grasp-site arrival alone is insufficient. (18 stable stacking placements, 4 stable base relocations, 2 failed placements recovered)\n- Choose a base reachable at final tower height and during retreat. A reachable cluster can be stacked entirely with one arm while the other stays home. Shared-reach base relocation can enable both arms. For IK limits inspect actual poses, then change height, intermediate pose, working arm, or base location rather than repeat unreachable goals. (Several IK recoveries; 1 shared-reach relocation; latest single-arm stack and retreat succeeded)\n- Top-down grasps and mild fixed tilts worked. Large in-hand tilts can change block alignment; a strongly tilted top placement fell beside the stack, while regrasping with the closer arm at mild tilt recovered it. (1 tilted placement failure and recovery; latest 3 top-down grasp transfers succeeded)\n- Nearby blocks can shift or rotate. Allow open-finger clearance and inspect all blocks before another grasp; re-localization and regrasping recovered displaced or fallen blocks. (2 neighboring-block disturbances; 2 fallen blocks recovered)\n- Clear the stack before lateral travel, then translate home and restore orientation with clearance. If vertical retreat is limited, inspect finger clearance before a staged diagonal retreat. Each grasp, lift, release, and retreat needs its own observation. Read per-arm errors and continue unfinished motion after a step limit. (9 returns without disturbing the stack; 1 diagonal IK recovery; latest return rotation needed continuation)",
+      "memory_text_after": "- Success means a stable vertical stack of all three differently textured blocks, released grippers, and both arms returned to saved initial poses. Native success ended all ten episodes during final return rotation before requested orientation tolerance; distinguish official termination from full pose arrival. (10 successful episodes)\n- Locate blocks using calibrated head and wrist images of the same surface, refine from closer views, and re-localize after disturbances. Distinguish the top surface from side faces before selecting its centre: a mistaken support-face centre caused an offset release and a fallen middle block; corrected wrist alignment recovered it. Do not reuse coordinates. (26 successful grasps; 1 localization-related placement failure and recovery)\n- Close while holding the grasp pose, lift separately, and verify the block follows. A half-open measured gripper under a closed command supports contact but does not prove possession. Preserve measured grasp orientation during transfer where possible; poses may drift while the other arm moves. (26 confirmed grasp-and-lift checks)\n- Refine alignment over the support, descend close to its top with precision control, open while holding position, and inspect after retracting and later motion. Check actual block alignment and support overlap; grasp-site arrival alone is insufficient. (20 stable stacking placements, 4 stable base relocations, 2 failed placements recovered)\n- Choose a base reachable at final tower height and during retreat. A reachable cluster can be stacked entirely with one arm while the other stays home; shared-reach base relocation can enable both arms. For IK limits inspect actual poses and change height, intermediate pose, working arm, or base location rather than repeat unreachable goals. Lowering an empty approach recovered a high lateral reach failure; a separate low lift followed by rising transfer then succeeded. (Several IK recoveries; 1 shared-reach relocation; latest 2 single-arm stacks succeeded)\n- Top-down grasps and mild fixed tilts worked. Large in-hand tilts can change block alignment; a strongly tilted top placement fell beside the stack, while regrasping with the closer arm at mild tilt recovered it. (1 tilted placement failure and recovery; latest 2 top-down transfers succeeded)\n- Nearby blocks can shift or rotate. Allow open-finger clearance and inspect all blocks before another grasp; re-localization and regrasping recovered displaced or fallen blocks. (2 neighboring-block disturbances; 2 fallen blocks recovered)\n- Clear the stack before lateral travel, then translate home and restore orientation with clearance. If vertical retreat is limited, inspect finger clearance before a staged diagonal retreat. Each grasp, lift, release, and retreat needs its own observation. Read per-arm errors and continue unfinished motion after a step limit when the episode remains active. (10 returns without disturbing the stack; 1 diagonal IK recovery)",
+      "tokens": null
+    },
+    {
+      "id": "t011",
+      "task": "stack_blocks",
+      "phase": "train",
+      "collection": 0,
+      "layout_index": 2,
+      "cycle": 2,
+      "condition": "learn",
+      "actor": "/root/stack_operations/policy_t011",
+      "success": true,
+      "score": 100.0,
+      "decisions": 42,
+      "native_steps": 380,
+      "stop_reason": "native_terminated",
+      "tool_errors": {
+        "move": 5
+      },
+      "reflection_error": null,
+      "reflections": 1,
+      "memory_chars_before": 2979,
+      "memory_chars_after": 2977,
+      "result": "episodes/t011/runs/stack_blocks__direct_memory_robodojo__0__1796146508/result.json",
+      "actor_outcome": {
+        "id": "/root/stack_operations/policy_t011",
+        "reported_success": true,
+        "reported_decisions": 42,
+        "reported_native_steps": 380,
+        "reported_stop_reason": "native_terminated",
+        "reflection_error": null,
+        "protocol_deviations_reported": null
+      },
+      "agent_finished": false,
+      "finish_correct": false,
+      "terminal_errors": {
+        "left": {
+          "position_m": 0.000215724087492916,
+          "orientation_rad": 0.32401831207785825
+        },
+        "right": {
+          "position_m": 0.00012085819303024907,
+          "orientation_rad": 0.0059630745862624
+        }
+      },
+      "memory_text_before": "- Success means a stable vertical stack of all three differently textured blocks, released grippers, and both arms returned to saved initial poses. Native success ended all ten episodes during final return rotation before requested orientation tolerance; distinguish official termination from full pose arrival. (10 successful episodes)\n- Locate blocks using calibrated head and wrist images of the same surface, refine from closer views, and re-localize after disturbances. Distinguish the top surface from side faces before selecting its centre: a mistaken support-face centre caused an offset release and a fallen middle block; corrected wrist alignment recovered it. Do not reuse coordinates. (26 successful grasps; 1 localization-related placement failure and recovery)\n- Close while holding the grasp pose, lift separately, and verify the block follows. A half-open measured gripper under a closed command supports contact but does not prove possession. Preserve measured grasp orientation during transfer where possible; poses may drift while the other arm moves. (26 confirmed grasp-and-lift checks)\n- Refine alignment over the support, descend close to its top with precision control, open while holding position, and inspect after retracting and later motion. Check actual block alignment and support overlap; grasp-site arrival alone is insufficient. (20 stable stacking placements, 4 stable base relocations, 2 failed placements recovered)\n- Choose a base reachable at final tower height and during retreat. A reachable cluster can be stacked entirely with one arm while the other stays home; shared-reach base relocation can enable both arms. For IK limits inspect actual poses and change height, intermediate pose, working arm, or base location rather than repeat unreachable goals. Lowering an empty approach recovered a high lateral reach failure; a separate low lift followed by rising transfer then succeeded. (Several IK recoveries; 1 shared-reach relocation; latest 2 single-arm stacks succeeded)\n- Top-down grasps and mild fixed tilts worked. Large in-hand tilts can change block alignment; a strongly tilted top placement fell beside the stack, while regrasping with the closer arm at mild tilt recovered it. (1 tilted placement failure and recovery; latest 2 top-down transfers succeeded)\n- Nearby blocks can shift or rotate. Allow open-finger clearance and inspect all blocks before another grasp; re-localization and regrasping recovered displaced or fallen blocks. (2 neighboring-block disturbances; 2 fallen blocks recovered)\n- Clear the stack before lateral travel, then translate home and restore orientation with clearance. If vertical retreat is limited, inspect finger clearance before a staged diagonal retreat. Each grasp, lift, release, and retreat needs its own observation. Read per-arm errors and continue unfinished motion after a step limit when the episode remains active. (10 returns without disturbing the stack; 1 diagonal IK recovery)",
+      "memory_text_after": "- Success means a stable vertical stack of all three differently textured blocks, released grippers, and both arms returned to saved initial poses. Native success ended all eleven episodes during final return rotation before requested orientation tolerance; distinguish official termination from full pose arrival. (11 successful episodes)\n- Locate blocks using calibrated head and wrist views of the same surface, then refine close up. Distinguish top surfaces from side faces; inconsistent triangulation is a reason to recheck correspondences. Support-face confusion caused offset releases and fallen middle blocks; corrected wrist alignment recovered them. Do not reuse coordinates. (30 successful grasps; 2 localization-related placement failures recovered)\n- Close while holding the grasp pose, lift separately, and verify the block follows. A half-open measured gripper under a closed command supports contact but does not prove possession. Preserve measured grasp orientation during transfer where possible; poses may drift while the other arm moves. (30 confirmed grasp-and-lift checks)\n- Refine alignment over the support using the actual held block and support top, allowing for the block's offset from the grasp site. Descend with precision, open while holding position, and inspect after retracting and later motions. Grasp-site arrival alone is insufficient. Corrected alignment and a higher release recovered the latest fallen middle block. (22 stable stacking placements, 5 stable table relocations, 3 failed placements recovered)\n- Choose a base reachable at final tower height and retreat. A reachable cluster can use one arm; a shared-reach table relocation can let the other arm regrasp. Lowering an approach sometimes restores reach, but repeated lateral IK failures can persist and an open finger can push the target away. Switch arms and re-localize when needed; the latest episode recovered by relocating the displaced block with the nearer arm, withdrawing it, then regrasping with the stacking arm. (Several IK recoveries; 2 shared-reach relocations)\n- Top-down grasps and mild fixed tilts worked. Large in-hand tilts can change block alignment; a strongly tilted placement fell, while a closer-arm regrasp at mild tilt recovered it. (1 tilted placement failure recovered; latest 2 stacking placements used mild tilt)\n- Allow open-finger clearance and inspect all blocks after contact or failed motion. Re-localization and regrasping recovered displaced or fallen blocks. (3 block disturbances; 3 fallen blocks recovered)\n- Clear the tower before lateral travel, translate home, then restore orientation. If vertical retreat hits IK limits, inspect actual finger clearance before changing direction; staged retreat succeeded without disturbing the tower. Read per-arm errors and continue unfinished motion while active. Each grasp, lift, release, and retreat needs its own observation. (11 returns without disturbing the stack; 2 retreat IK recoveries)",
+      "tokens": null
+    },
+    {
+      "id": "t012",
+      "task": "stack_blocks",
+      "phase": "train",
+      "collection": 0,
+      "layout_index": 5,
+      "cycle": 2,
+      "condition": "learn",
+      "actor": "/root/stack_operations/policy_t012",
+      "success": false,
+      "score": 15.0,
+      "decisions": 78,
+      "native_steps": 550,
+      "stop_reason": "native_truncated",
+      "tool_errors": {
+        "move": 13
+      },
+      "reflection_error": null,
+      "reflections": 1,
+      "memory_chars_before": 2977,
+      "memory_chars_after": 2775,
+      "result": "episodes/t012/runs/stack_blocks__direct_memory_robodojo__0__1796147543/result.json",
+      "actor_outcome": {
+        "id": "/root/stack_operations/policy_t012",
+        "reported_success": false,
+        "reported_decisions": 78,
+        "reported_native_steps": 550,
+        "reported_stop_reason": "native_truncated",
+        "reflection_error": null,
+        "protocol_deviations_reported": null
+      },
+      "agent_finished": false,
+      "finish_correct": false,
+      "terminal_errors": {
+        "left": {
+          "position_m": 0.3066678951629058,
+          "orientation_rad": 0.6008772513142078
+        },
+        "right": {
+          "position_m": 7.44810145549626e-05,
+          "orientation_rad": 0.00030197722998979667
+        }
+      },
+      "memory_text_before": "- Success means a stable vertical stack of all three differently textured blocks, released grippers, and both arms returned to saved initial poses. Native success ended all eleven episodes during final return rotation before requested orientation tolerance; distinguish official termination from full pose arrival. (11 successful episodes)\n- Locate blocks using calibrated head and wrist views of the same surface, then refine close up. Distinguish top surfaces from side faces; inconsistent triangulation is a reason to recheck correspondences. Support-face confusion caused offset releases and fallen middle blocks; corrected wrist alignment recovered them. Do not reuse coordinates. (30 successful grasps; 2 localization-related placement failures recovered)\n- Close while holding the grasp pose, lift separately, and verify the block follows. A half-open measured gripper under a closed command supports contact but does not prove possession. Preserve measured grasp orientation during transfer where possible; poses may drift while the other arm moves. (30 confirmed grasp-and-lift checks)\n- Refine alignment over the support using the actual held block and support top, allowing for the block's offset from the grasp site. Descend with precision, open while holding position, and inspect after retracting and later motions. Grasp-site arrival alone is insufficient. Corrected alignment and a higher release recovered the latest fallen middle block. (22 stable stacking placements, 5 stable table relocations, 3 failed placements recovered)\n- Choose a base reachable at final tower height and retreat. A reachable cluster can use one arm; a shared-reach table relocation can let the other arm regrasp. Lowering an approach sometimes restores reach, but repeated lateral IK failures can persist and an open finger can push the target away. Switch arms and re-localize when needed; the latest episode recovered by relocating the displaced block with the nearer arm, withdrawing it, then regrasping with the stacking arm. (Several IK recoveries; 2 shared-reach relocations)\n- Top-down grasps and mild fixed tilts worked. Large in-hand tilts can change block alignment; a strongly tilted placement fell, while a closer-arm regrasp at mild tilt recovered it. (1 tilted placement failure recovered; latest 2 stacking placements used mild tilt)\n- Allow open-finger clearance and inspect all blocks after contact or failed motion. Re-localization and regrasping recovered displaced or fallen blocks. (3 block disturbances; 3 fallen blocks recovered)\n- Clear the tower before lateral travel, translate home, then restore orientation. If vertical retreat hits IK limits, inspect actual finger clearance before changing direction; staged retreat succeeded without disturbing the tower. Read per-arm errors and continue unfinished motion while active. Each grasp, lift, release, and retreat needs its own observation. (11 returns without disturbing the stack; 2 retreat IK recoveries)",
+      "memory_text_after": "- Success requires a stable vertical stack of all three textures, released grippers, and both arms at saved initial positions and orientations. Distinguish native success from exact pose arrival. The latest episode exhausted its budget with only two blocks stacked and the left arm away from home. (11 prior successes, 1 failure)\n- Localize corresponding surfaces in calibrated head and wrist views, then refine close up. Do not interchange a top face with a side face or infer heights from inconsistent pixel matches. The latest episode repeatedly revised conflicting estimates and missed supports. Recheck correspondence before moving; do not reuse scene coordinates. (30 prior successful grasps; repeated localization uncertainty in latest failure)\n- Close at a held pose, lift separately, and verify possession visually. Partial closure alone is insufficient. Re-evaluate the held block's offset after closing, lifting, slipping, or rotating: the latest black regrasp changed its position substantially within the fingers. (39 observed grasp-and-lift checks)\n- Align the actual held block over the support, accounting for its offset from the grasp site and its lowest corner. Use measured results, not requested poses. Open while stationary and inspect after retreat and subsequent motions. A temporarily upright middle block is not proof of stability; several latest placements fell immediately or during later work. A higher release alone did not reliably fix alignment. (22 prior stable placements; 1 additional two-block stack survived to latest end; repeated latest failed releases)\n- Choose a base with room for the completed tower, accurate lateral alignment, retreat, and return. Relocating a base nearer the working arm can help; latest relocation produced a lasting two-block stack, but did not recover the episode. Switch arms or relocate earlier when repeated IK failures consume the budget. (Prior shared-reach recoveries; 1 latest stable table relocation)\n- Preserve grasp orientation when possible. Moderate tilt can restore reach, but changing tilt in hand requires rechecking block alignment. Lowering with measured orientation recovered some failed combined moves. Read each arm's errors: a failed coordinated call can stop the other arm before arrival. Repeated stalled moves can drift away from the requested pose. (Several IK recoveries; repeated latest stalls)\n- Reserve steps for settling, recovery, and returning both arms. Clear the tower, translate home, then restore orientation in inspected stages. Latest combined return and repeated translation stalled with large pose errors; the right arm returned, the left did not. Do not call finish when any requirement is unverified. (11 prior returns; latest budget exhaustion and failed left return)",
+      "tokens": null
+    },
+    {
+      "id": "e001",
+      "task": "stack_blocks",
+      "layout_index": 2,
+      "condition": "empty",
+      "pair": "stack_blocks:2",
+      "phase": "eval",
+      "collection": 2,
+      "actor": "/root/stack_operations/policy_e001",
+      "success": true,
+      "score": 100.0,
+      "decisions": 31,
+      "native_steps": 319,
+      "stop_reason": "native_terminated",
+      "tool_errors": {
+        "move": 2
+      },
+      "reflection_error": null,
+      "reflections": 0,
+      "memory_chars_before": 0,
+      "memory_chars_after": 0,
+      "result": "episodes/e001/runs/stack_blocks__direct_memory_robodojo__0__1796149379/result.json",
+      "actor_outcome": {
+        "id": "/root/stack_operations/policy_e001",
+        "reported_success": true,
+        "reported_decisions": 31,
+        "reported_native_steps": 319,
+        "reported_stop_reason": "native_terminated",
+        "reflection_error": null,
+        "protocol_deviations_reported": null
+      },
+      "agent_finished": false,
+      "finish_correct": false,
+      "terminal_errors": {
+        "left": {
+          "position_m": 7.411061687432291e-05,
+          "orientation_rad": 0.0003021456226447648
+        },
+        "right": {
+          "position_m": 0.14177707814683965,
+          "orientation_rad": 0.2208526688051409
+        }
+      },
+      "memory_text_before": "",
+      "memory_text_after": "",
+      "tokens": null
+    },
+    {
+      "id": "e002",
+      "task": "stack_blocks",
+      "layout_index": 2,
+      "condition": "memory",
+      "pair": "stack_blocks:2",
+      "phase": "eval",
+      "collection": 2,
+      "actor": "/root/stack_operations/policy_e002",
+      "success": true,
+      "score": 100.0,
+      "decisions": 31,
+      "native_steps": 214,
+      "stop_reason": "native_terminated",
+      "tool_errors": {
+        "move": 2
+      },
+      "reflection_error": null,
+      "reflections": 0,
+      "memory_chars_before": 2775,
+      "memory_chars_after": 2775,
+      "result": "episodes/e002/runs/stack_blocks__direct_memory_robodojo__0__1796150202/result.json",
+      "actor_outcome": {
+        "id": "/root/stack_operations/policy_e002",
+        "reported_success": true,
+        "reported_decisions": 31,
+        "reported_native_steps": 214,
+        "reported_stop_reason": "native_terminated",
+        "reflection_error": null,
+        "protocol_deviations_reported": null
+      },
+      "agent_finished": false,
+      "finish_correct": false,
+      "terminal_errors": {
+        "left": {
+          "position_m": 0.000680512776671792,
+          "orientation_rad": 0.0008769644681095187
+        },
+        "right": {
+          "position_m": 0.05297701783971425,
+          "orientation_rad": 0.3479733202218319
+        }
+      },
+      "memory_text_before": "- Success requires a stable vertical stack of all three textures, released grippers, and both arms at saved initial positions and orientations. Distinguish native success from exact pose arrival. The latest episode exhausted its budget with only two blocks stacked and the left arm away from home. (11 prior successes, 1 failure)\n- Localize corresponding surfaces in calibrated head and wrist views, then refine close up. Do not interchange a top face with a side face or infer heights from inconsistent pixel matches. The latest episode repeatedly revised conflicting estimates and missed supports. Recheck correspondence before moving; do not reuse scene coordinates. (30 prior successful grasps; repeated localization uncertainty in latest failure)\n- Close at a held pose, lift separately, and verify possession visually. Partial closure alone is insufficient. Re-evaluate the held block's offset after closing, lifting, slipping, or rotating: the latest black regrasp changed its position substantially within the fingers. (39 observed grasp-and-lift checks)\n- Align the actual held block over the support, accounting for its offset from the grasp site and its lowest corner. Use measured results, not requested poses. Open while stationary and inspect after retreat and subsequent motions. A temporarily upright middle block is not proof of stability; several latest placements fell immediately or during later work. A higher release alone did not reliably fix alignment. (22 prior stable placements; 1 additional two-block stack survived to latest end; repeated latest failed releases)\n- Choose a base with room for the completed tower, accurate lateral alignment, retreat, and return. Relocating a base nearer the working arm can help; latest relocation produced a lasting two-block stack, but did not recover the episode. Switch arms or relocate earlier when repeated IK failures consume the budget. (Prior shared-reach recoveries; 1 latest stable table relocation)\n- Preserve grasp orientation when possible. Moderate tilt can restore reach, but changing tilt in hand requires rechecking block alignment. Lowering with measured orientation recovered some failed combined moves. Read each arm's errors: a failed coordinated call can stop the other arm before arrival. Repeated stalled moves can drift away from the requested pose. (Several IK recoveries; repeated latest stalls)\n- Reserve steps for settling, recovery, and returning both arms. Clear the tower, translate home, then restore orientation in inspected stages. Latest combined return and repeated translation stalled with large pose errors; the right arm returned, the left did not. Do not call finish when any requirement is unverified. (11 prior returns; latest budget exhaustion and failed left return)",
+      "memory_text_after": "- Success requires a stable vertical stack of all three textures, released grippers, and both arms at saved initial positions and orientations. Distinguish native success from exact pose arrival. The latest episode exhausted its budget with only two blocks stacked and the left arm away from home. (11 prior successes, 1 failure)\n- Localize corresponding surfaces in calibrated head and wrist views, then refine close up. Do not interchange a top face with a side face or infer heights from inconsistent pixel matches. The latest episode repeatedly revised conflicting estimates and missed supports. Recheck correspondence before moving; do not reuse scene coordinates. (30 prior successful grasps; repeated localization uncertainty in latest failure)\n- Close at a held pose, lift separately, and verify possession visually. Partial closure alone is insufficient. Re-evaluate the held block's offset after closing, lifting, slipping, or rotating: the latest black regrasp changed its position substantially within the fingers. (39 observed grasp-and-lift checks)\n- Align the actual held block over the support, accounting for its offset from the grasp site and its lowest corner. Use measured results, not requested poses. Open while stationary and inspect after retreat and subsequent motions. A temporarily upright middle block is not proof of stability; several latest placements fell immediately or during later work. A higher release alone did not reliably fix alignment. (22 prior stable placements; 1 additional two-block stack survived to latest end; repeated latest failed releases)\n- Choose a base with room for the completed tower, accurate lateral alignment, retreat, and return. Relocating a base nearer the working arm can help; latest relocation produced a lasting two-block stack, but did not recover the episode. Switch arms or relocate earlier when repeated IK failures consume the budget. (Prior shared-reach recoveries; 1 latest stable table relocation)\n- Preserve grasp orientation when possible. Moderate tilt can restore reach, but changing tilt in hand requires rechecking block alignment. Lowering with measured orientation recovered some failed combined moves. Read each arm's errors: a failed coordinated call can stop the other arm before arrival. Repeated stalled moves can drift away from the requested pose. (Several IK recoveries; repeated latest stalls)\n- Reserve steps for settling, recovery, and returning both arms. Clear the tower, translate home, then restore orientation in inspected stages. Latest combined return and repeated translation stalled with large pose errors; the right arm returned, the left did not. Do not call finish when any requirement is unverified. (11 prior returns; latest budget exhaustion and failed left return)",
+      "tokens": null
+    },
+    {
+      "id": "e003",
+      "task": "stack_blocks",
+      "layout_index": 3,
+      "condition": "empty",
+      "pair": "stack_blocks:3",
+      "phase": "eval",
+      "collection": 2,
+      "actor": "/root/stack_operations/policy_e003",
+      "success": true,
+      "score": 100.0,
+      "decisions": 45,
+      "native_steps": 335,
+      "stop_reason": "native_terminated",
+      "tool_errors": {
+        "move": 5
+      },
+      "reflection_error": null,
+      "reflections": 0,
+      "memory_chars_before": 0,
+      "memory_chars_after": 0,
+      "result": "episodes/e003/runs/stack_blocks__direct_memory_robodojo__0__1796150906/result.json",
+      "actor_outcome": {
+        "id": "/root/stack_operations/policy_e003",
+        "reported_success": true,
+        "reported_decisions": 45,
+        "reported_native_steps": 335,
+        "reported_stop_reason": "native_terminated",
+        "reflection_error": null,
+        "protocol_deviations_reported": null
+      },
+      "agent_finished": false,
+      "finish_correct": false,
+      "terminal_errors": {
+        "left": {
+          "position_m": 7.448651423546368e-05,
+          "orientation_rad": 0.0003016401958308778
+        },
+        "right": {
+          "position_m": 0.00021299356802573663,
+          "orientation_rad": 0.2603356877236768
+        }
+      },
+      "memory_text_before": "",
+      "memory_text_after": "",
+      "tokens": null
+    },
+    {
+      "id": "e004",
+      "task": "stack_blocks",
+      "layout_index": 3,
+      "condition": "memory",
+      "pair": "stack_blocks:3",
+      "phase": "eval",
+      "collection": 2,
+      "actor": "/root/stack_operations/policy_e004",
+      "success": true,
+      "score": 100.0,
+      "decisions": 38,
+      "native_steps": 327,
+      "stop_reason": "native_terminated",
+      "tool_errors": {
+        "move": 5
+      },
+      "reflection_error": null,
+      "reflections": 0,
+      "memory_chars_before": 2775,
+      "memory_chars_after": 2775,
+      "result": "episodes/e004/runs/stack_blocks__direct_memory_robodojo__0__1796152067/result.json",
+      "actor_outcome": {
+        "id": "/root/stack_operations/policy_e004",
+        "reported_success": true,
+        "reported_decisions": 38,
+        "reported_native_steps": 327,
+        "reported_stop_reason": "native_terminated",
+        "reflection_error": null,
+        "protocol_deviations_reported": null
+      },
+      "agent_finished": false,
+      "finish_correct": false,
+      "terminal_errors": {
+        "left": {
+          "position_m": 7.440540454704039e-05,
+          "orientation_rad": 0.00030231420225611564
+        },
+        "right": {
+          "position_m": 9.891340208904157e-05,
+          "orientation_rad": 0.3204832681775479
+        }
+      },
+      "memory_text_before": "- Success requires a stable vertical stack of all three textures, released grippers, and both arms at saved initial positions and orientations. Distinguish native success from exact pose arrival. The latest episode exhausted its budget with only two blocks stacked and the left arm away from home. (11 prior successes, 1 failure)\n- Localize corresponding surfaces in calibrated head and wrist views, then refine close up. Do not interchange a top face with a side face or infer heights from inconsistent pixel matches. The latest episode repeatedly revised conflicting estimates and missed supports. Recheck correspondence before moving; do not reuse scene coordinates. (30 prior successful grasps; repeated localization uncertainty in latest failure)\n- Close at a held pose, lift separately, and verify possession visually. Partial closure alone is insufficient. Re-evaluate the held block's offset after closing, lifting, slipping, or rotating: the latest black regrasp changed its position substantially within the fingers. (39 observed grasp-and-lift checks)\n- Align the actual held block over the support, accounting for its offset from the grasp site and its lowest corner. Use measured results, not requested poses. Open while stationary and inspect after retreat and subsequent motions. A temporarily upright middle block is not proof of stability; several latest placements fell immediately or during later work. A higher release alone did not reliably fix alignment. (22 prior stable placements; 1 additional two-block stack survived to latest end; repeated latest failed releases)\n- Choose a base with room for the completed tower, accurate lateral alignment, retreat, and return. Relocating a base nearer the working arm can help; latest relocation produced a lasting two-block stack, but did not recover the episode. Switch arms or relocate earlier when repeated IK failures consume the budget. (Prior shared-reach recoveries; 1 latest stable table relocation)\n- Preserve grasp orientation when possible. Moderate tilt can restore reach, but changing tilt in hand requires rechecking block alignment. Lowering with measured orientation recovered some failed combined moves. Read each arm's errors: a failed coordinated call can stop the other arm before arrival. Repeated stalled moves can drift away from the requested pose. (Several IK recoveries; repeated latest stalls)\n- Reserve steps for settling, recovery, and returning both arms. Clear the tower, translate home, then restore orientation in inspected stages. Latest combined return and repeated translation stalled with large pose errors; the right arm returned, the left did not. Do not call finish when any requirement is unverified. (11 prior returns; latest budget exhaustion and failed left return)",
+      "memory_text_after": "- Success requires a stable vertical stack of all three textures, released grippers, and both arms at saved initial positions and orientations. Distinguish native success from exact pose arrival. The latest episode exhausted its budget with only two blocks stacked and the left arm away from home. (11 prior successes, 1 failure)\n- Localize corresponding surfaces in calibrated head and wrist views, then refine close up. Do not interchange a top face with a side face or infer heights from inconsistent pixel matches. The latest episode repeatedly revised conflicting estimates and missed supports. Recheck correspondence before moving; do not reuse scene coordinates. (30 prior successful grasps; repeated localization uncertainty in latest failure)\n- Close at a held pose, lift separately, and verify possession visually. Partial closure alone is insufficient. Re-evaluate the held block's offset after closing, lifting, slipping, or rotating: the latest black regrasp changed its position substantially within the fingers. (39 observed grasp-and-lift checks)\n- Align the actual held block over the support, accounting for its offset from the grasp site and its lowest corner. Use measured results, not requested poses. Open while stationary and inspect after retreat and subsequent motions. A temporarily upright middle block is not proof of stability; several latest placements fell immediately or during later work. A higher release alone did not reliably fix alignment. (22 prior stable placements; 1 additional two-block stack survived to latest end; repeated latest failed releases)\n- Choose a base with room for the completed tower, accurate lateral alignment, retreat, and return. Relocating a base nearer the working arm can help; latest relocation produced a lasting two-block stack, but did not recover the episode. Switch arms or relocate earlier when repeated IK failures consume the budget. (Prior shared-reach recoveries; 1 latest stable table relocation)\n- Preserve grasp orientation when possible. Moderate tilt can restore reach, but changing tilt in hand requires rechecking block alignment. Lowering with measured orientation recovered some failed combined moves. Read each arm's errors: a failed coordinated call can stop the other arm before arrival. Repeated stalled moves can drift away from the requested pose. (Several IK recoveries; repeated latest stalls)\n- Reserve steps for settling, recovery, and returning both arms. Clear the tower, translate home, then restore orientation in inspected stages. Latest combined return and repeated translation stalled with large pose errors; the right arm returned, the left did not. Do not call finish when any requirement is unverified. (11 prior returns; latest budget exhaustion and failed left return)",
+      "tokens": null
+    },
+    {
+      "id": "e005",
+      "task": "stack_blocks",
+      "layout_index": 0,
+      "condition": "memory",
+      "pair": "stack_blocks:0",
+      "phase": "eval",
+      "collection": 2,
+      "actor": "/root/stack_operations/policy_e005",
+      "success": true,
+      "score": 100.0,
+      "decisions": 23,
+      "native_steps": 247,
+      "stop_reason": "native_terminated",
+      "tool_errors": {
+        "move": 4
+      },
+      "reflection_error": null,
+      "reflections": 0,
+      "memory_chars_before": 2775,
+      "memory_chars_after": 2775,
+      "result": "episodes/e005/runs/stack_blocks__direct_memory_robodojo__0__1796152931/result.json",
+      "actor_outcome": {
+        "id": "/root/stack_operations/policy_e005",
+        "reported_success": true,
+        "reported_decisions": 23,
+        "reported_native_steps": 247,
+        "reported_stop_reason": "native_terminated",
+        "reflection_error": null,
+        "protocol_deviations_reported": null
+      },
+      "agent_finished": false,
+      "finish_correct": false,
+      "terminal_errors": {
+        "left": {
+          "position_m": 0.0002151175630102906,
+          "orientation_rad": 0.290574881961586
+        },
+        "right": {
+          "position_m": 9.653780802133303e-05,
+          "orientation_rad": 0.0005634490098169297
+        }
+      },
+      "memory_text_before": "- Success requires a stable vertical stack of all three textures, released grippers, and both arms at saved initial positions and orientations. Distinguish native success from exact pose arrival. The latest episode exhausted its budget with only two blocks stacked and the left arm away from home. (11 prior successes, 1 failure)\n- Localize corresponding surfaces in calibrated head and wrist views, then refine close up. Do not interchange a top face with a side face or infer heights from inconsistent pixel matches. The latest episode repeatedly revised conflicting estimates and missed supports. Recheck correspondence before moving; do not reuse scene coordinates. (30 prior successful grasps; repeated localization uncertainty in latest failure)\n- Close at a held pose, lift separately, and verify possession visually. Partial closure alone is insufficient. Re-evaluate the held block's offset after closing, lifting, slipping, or rotating: the latest black regrasp changed its position substantially within the fingers. (39 observed grasp-and-lift checks)\n- Align the actual held block over the support, accounting for its offset from the grasp site and its lowest corner. Use measured results, not requested poses. Open while stationary and inspect after retreat and subsequent motions. A temporarily upright middle block is not proof of stability; several latest placements fell immediately or during later work. A higher release alone did not reliably fix alignment. (22 prior stable placements; 1 additional two-block stack survived to latest end; repeated latest failed releases)\n- Choose a base with room for the completed tower, accurate lateral alignment, retreat, and return. Relocating a base nearer the working arm can help; latest relocation produced a lasting two-block stack, but did not recover the episode. Switch arms or relocate earlier when repeated IK failures consume the budget. (Prior shared-reach recoveries; 1 latest stable table relocation)\n- Preserve grasp orientation when possible. Moderate tilt can restore reach, but changing tilt in hand requires rechecking block alignment. Lowering with measured orientation recovered some failed combined moves. Read each arm's errors: a failed coordinated call can stop the other arm before arrival. Repeated stalled moves can drift away from the requested pose. (Several IK recoveries; repeated latest stalls)\n- Reserve steps for settling, recovery, and returning both arms. Clear the tower, translate home, then restore orientation in inspected stages. Latest combined return and repeated translation stalled with large pose errors; the right arm returned, the left did not. Do not call finish when any requirement is unverified. (11 prior returns; latest budget exhaustion and failed left return)",
+      "memory_text_after": "- Success requires a stable vertical stack of all three textures, released grippers, and both arms at saved initial positions and orientations. Distinguish native success from exact pose arrival. The latest episode exhausted its budget with only two blocks stacked and the left arm away from home. (11 prior successes, 1 failure)\n- Localize corresponding surfaces in calibrated head and wrist views, then refine close up. Do not interchange a top face with a side face or infer heights from inconsistent pixel matches. The latest episode repeatedly revised conflicting estimates and missed supports. Recheck correspondence before moving; do not reuse scene coordinates. (30 prior successful grasps; repeated localization uncertainty in latest failure)\n- Close at a held pose, lift separately, and verify possession visually. Partial closure alone is insufficient. Re-evaluate the held block's offset after closing, lifting, slipping, or rotating: the latest black regrasp changed its position substantially within the fingers. (39 observed grasp-and-lift checks)\n- Align the actual held block over the support, accounting for its offset from the grasp site and its lowest corner. Use measured results, not requested poses. Open while stationary and inspect after retreat and subsequent motions. A temporarily upright middle block is not proof of stability; several latest placements fell immediately or during later work. A higher release alone did not reliably fix alignment. (22 prior stable placements; 1 additional two-block stack survived to latest end; repeated latest failed releases)\n- Choose a base with room for the completed tower, accurate lateral alignment, retreat, and return. Relocating a base nearer the working arm can help; latest relocation produced a lasting two-block stack, but did not recover the episode. Switch arms or relocate earlier when repeated IK failures consume the budget. (Prior shared-reach recoveries; 1 latest stable table relocation)\n- Preserve grasp orientation when possible. Moderate tilt can restore reach, but changing tilt in hand requires rechecking block alignment. Lowering with measured orientation recovered some failed combined moves. Read each arm's errors: a failed coordinated call can stop the other arm before arrival. Repeated stalled moves can drift away from the requested pose. (Several IK recoveries; repeated latest stalls)\n- Reserve steps for settling, recovery, and returning both arms. Clear the tower, translate home, then restore orientation in inspected stages. Latest combined return and repeated translation stalled with large pose errors; the right arm returned, the left did not. Do not call finish when any requirement is unverified. (11 prior returns; latest budget exhaustion and failed left return)",
+      "tokens": null
+    },
+    {
+      "id": "e006",
+      "task": "stack_blocks",
+      "layout_index": 0,
+      "condition": "empty",
+      "pair": "stack_blocks:0",
+      "phase": "eval",
+      "collection": 2,
+      "actor": "/root/stack_operations/policy_e006",
+      "success": false,
+      "score": 15.0,
+      "decisions": 53,
+      "native_steps": 550,
+      "stop_reason": "native_truncated",
+      "tool_errors": {
+        "move": 4
+      },
+      "reflection_error": null,
+      "reflections": 0,
+      "memory_chars_before": 0,
+      "memory_chars_after": 0,
+      "result": "episodes/e006/runs/stack_blocks__direct_memory_robodojo__0__1796153523/result.json",
+      "actor_outcome": {
+        "id": "/root/stack_operations/policy_e006",
+        "reported_success": false,
+        "reported_decisions": 53,
+        "reported_native_steps": 550,
+        "reported_stop_reason": "native_truncated",
+        "reflection_error": null,
+        "protocol_deviations_reported": null
+      },
+      "agent_finished": false,
+      "finish_correct": false,
+      "terminal_errors": {
+        "left": {
+          "position_m": 7.384718408748626e-05,
+          "orientation_rad": 0.0003019770964322088
+        },
+        "right": {
+          "position_m": 0.004390597813539358,
+          "orientation_rad": 0.0031501037726339026
+        }
+      },
+      "memory_text_before": "",
+      "memory_text_after": "",
+      "tokens": null
+    },
+    {
+      "id": "e007",
+      "task": "stack_blocks",
+      "layout_index": 5,
+      "condition": "memory",
+      "pair": "stack_blocks:5",
+      "phase": "eval",
+      "collection": 2,
+      "actor": "/root/stack_operations/policy_e007",
+      "success": true,
+      "score": 100.0,
+      "decisions": 35,
+      "native_steps": 286,
+      "stop_reason": "native_terminated",
+      "tool_errors": {
+        "move": 2
+      },
+      "reflection_error": null,
+      "reflections": 0,
+      "memory_chars_before": 2775,
+      "memory_chars_after": 2775,
+      "result": "episodes/e007/runs/stack_blocks__direct_memory_robodojo__0__1796154586/result.json",
+      "actor_outcome": {
+        "id": "/root/stack_operations/policy_e007",
+        "reported_success": true,
+        "reported_decisions": 35,
+        "reported_native_steps": 286,
+        "reported_stop_reason": "native_terminated",
+        "reflection_error": null,
+        "protocol_deviations_reported": null
+      },
+      "agent_finished": false,
+      "finish_correct": false,
+      "terminal_errors": {
+        "left": {
+          "position_m": 7.439168473175137e-05,
+          "orientation_rad": 0.0003019772791931809
+        },
+        "right": {
+          "position_m": 0.00023505861614434264,
+          "orientation_rad": 0.2636329872297192
+        }
+      },
+      "memory_text_before": "- Success requires a stable vertical stack of all three textures, released grippers, and both arms at saved initial positions and orientations. Distinguish native success from exact pose arrival. The latest episode exhausted its budget with only two blocks stacked and the left arm away from home. (11 prior successes, 1 failure)\n- Localize corresponding surfaces in calibrated head and wrist views, then refine close up. Do not interchange a top face with a side face or infer heights from inconsistent pixel matches. The latest episode repeatedly revised conflicting estimates and missed supports. Recheck correspondence before moving; do not reuse scene coordinates. (30 prior successful grasps; repeated localization uncertainty in latest failure)\n- Close at a held pose, lift separately, and verify possession visually. Partial closure alone is insufficient. Re-evaluate the held block's offset after closing, lifting, slipping, or rotating: the latest black regrasp changed its position substantially within the fingers. (39 observed grasp-and-lift checks)\n- Align the actual held block over the support, accounting for its offset from the grasp site and its lowest corner. Use measured results, not requested poses. Open while stationary and inspect after retreat and subsequent motions. A temporarily upright middle block is not proof of stability; several latest placements fell immediately or during later work. A higher release alone did not reliably fix alignment. (22 prior stable placements; 1 additional two-block stack survived to latest end; repeated latest failed releases)\n- Choose a base with room for the completed tower, accurate lateral alignment, retreat, and return. Relocating a base nearer the working arm can help; latest relocation produced a lasting two-block stack, but did not recover the episode. Switch arms or relocate earlier when repeated IK failures consume the budget. (Prior shared-reach recoveries; 1 latest stable table relocation)\n- Preserve grasp orientation when possible. Moderate tilt can restore reach, but changing tilt in hand requires rechecking block alignment. Lowering with measured orientation recovered some failed combined moves. Read each arm's errors: a failed coordinated call can stop the other arm before arrival. Repeated stalled moves can drift away from the requested pose. (Several IK recoveries; repeated latest stalls)\n- Reserve steps for settling, recovery, and returning both arms. Clear the tower, translate home, then restore orientation in inspected stages. Latest combined return and repeated translation stalled with large pose errors; the right arm returned, the left did not. Do not call finish when any requirement is unverified. (11 prior returns; latest budget exhaustion and failed left return)",
+      "memory_text_after": "- Success requires a stable vertical stack of all three textures, released grippers, and both arms at saved initial positions and orientations. Distinguish native success from exact pose arrival. The latest episode exhausted its budget with only two blocks stacked and the left arm away from home. (11 prior successes, 1 failure)\n- Localize corresponding surfaces in calibrated head and wrist views, then refine close up. Do not interchange a top face with a side face or infer heights from inconsistent pixel matches. The latest episode repeatedly revised conflicting estimates and missed supports. Recheck correspondence before moving; do not reuse scene coordinates. (30 prior successful grasps; repeated localization uncertainty in latest failure)\n- Close at a held pose, lift separately, and verify possession visually. Partial closure alone is insufficient. Re-evaluate the held block's offset after closing, lifting, slipping, or rotating: the latest black regrasp changed its position substantially within the fingers. (39 observed grasp-and-lift checks)\n- Align the actual held block over the support, accounting for its offset from the grasp site and its lowest corner. Use measured results, not requested poses. Open while stationary and inspect after retreat and subsequent motions. A temporarily upright middle block is not proof of stability; several latest placements fell immediately or during later work. A higher release alone did not reliably fix alignment. (22 prior stable placements; 1 additional two-block stack survived to latest end; repeated latest failed releases)\n- Choose a base with room for the completed tower, accurate lateral alignment, retreat, and return. Relocating a base nearer the working arm can help; latest relocation produced a lasting two-block stack, but did not recover the episode. Switch arms or relocate earlier when repeated IK failures consume the budget. (Prior shared-reach recoveries; 1 latest stable table relocation)\n- Preserve grasp orientation when possible. Moderate tilt can restore reach, but changing tilt in hand requires rechecking block alignment. Lowering with measured orientation recovered some failed combined moves. Read each arm's errors: a failed coordinated call can stop the other arm before arrival. Repeated stalled moves can drift away from the requested pose. (Several IK recoveries; repeated latest stalls)\n- Reserve steps for settling, recovery, and returning both arms. Clear the tower, translate home, then restore orientation in inspected stages. Latest combined return and repeated translation stalled with large pose errors; the right arm returned, the left did not. Do not call finish when any requirement is unverified. (11 prior returns; latest budget exhaustion and failed left return)",
+      "tokens": null
+    },
+    {
+      "id": "e008",
+      "task": "stack_blocks",
+      "layout_index": 5,
+      "condition": "empty",
+      "pair": "stack_blocks:5",
+      "phase": "eval",
+      "collection": 2,
+      "actor": "/root/stack_operations/policy_e008",
+      "success": true,
+      "score": 100.0,
+      "decisions": 28,
+      "native_steps": 264,
+      "stop_reason": "native_terminated",
+      "tool_errors": {
+        "move": 2
+      },
+      "reflection_error": null,
+      "reflections": 0,
+      "memory_chars_before": 0,
+      "memory_chars_after": 0,
+      "result": "episodes/e008/runs/stack_blocks__direct_memory_robodojo__0__1796155402/result.json",
+      "actor_outcome": {
+        "id": "/root/stack_operations/policy_e008",
+        "reported_success": true,
+        "reported_decisions": 28,
+        "reported_native_steps": 264,
+        "reported_stop_reason": "native_terminated",
+        "reflection_error": null,
+        "protocol_deviations_reported": null
+      },
+      "agent_finished": false,
+      "finish_correct": false,
+      "terminal_errors": {
+        "left": {
+          "position_m": 7.44734422071831e-05,
+          "orientation_rad": 0.00030214561802714934
+        },
+        "right": {
+          "position_m": 0.00021326642496008206,
+          "orientation_rad": 0.2851164272376952
+        }
+      },
+      "memory_text_before": "",
+      "memory_text_after": "",
+      "tokens": null
+    },
+    {
+      "id": "e009",
+      "task": "stack_blocks",
+      "layout_index": 1,
+      "condition": "memory",
+      "pair": "stack_blocks:1",
+      "phase": "eval",
+      "collection": 2,
+      "actor": "/root/stack_operations/policy_e009",
+      "success": true,
+      "score": 100.0,
+      "decisions": 50,
+      "native_steps": 434,
+      "stop_reason": "native_terminated",
+      "tool_errors": {
+        "move": 2
+      },
+      "reflection_error": null,
+      "reflections": 0,
+      "memory_chars_before": 2775,
+      "memory_chars_after": 2775,
+      "result": "episodes/e009/runs/stack_blocks__direct_memory_robodojo__0__1796156053/result.json",
+      "actor_outcome": {
+        "id": "/root/stack_operations/policy_e009",
+        "reported_success": true,
+        "reported_decisions": 50,
+        "reported_native_steps": 434,
+        "reported_stop_reason": "native_terminated",
+        "reflection_error": null,
+        "protocol_deviations_reported": null
+      },
+      "agent_finished": false,
+      "finish_correct": false,
+      "terminal_errors": {
+        "left": {
+          "position_m": 0.00021504597103304794,
+          "orientation_rad": 0.23269654662404765
+        },
+        "right": {
+          "position_m": 6.424911439270612e-05,
+          "orientation_rad": 1.6554987000445578e-06
+        }
+      },
+      "memory_text_before": "- Success requires a stable vertical stack of all three textures, released grippers, and both arms at saved initial positions and orientations. Distinguish native success from exact pose arrival. The latest episode exhausted its budget with only two blocks stacked and the left arm away from home. (11 prior successes, 1 failure)\n- Localize corresponding surfaces in calibrated head and wrist views, then refine close up. Do not interchange a top face with a side face or infer heights from inconsistent pixel matches. The latest episode repeatedly revised conflicting estimates and missed supports. Recheck correspondence before moving; do not reuse scene coordinates. (30 prior successful grasps; repeated localization uncertainty in latest failure)\n- Close at a held pose, lift separately, and verify possession visually. Partial closure alone is insufficient. Re-evaluate the held block's offset after closing, lifting, slipping, or rotating: the latest black regrasp changed its position substantially within the fingers. (39 observed grasp-and-lift checks)\n- Align the actual held block over the support, accounting for its offset from the grasp site and its lowest corner. Use measured results, not requested poses. Open while stationary and inspect after retreat and subsequent motions. A temporarily upright middle block is not proof of stability; several latest placements fell immediately or during later work. A higher release alone did not reliably fix alignment. (22 prior stable placements; 1 additional two-block stack survived to latest end; repeated latest failed releases)\n- Choose a base with room for the completed tower, accurate lateral alignment, retreat, and return. Relocating a base nearer the working arm can help; latest relocation produced a lasting two-block stack, but did not recover the episode. Switch arms or relocate earlier when repeated IK failures consume the budget. (Prior shared-reach recoveries; 1 latest stable table relocation)\n- Preserve grasp orientation when possible. Moderate tilt can restore reach, but changing tilt in hand requires rechecking block alignment. Lowering with measured orientation recovered some failed combined moves. Read each arm's errors: a failed coordinated call can stop the other arm before arrival. Repeated stalled moves can drift away from the requested pose. (Several IK recoveries; repeated latest stalls)\n- Reserve steps for settling, recovery, and returning both arms. Clear the tower, translate home, then restore orientation in inspected stages. Latest combined return and repeated translation stalled with large pose errors; the right arm returned, the left did not. Do not call finish when any requirement is unverified. (11 prior returns; latest budget exhaustion and failed left return)",
+      "memory_text_after": "- Success requires a stable vertical stack of all three textures, released grippers, and both arms at saved initial positions and orientations. Distinguish native success from exact pose arrival. The latest episode exhausted its budget with only two blocks stacked and the left arm away from home. (11 prior successes, 1 failure)\n- Localize corresponding surfaces in calibrated head and wrist views, then refine close up. Do not interchange a top face with a side face or infer heights from inconsistent pixel matches. The latest episode repeatedly revised conflicting estimates and missed supports. Recheck correspondence before moving; do not reuse scene coordinates. (30 prior successful grasps; repeated localization uncertainty in latest failure)\n- Close at a held pose, lift separately, and verify possession visually. Partial closure alone is insufficient. Re-evaluate the held block's offset after closing, lifting, slipping, or rotating: the latest black regrasp changed its position substantially within the fingers. (39 observed grasp-and-lift checks)\n- Align the actual held block over the support, accounting for its offset from the grasp site and its lowest corner. Use measured results, not requested poses. Open while stationary and inspect after retreat and subsequent motions. A temporarily upright middle block is not proof of stability; several latest placements fell immediately or during later work. A higher release alone did not reliably fix alignment. (22 prior stable placements; 1 additional two-block stack survived to latest end; repeated latest failed releases)\n- Choose a base with room for the completed tower, accurate lateral alignment, retreat, and return. Relocating a base nearer the working arm can help; latest relocation produced a lasting two-block stack, but did not recover the episode. Switch arms or relocate earlier when repeated IK failures consume the budget. (Prior shared-reach recoveries; 1 latest stable table relocation)\n- Preserve grasp orientation when possible. Moderate tilt can restore reach, but changing tilt in hand requires rechecking block alignment. Lowering with measured orientation recovered some failed combined moves. Read each arm's errors: a failed coordinated call can stop the other arm before arrival. Repeated stalled moves can drift away from the requested pose. (Several IK recoveries; repeated latest stalls)\n- Reserve steps for settling, recovery, and returning both arms. Clear the tower, translate home, then restore orientation in inspected stages. Latest combined return and repeated translation stalled with large pose errors; the right arm returned, the left did not. Do not call finish when any requirement is unverified. (11 prior returns; latest budget exhaustion and failed left return)",
+      "tokens": null
+    },
+    {
+      "id": "e010",
+      "task": "stack_blocks",
+      "layout_index": 1,
+      "condition": "empty",
+      "pair": "stack_blocks:1",
+      "phase": "eval",
+      "collection": 2,
+      "actor": "/root/stack_operations/policy_e010",
+      "success": true,
+      "score": 100.0,
+      "decisions": 20,
+      "native_steps": 205,
+      "stop_reason": "native_terminated",
+      "tool_errors": {
+        "move": 3
+      },
+      "reflection_error": null,
+      "reflections": 0,
+      "memory_chars_before": 0,
+      "memory_chars_after": 0,
+      "result": "episodes/e010/runs/stack_blocks__direct_memory_robodojo__0__1796157132/result.json",
+      "actor_outcome": {
+        "id": "/root/stack_operations/policy_e010",
+        "reported_success": true,
+        "reported_decisions": 20,
+        "reported_native_steps": 205,
+        "reported_stop_reason": "native_terminated",
+        "reflection_error": null,
+        "protocol_deviations_reported": null
+      },
+      "agent_finished": false,
+      "finish_correct": false,
+      "terminal_errors": {
+        "left": {
+          "position_m": 0.0729307937836117,
+          "orientation_rad": 0.3321662772084372
+        },
+        "right": {
+          "position_m": 6.424911439270612e-05,
+          "orientation_rad": 1.6554987000445578e-06
+        }
+      },
+      "memory_text_before": "",
+      "memory_text_after": "",
+      "tokens": null
+    },
+    {
+      "id": "e011",
+      "task": "stack_blocks",
+      "layout_index": 4,
+      "condition": "empty",
+      "pair": "stack_blocks:4",
+      "phase": "eval",
+      "collection": 2,
+      "actor": "/root/stack_operations/policy_e011",
+      "success": true,
+      "score": 100.0,
+      "decisions": 35,
+      "native_steps": 286,
+      "stop_reason": "native_terminated",
+      "tool_errors": {
+        "move": 7
+      },
+      "reflection_error": null,
+      "reflections": 0,
+      "memory_chars_before": 0,
+      "memory_chars_after": 0,
+      "result": "episodes/e011/runs/stack_blocks__direct_memory_robodojo__0__1796157649/result.json",
+      "actor_outcome": {
+        "id": "/root/stack_operations/policy_e011",
+        "reported_success": true,
+        "reported_decisions": 35,
+        "reported_native_steps": 286,
+        "reported_stop_reason": "native_terminated",
+        "reflection_error": null,
+        "protocol_deviations_reported": null
+      },
+      "agent_finished": false,
+      "finish_correct": false,
+      "terminal_errors": {
+        "left": {
+          "position_m": 0.1587308980483354,
+          "orientation_rad": 0.34176386357917193
+        },
+        "right": {
+          "position_m": 0.0002657595872858391,
+          "orientation_rad": 0.0009249746939952343
+        }
+      },
+      "memory_text_before": "",
+      "memory_text_after": "",
+      "tokens": null
+    },
+    {
+      "id": "e012",
+      "task": "stack_blocks",
+      "layout_index": 4,
+      "condition": "memory",
+      "pair": "stack_blocks:4",
+      "phase": "eval",
+      "collection": 2,
+      "actor": "/root/stack_operations/policy_e012",
+      "success": true,
+      "score": 100.0,
+      "decisions": 39,
+      "native_steps": 342,
+      "stop_reason": "native_terminated",
+      "tool_errors": {
+        "move": 5
+      },
+      "reflection_error": null,
+      "reflections": 0,
+      "memory_chars_before": 2775,
+      "memory_chars_after": 2775,
+      "result": "episodes/e012/runs/stack_blocks__direct_memory_robodojo__0__1796158365/result.json",
+      "actor_outcome": {
+        "id": "/root/stack_operations/policy_e012",
+        "reported_success": true,
+        "reported_decisions": 39,
+        "reported_native_steps": 342,
+        "reported_stop_reason": "native_terminated",
+        "reflection_error": null,
+        "protocol_deviations_reported": null
+      },
+      "agent_finished": false,
+      "finish_correct": false,
+      "terminal_errors": {
+        "left": {
+          "position_m": 0.000207636801523987,
+          "orientation_rad": 0.2711079308860718
+        },
+        "right": {
+          "position_m": 7.494449460872729e-05,
+          "orientation_rad": 0.0003027424765865413
+        }
+      },
+      "memory_text_before": "- Success requires a stable vertical stack of all three textures, released grippers, and both arms at saved initial positions and orientations. Distinguish native success from exact pose arrival. The latest episode exhausted its budget with only two blocks stacked and the left arm away from home. (11 prior successes, 1 failure)\n- Localize corresponding surfaces in calibrated head and wrist views, then refine close up. Do not interchange a top face with a side face or infer heights from inconsistent pixel matches. The latest episode repeatedly revised conflicting estimates and missed supports. Recheck correspondence before moving; do not reuse scene coordinates. (30 prior successful grasps; repeated localization uncertainty in latest failure)\n- Close at a held pose, lift separately, and verify possession visually. Partial closure alone is insufficient. Re-evaluate the held block's offset after closing, lifting, slipping, or rotating: the latest black regrasp changed its position substantially within the fingers. (39 observed grasp-and-lift checks)\n- Align the actual held block over the support, accounting for its offset from the grasp site and its lowest corner. Use measured results, not requested poses. Open while stationary and inspect after retreat and subsequent motions. A temporarily upright middle block is not proof of stability; several latest placements fell immediately or during later work. A higher release alone did not reliably fix alignment. (22 prior stable placements; 1 additional two-block stack survived to latest end; repeated latest failed releases)\n- Choose a base with room for the completed tower, accurate lateral alignment, retreat, and return. Relocating a base nearer the working arm can help; latest relocation produced a lasting two-block stack, but did not recover the episode. Switch arms or relocate earlier when repeated IK failures consume the budget. (Prior shared-reach recoveries; 1 latest stable table relocation)\n- Preserve grasp orientation when possible. Moderate tilt can restore reach, but changing tilt in hand requires rechecking block alignment. Lowering with measured orientation recovered some failed combined moves. Read each arm's errors: a failed coordinated call can stop the other arm before arrival. Repeated stalled moves can drift away from the requested pose. (Several IK recoveries; repeated latest stalls)\n- Reserve steps for settling, recovery, and returning both arms. Clear the tower, translate home, then restore orientation in inspected stages. Latest combined return and repeated translation stalled with large pose errors; the right arm returned, the left did not. Do not call finish when any requirement is unverified. (11 prior returns; latest budget exhaustion and failed left return)",
+      "memory_text_after": "- Success requires a stable vertical stack of all three textures, released grippers, and both arms at saved initial positions and orientations. Distinguish native success from exact pose arrival. The latest episode exhausted its budget with only two blocks stacked and the left arm away from home. (11 prior successes, 1 failure)\n- Localize corresponding surfaces in calibrated head and wrist views, then refine close up. Do not interchange a top face with a side face or infer heights from inconsistent pixel matches. The latest episode repeatedly revised conflicting estimates and missed supports. Recheck correspondence before moving; do not reuse scene coordinates. (30 prior successful grasps; repeated localization uncertainty in latest failure)\n- Close at a held pose, lift separately, and verify possession visually. Partial closure alone is insufficient. Re-evaluate the held block's offset after closing, lifting, slipping, or rotating: the latest black regrasp changed its position substantially within the fingers. (39 observed grasp-and-lift checks)\n- Align the actual held block over the support, accounting for its offset from the grasp site and its lowest corner. Use measured results, not requested poses. Open while stationary and inspect after retreat and subsequent motions. A temporarily upright middle block is not proof of stability; several latest placements fell immediately or during later work. A higher release alone did not reliably fix alignment. (22 prior stable placements; 1 additional two-block stack survived to latest end; repeated latest failed releases)\n- Choose a base with room for the completed tower, accurate lateral alignment, retreat, and return. Relocating a base nearer the working arm can help; latest relocation produced a lasting two-block stack, but did not recover the episode. Switch arms or relocate earlier when repeated IK failures consume the budget. (Prior shared-reach recoveries; 1 latest stable table relocation)\n- Preserve grasp orientation when possible. Moderate tilt can restore reach, but changing tilt in hand requires rechecking block alignment. Lowering with measured orientation recovered some failed combined moves. Read each arm's errors: a failed coordinated call can stop the other arm before arrival. Repeated stalled moves can drift away from the requested pose. (Several IK recoveries; repeated latest stalls)\n- Reserve steps for settling, recovery, and returning both arms. Clear the tower, translate home, then restore orientation in inspected stages. Latest combined return and repeated translation stalled with large pose errors; the right arm returned, the left did not. Do not call finish when any requirement is unverified. (11 prior returns; latest budget exhaustion and failed left return)",
+      "tokens": null
+    }
+  ],
+  "statistics": {
+    "complete_pairs": 6,
+    "memory_only_success": 1,
+    "empty_only_success": 0,
+    "success_difference": 0.16666666666666666,
+    "exact_mcnemar_two_sided_p": 1.0
+  },
+  "pair_input_audit": [
+    {
+      "pair": "stack_blocks:2",
+      "request_equal_except_memory": true,
+      "image_mean_absolute_difference_0_255": [
+        0.35231553819444444,
+        0.299951171875,
+        0.31931532118055556
+      ]
+    },
+    {
+      "pair": "stack_blocks:3",
+      "request_equal_except_memory": true,
+      "image_mean_absolute_difference_0_255": [
+        0.3740006510416667,
+        0.3052615017361111,
+        0.30070203993055555
+      ]
+    },
+    {
+      "pair": "stack_blocks:0",
+      "request_equal_except_memory": true,
+      "image_mean_absolute_difference_0_255": [
+        0.34962890625,
+        0.30513346354166665,
+        0.301162109375
+      ]
+    },
+    {
+      "pair": "stack_blocks:5",
+      "request_equal_except_memory": true,
+      "image_mean_absolute_difference_0_255": [
+        0.3496267361111111,
+        0.2899631076388889,
+        0.43575846354166664
+      ]
+    },
+    {
+      "pair": "stack_blocks:1",
+      "request_equal_except_memory": true,
+      "image_mean_absolute_difference_0_255": [
+        0.3559754774305556,
+        0.30771375868055556,
+        0.2948079427083333
+      ]
+    },
+    {
+      "pair": "stack_blocks:4",
+      "request_equal_except_memory": true,
+      "image_mean_absolute_difference_0_255": [
+        0.35668077256944447,
+        0.32282335069444446,
+        0.30862630208333336
+      ]
+    }
+  ],
+  "manifest": {
+    "task": "stack_blocks",
+    "jobs": [
+      {
+        "id": "t001",
+        "task": "stack_blocks",
+        "phase": "train",
+        "collection": 0,
+        "layout_index": 6,
+        "cycle": 1,
+        "condition": "learn"
+      },
+      {
+        "id": "t002",
+        "task": "stack_blocks",
+        "phase": "train",
+        "collection": 0,
+        "layout_index": 4,
+        "cycle": 1,
+        "condition": "learn"
+      },
+      {
+        "id": "t003",
+        "task": "stack_blocks",
+        "phase": "train",
+        "collection": 0,
+        "layout_index": 1,
+        "cycle": 1,
+        "condition": "learn"
+      },
+      {
+        "id": "t004",
+        "task": "stack_blocks",
+        "phase": "train",
+        "collection": 0,
+        "layout_index": 3,
+        "cycle": 1,
+        "condition": "learn"
+      },
+      {
+        "id": "t005",
+        "task": "stack_blocks",
+        "phase": "train",
+        "collection": 0,
+        "layout_index": 5,
+        "cycle": 1,
+        "condition": "learn"
+      },
+      {
+        "id": "t006",
+        "task": "stack_blocks",
+        "phase": "train",
+        "collection": 0,
+        "layout_index": 2,
+        "cycle": 1,
+        "condition": "learn"
+      },
+      {
+        "id": "t007",
+        "task": "stack_blocks",
+        "phase": "train",
+        "collection": 0,
+        "layout_index": 3,
+        "cycle": 2,
+        "condition": "learn"
+      },
+      {
+        "id": "t008",
+        "task": "stack_blocks",
+        "phase": "train",
+        "collection": 0,
+        "layout_index": 4,
+        "cycle": 2,
+        "condition": "learn"
+      },
+      {
+        "id": "t009",
+        "task": "stack_blocks",
+        "phase": "train",
+        "collection": 0,
+        "layout_index": 1,
+        "cycle": 2,
+        "condition": "learn"
+      },
+      {
+        "id": "t010",
+        "task": "stack_blocks",
+        "phase": "train",
+        "collection": 0,
+        "layout_index": 6,
+        "cycle": 2,
+        "condition": "learn"
+      },
+      {
+        "id": "t011",
+        "task": "stack_blocks",
+        "phase": "train",
+        "collection": 0,
+        "layout_index": 2,
+        "cycle": 2,
+        "condition": "learn"
+      },
+      {
+        "id": "t012",
+        "task": "stack_blocks",
+        "phase": "train",
+        "collection": 0,
+        "layout_index": 5,
+        "cycle": 2,
+        "condition": "learn"
+      },
+      {
+        "id": "e001",
+        "task": "stack_blocks",
+        "layout_index": 2,
+        "condition": "empty",
+        "pair": "stack_blocks:2",
+        "phase": "eval",
+        "collection": 2
+      },
+      {
+        "id": "e002",
+        "task": "stack_blocks",
+        "layout_index": 2,
+        "condition": "memory",
+        "pair": "stack_blocks:2",
+        "phase": "eval",
+        "collection": 2
+      },
+      {
+        "id": "e003",
+        "task": "stack_blocks",
+        "layout_index": 3,
+        "condition": "empty",
+        "pair": "stack_blocks:3",
+        "phase": "eval",
+        "collection": 2
+      },
+      {
+        "id": "e004",
+        "task": "stack_blocks",
+        "layout_index": 3,
+        "condition": "memory",
+        "pair": "stack_blocks:3",
+        "phase": "eval",
+        "collection": 2
+      },
+      {
+        "id": "e005",
+        "task": "stack_blocks",
+        "layout_index": 0,
+        "condition": "memory",
+        "pair": "stack_blocks:0",
+        "phase": "eval",
+        "collection": 2
+      },
+      {
+        "id": "e006",
+        "task": "stack_blocks",
+        "layout_index": 0,
+        "condition": "empty",
+        "pair": "stack_blocks:0",
+        "phase": "eval",
+        "collection": 2
+      },
+      {
+        "id": "e007",
+        "task": "stack_blocks",
+        "layout_index": 5,
+        "condition": "memory",
+        "pair": "stack_blocks:5",
+        "phase": "eval",
+        "collection": 2
+      },
+      {
+        "id": "e008",
+        "task": "stack_blocks",
+        "layout_index": 5,
+        "condition": "empty",
+        "pair": "stack_blocks:5",
+        "phase": "eval",
+        "collection": 2
+      },
+      {
+        "id": "e009",
+        "task": "stack_blocks",
+        "layout_index": 1,
+        "condition": "memory",
+        "pair": "stack_blocks:1",
+        "phase": "eval",
+        "collection": 2
+      },
+      {
+        "id": "e010",
+        "task": "stack_blocks",
+        "layout_index": 1,
+        "condition": "empty",
+        "pair": "stack_blocks:1",
+        "phase": "eval",
+        "collection": 2
+      },
+      {
+        "id": "e011",
+        "task": "stack_blocks",
+        "layout_index": 4,
+        "condition": "empty",
+        "pair": "stack_blocks:4",
+        "phase": "eval",
+        "collection": 2
+      },
+      {
+        "id": "e012",
+        "task": "stack_blocks",
+        "layout_index": 4,
+        "condition": "memory",
+        "pair": "stack_blocks:4",
+        "phase": "eval",
+        "collection": 2
+      }
+    ],
+    "sources": {
+      "cleanrua/experimental/direct_memory_robodojo.py": "d52f91cbb4e82af622f166206e0e80ca1423ee619878a8b8a119864fc138fdbe",
+      "cleanrua/robodojo_task_requirements.json": "867b2f5b9b084e12ef8e2fa67703ac2071c675cb5576cc0546e1d0c866895287",
+      "cleanrua_utils/robodojo_env.py": "64940cab385e9208d3a3bd4d76e64c3195b10c9d05b3383ca72ec83902434485",
+      "scripts/memory/session_bridge.py": "e8e8dd613f5278adb6ec8f21e5825ec130b9ddfe34659b25768a6871ab453145"
+    },
+    "layouts": {
+      "0/stack_blocks_6.json": "13c4383dfc1ec51846b4289cb43a9c880cdb3d6ca5c3424d38ae36275e1a5b18",
+      "0/stack_blocks_4.json": "406604ee5aca1defdf4ddcdf87e6e66886209538ca8168a27918c074359be479",
+      "0/stack_blocks_1.json": "a051b1e8b4914ee3a2db8f206a0554f8a24cc91cc720f3d641197fc25e06781b",
+      "0/stack_blocks_3.json": "92c4fa2f28048f71574a619dd6453eec9cfe5bac8822dcb9b39f5591bd9eb401",
+      "0/stack_blocks_5.json": "b670a3bebae459f5403b8e6ec9b95d02c57051a584c03a529755f017465e0779",
+      "0/stack_blocks_2.json": "59c8d191692f1a6a56dc1be83034c0edf001b29b7cb0bc415f9175ce25950c31",
+      "2/stack_blocks_2.json": "1831104d73bfb806ff38829004daf4a49e4d5200297d8f1c7293853bccdf8a80",
+      "2/stack_blocks_3.json": "7449a479175308d97d2e84da25d1d8b7e704b70199bbd52a9b02cf848ce1a338",
+      "2/stack_blocks_0.json": "47b0662d569002a34516cd5d9f6594ba98e25e7c089459b823461b55fc581bf4",
+      "2/stack_blocks_5.json": "808558ac04a168347cd629b05fdd58cbc77adf1b7c17f8c071f312521e1f203d",
+      "2/stack_blocks_1.json": "d80ac7ac19fa3b245173bd807766d497e5a27544c0c37ed7e8647e2a3e0026d1",
+      "2/stack_blocks_4.json": "767c0d7b9427fdb63524432e7e8617966fea51df2df4a952965539d10cb31d74"
+    },
+    "native_root": "/home/ymq/code/RoboDojo",
+    "native_state": {
+      "commit": "f57e1633ffed59761bc8e568cfe7530c4b33381c\n",
+      "status": " M XPolicyLab\n M third_party/curobo\n",
+      "submodules": "+f4a351dcc72b7c94ccd528b32ce5ee5bcf1148ff XPolicyLab (heads/main)\n afca7b09d60d8beb9c1cb28b43066499940b969b third_party/IsaacLab (heads/main)\n+895c6517243f8cb091c73c018c8167192d39599a third_party/curobo (heads/main)\n"
+    },
+    "max_decisions": 200,
+    "episode_timeout": 3600,
+    "initial_memory": "",
+    "training": "12 episodes: collection 0 indices 1-6, two randomized passes",
+    "evaluation": "12 episodes: collection 2 indices 0-5, paired frozen vs empty",
+    "selection": "Use final t012 memory, never select a checkpoint by evaluation results",
+    "purpose": "Single-task development and learning curve; one training chain, not replicated training",
+    "contexts": "fresh fork_turns=none per episode; instruction-only filesystem isolation",
+    "tokens_available": false
+  },
+  "operation_protocol": {
+    "started_utc": "2026-12-01T15:50:57.009923+00:00",
+    "label_note": "2026-12-02 is the overnight study label, not the UTC start date",
+    "actor_prompt": "fresh context per episode; images must arrive before reply submission; learner handles the real post-episode reflection request",
+    "selection": "final checkpoint t012, no evaluation-based selection",
+    "native_step_budget": 550,
+    "primary": "paired native success on six held-out layouts after 12 training episodes",
+    "training_curve": "success, score, decisions, steps, errors and false finish for each six-episode pass",
+    "interpretation": "single-task development; neither a promise of success nor evidence for all tasks",
+    "external_model_api_calls": 0
+  },
+  "native_state_unchanged": true,
+  "native_success_rules": {
+    "sources": {
+      "task/RoboDojo/tasks/stack_blocks.py": "50bd388f9e47002966fbb0146742467a820295b8686e0f86379f0efbcfffcc1b",
+      "env/reward_manager/reward_manager.py": "bc56efd3aaa861b4b38960dc4fb7778a9b4da9cf131f815ac3170300dd233a41",
+      "env/reward_manager/func_parser.py": "eb928a05c3eb6bae429a922c59e64272c2c3851c22d779143d45627e47b3a504"
+    },
+    "stack_success": "is_stacked for all three blocks AND all_robot_back_to_origin",
+    "return_position_threshold_m_per_axis": 0.15,
+    "return_orientation_threshold_degrees": 20,
+    "native_pose": "robot_manager.get_real_endpose compared with robot_origin_endpose",
+    "audit_pose": "grasp-site pose from task text; Euclidean position error and relative orientation angle; not an exact reproduction of native per-axis endpoint check",
+    "score": "15 for reached pairwise-stacking stage with open grippers; 100 for reached triple-stacking stage with open grippers; transition scoring"
+  }
+}

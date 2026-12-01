@@ -1,5 +1,10 @@
 # Focused memory learning on stack blocks
 
+The [completed results](memory_stack_blocks_results.md) account for all 24 episodes: 11/12 training successes,
+then 6/6 frozen-memory successes versus 5/6 with empty memory on new layouts. This is one discordant pair;
+costs and return-pose diagnostics do not support a claim of uniform improvement. See the report and
+[audited evidence](memory_stack_blocks_2026-12-02.json) for the full comparison.
+
 The previous three-task comparison used only two learning episodes per task. Its frozen text did not improve
 success. This development round concentrates on `stack_blocks` and gives one memory chain more experience
 before testing it. The task exercises grasping, placement, stack stability, failure recovery and completion
