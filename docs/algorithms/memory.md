@@ -19,6 +19,9 @@ hold out layout files, record their hashes, and pair memory and empty-memory run
 Repeating the default layout only checks the memory loop; it does not establish generalization.
 The [paired ablation protocol](../experiments/memory_ablation.md) describes a fixed comparison using fresh
 conversation contexts, frozen task text, and identical held-out layouts for memory and empty-memory runs.
+In the [completed local comparison](../experiments/memory_ablation_results.md), frozen memory succeeded
+in 8/12 episodes versus 12/12 with empty memory. The memory loop works, but this experiment does not support
+an independent performance benefit; the report records the protocol deviation and limits of the comparison.
 
 ## Current-conversation bridge
 

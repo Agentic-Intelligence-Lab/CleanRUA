@@ -3,6 +3,11 @@
 The existing bridge runs establish that memory can be updated and read across processes. They do not isolate
 its benefit: a single conversation retained earlier experience even when the disk memory was empty.
 
+The [completed 24-episode results](memory_ablation_results.md) and
+[machine-readable evidence summary](memory_ablation_2026-12-01.json) are available. Frozen memory succeeded
+in 8/12 episodes versus 12/12 with empty memory. One observation-order deviation is retained and flagged;
+the report includes a sensitivity analysis and does not claim a fully protocol-compliant confirmation.
+
 RAX separates exploration from evaluation, freezes the learned workspace, and uses unseen layouts and a fresh
 agent copy for each agent-in-the-loop evaluation. Its learned workspace contains more than short text memory,
 so its result is not an ablation of this prototype. We adopt the evaluation separation, not its skill library

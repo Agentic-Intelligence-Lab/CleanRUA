@@ -1,0 +1,1763 @@
+{
+  "manifest": {
+    "jobs": [
+      {
+        "id": "e001",
+        "task": "general_pickup",
+        "layout_index": 3,
+        "condition": "memory",
+        "pair": "general_pickup:3"
+      },
+      {
+        "id": "e002",
+        "task": "general_pickup",
+        "layout_index": 3,
+        "condition": "empty",
+        "pair": "general_pickup:3"
+      },
+      {
+        "id": "e003",
+        "task": "general_pickup",
+        "layout_index": 1,
+        "condition": "empty",
+        "pair": "general_pickup:1"
+      },
+      {
+        "id": "e004",
+        "task": "general_pickup",
+        "layout_index": 1,
+        "condition": "memory",
+        "pair": "general_pickup:1"
+      },
+      {
+        "id": "e005",
+        "task": "stack_bowls",
+        "layout_index": 2,
+        "condition": "empty",
+        "pair": "stack_bowls:2"
+      },
+      {
+        "id": "e006",
+        "task": "stack_bowls",
+        "layout_index": 2,
+        "condition": "memory",
+        "pair": "stack_bowls:2"
+      },
+      {
+        "id": "e007",
+        "task": "stack_blocks",
+        "layout_index": 0,
+        "condition": "memory",
+        "pair": "stack_blocks:0"
+      },
+      {
+        "id": "e008",
+        "task": "stack_blocks",
+        "layout_index": 0,
+        "condition": "empty",
+        "pair": "stack_blocks:0"
+      },
+      {
+        "id": "e009",
+        "task": "stack_blocks",
+        "layout_index": 1,
+        "condition": "empty",
+        "pair": "stack_blocks:1"
+      },
+      {
+        "id": "e010",
+        "task": "stack_blocks",
+        "layout_index": 1,
+        "condition": "memory",
+        "pair": "stack_blocks:1"
+      },
+      {
+        "id": "e011",
+        "task": "stack_blocks",
+        "layout_index": 2,
+        "condition": "memory",
+        "pair": "stack_blocks:2"
+      },
+      {
+        "id": "e012",
+        "task": "stack_blocks",
+        "layout_index": 2,
+        "condition": "empty",
+        "pair": "stack_blocks:2"
+      },
+      {
+        "id": "e013",
+        "task": "stack_bowls",
+        "layout_index": 0,
+        "condition": "memory",
+        "pair": "stack_bowls:0"
+      },
+      {
+        "id": "e014",
+        "task": "stack_bowls",
+        "layout_index": 0,
+        "condition": "empty",
+        "pair": "stack_bowls:0"
+      },
+      {
+        "id": "e015",
+        "task": "stack_blocks",
+        "layout_index": 3,
+        "condition": "empty",
+        "pair": "stack_blocks:3"
+      },
+      {
+        "id": "e016",
+        "task": "stack_blocks",
+        "layout_index": 3,
+        "condition": "memory",
+        "pair": "stack_blocks:3"
+      },
+      {
+        "id": "e017",
+        "task": "stack_bowls",
+        "layout_index": 3,
+        "condition": "memory",
+        "pair": "stack_bowls:3"
+      },
+      {
+        "id": "e018",
+        "task": "stack_bowls",
+        "layout_index": 3,
+        "condition": "empty",
+        "pair": "stack_bowls:3"
+      },
+      {
+        "id": "e019",
+        "task": "general_pickup",
+        "layout_index": 0,
+        "condition": "memory",
+        "pair": "general_pickup:0"
+      },
+      {
+        "id": "e020",
+        "task": "general_pickup",
+        "layout_index": 0,
+        "condition": "empty",
+        "pair": "general_pickup:0"
+      },
+      {
+        "id": "e021",
+        "task": "stack_bowls",
+        "layout_index": 1,
+        "condition": "empty",
+        "pair": "stack_bowls:1"
+      },
+      {
+        "id": "e022",
+        "task": "stack_bowls",
+        "layout_index": 1,
+        "condition": "memory",
+        "pair": "stack_bowls:1"
+      },
+      {
+        "id": "e023",
+        "task": "general_pickup",
+        "layout_index": 2,
+        "condition": "empty",
+        "pair": "general_pickup:2"
+      },
+      {
+        "id": "e024",
+        "task": "general_pickup",
+        "layout_index": 2,
+        "condition": "memory",
+        "pair": "general_pickup:2"
+      }
+    ],
+    "sources": {
+      "cleanrua/experimental/direct_memory_robodojo.py": "d52f91cbb4e82af622f166206e0e80ca1423ee619878a8b8a119864fc138fdbe",
+      "cleanrua/robodojo_task_requirements.json": "867b2f5b9b084e12ef8e2fa67703ac2071c675cb5576cc0546e1d0c866895287",
+      "cleanrua_utils/robodojo_env.py": "64940cab385e9208d3a3bd4d76e64c3195b10c9d05b3383ca72ec83902434485",
+      "scripts/memory/session_bridge.py": "e8e8dd613f5278adb6ec8f21e5825ec130b9ddfe34659b25768a6871ab453145"
+    },
+    "native_root": "/home/ymq/code/RoboDojo",
+    "native_commit": "f57e1633ffed59761bc8e568cfe7530c4b33381c",
+    "memory_sources": "/home/ymq/code/CleanRUA/runs/memory_multitask/2026-12-01/local_code/runs/memory",
+    "memory_hashes": {
+      "general_pickup": "89996096c125310aea4343b70367d82d6143dbce61fd4b68103b547923a0e858",
+      "stack_bowls": "24215da0c35227334acfc5b42d8df9aa650b516b88b040fff5f7029f87da4cd5",
+      "stack_blocks": "ca35dff05a21ef6f99aa529e8eefeb9912ee65e8c0e208c59e5294a34abe94f1"
+    },
+    "training_layouts": "collection 0, index 0; earlier two learning episodes per task",
+    "training_layout_hashes": {
+      "general_pickup": "7a3ecf189e248f99a75ef8f6fdbe7fca85795846d67e9fd7f2d74954c8e78dda",
+      "stack_bowls": "8ec7c160815f8955b5dd1af1a042673140cc2b6ac4b7536ee7fa9057e8a978f5",
+      "stack_blocks": "9a6b1ba160b2fc5420fd4aa858400b1ee0346d7d7449bdd85aa99d9f65418191"
+    },
+    "evaluation_collection": 1,
+    "layout_hashes": {
+      "general_pickup:0": "4ac42f93cf5065ef01483a56bcbf80339ce11410da46c40b016858297a35fef9",
+      "general_pickup:1": "217ba351994b48c1d918eed208ca3caff14355bb0f388dd9f00c34d301fd01f0",
+      "general_pickup:2": "113ad8bb04b4d351eb8be35b3752942acecad9eeb58050d1fc56dd087641c5de",
+      "general_pickup:3": "353d44c0eca05f89698c9c815f5b734409dfd3ce286ce024157083df17597802",
+      "stack_bowls:0": "7d32e1c21750c5016bf21f0f615d53d83761db2f6a8601311be08277c52d867d",
+      "stack_bowls:1": "98a47aaf842cb196dcd927e0c8eb3918cc830ed34fa1d21b31091c2dbcd40ce4",
+      "stack_bowls:2": "d1de8eda262d5a6cd93553c81244ae46cfea03538074f4e460d8713fa460d8dd",
+      "stack_bowls:3": "33ae7b3045b4908e3739d81cca4f67ba3d85d3d6363a717f25a4085695a848ca",
+      "stack_blocks:0": "15e3dda8026818ab1a40fe9aeb26d56ecb81416b04e2c46c23927761501d6376",
+      "stack_blocks:1": "3cee79d87ee620d30050d8d85a82465b97c9d62204a03d0f443dce18d46e96a1",
+      "stack_blocks:2": "847d4ce5b868aca3eaa0bac475e43c1a6539d3d43da97058c5ef19df7a385c04",
+      "stack_blocks:3": "a24b0728c24860bc8f8cf6be05e527ab2b5dc68b7fcabcac88e6a0e8cc70face"
+    },
+    "max_decisions": 200,
+    "episode_timeout": 3600,
+    "learn": false,
+    "primary": "paired native success difference (memory minus empty); exact two-sided McNemar",
+    "secondary": "native score, errors, decisions, steps; steps are not a benefit if caused by incomplete return",
+    "interpretation": "Effect of these frozen texts in fresh session contexts; not a full training-method estimate",
+    "planned_episodes": 24,
+    "external_model_api_calls": 0,
+    "token_usage_available": false
+  },
+  "runtime": {
+    "python": "3.11.16",
+    "packages": {
+      "isaacsim": "5.1.0.0",
+      "isaaclab": "0.54.3",
+      "torch": "2.7.0+cu128",
+      "numpy": "1.26.0",
+      "scipy": "1.15.3",
+      "httpx": "0.28.1"
+    },
+    "gpu": "NVIDIA GeForce RTX 4090 Laptop GPU, 580.173.02, 16376 MiB",
+    "coordinator_commit": "58ddfecd7d0a9c98ec6c543f847640252706da87"
+  },
+  "operation_protocol": {
+    "created_utc": "2026-12-01T10:34:38.675016+00:00",
+    "user_authorized_fresh_agents": true,
+    "actor_context": "one new fork_turns=none agent per episode, inherited model and effort",
+    "actor_filesystem_isolation": "instruction-only; tools share host filesystem, not an OS sandbox",
+    "coordinator_policy": "no action guidance, no outcomes sent between episodes",
+    "secondary_return_diagnostic": "Euclidean position difference and relative rotation angle from terminal state vs rounded initial pose. No new success threshold and no changes to native termination.",
+    "native_note": "Main commit alone does not identify submodules. Actual revisions and initial status recorded in native_submodules.txt/native_worktree_status.txt; verify unchanged at end."
+  },
+  "actors": {
+    "e001": {
+      "context": {
+        "id": "/root/eval_e001",
+        "fork_turns": "none",
+        "protocol_version": 1
+      },
+      "outcome": {
+        "id": "/root/eval_e001",
+        "protocol_deviations_reported": null,
+        "reported_success": true,
+        "reported_decisions": 7,
+        "reported_native_steps": 43
+      }
+    },
+    "e002": {
+      "context": {
+        "id": "/root/eval_e002",
+        "fork_turns": "none",
+        "protocol_version": 1
+      },
+      "outcome": {
+        "id": "/root/eval_e002",
+        "protocol_deviations_reported": null,
+        "reported_success": true,
+        "reported_decisions": 6,
+        "reported_native_steps": 41
+      }
+    },
+    "e003": {
+      "context": {
+        "id": "/root/eval_e003",
+        "fork_turns": "none",
+        "protocol_version": 1
+      },
+      "outcome": {
+        "id": "/root/eval_e003",
+        "protocol_deviations_reported": null,
+        "reported_success": true,
+        "reported_decisions": 7,
+        "reported_native_steps": 50
+      }
+    },
+    "e004": {
+      "context": {
+        "id": "/root/eval_e004",
+        "fork_turns": "none",
+        "protocol_version": 1
+      },
+      "outcome": {
+        "id": "/root/eval_e004",
+        "protocol_deviations_reported": null,
+        "reported_success": true,
+        "reported_decisions": 6,
+        "reported_native_steps": 39
+      }
+    },
+    "e005": {
+      "context": {
+        "id": "/root/eval_e005",
+        "fork_turns": "none",
+        "protocol_version": 1
+      },
+      "outcome": {
+        "id": "/root/eval_e005",
+        "protocol_deviations_reported": null,
+        "reported_success": true,
+        "reported_decisions": 35,
+        "reported_native_steps": 374
+      }
+    },
+    "e006": {
+      "context": {
+        "id": "/root/eval_e006",
+        "fork_turns": "none",
+        "protocol_version": 1
+      },
+      "outcome": {
+        "id": "/root/eval_e006",
+        "protocol_deviations_reported": null,
+        "reported_success": false,
+        "reported_decisions": 42,
+        "reported_native_steps": 428,
+        "reported_stop_reason": "finish",
+        "note": "Native finish_correct false"
+      }
+    },
+    "e007": {
+      "context": {
+        "id": "/root/eval_e007",
+        "fork_turns": "none",
+        "protocol_version": 1
+      },
+      "outcome": {
+        "id": "/root/eval_e007",
+        "protocol_deviations_reported": null,
+        "reported_success": false,
+        "reported_decisions": 52,
+        "reported_native_steps": 410,
+        "reported_stop_reason": "finish",
+        "note": "Native finish_correct false"
+      }
+    },
+    "e008": {
+      "context": {
+        "id": "/root/eval_e008",
+        "fork_turns": "none",
+        "protocol_version": 1
+      },
+      "outcome": {
+        "id": "/root/eval_e008",
+        "protocol_deviations_reported": null,
+        "reported_success": true,
+        "reported_decisions": 47,
+        "reported_native_steps": 372,
+        "reported_stop_reason": "native_terminated"
+      }
+    },
+    "e009": {
+      "context": {
+        "id": "/root/eval_e009",
+        "fork_turns": "none",
+        "protocol_version": 1
+      },
+      "outcome": {
+        "id": "/root/eval_e009",
+        "protocol_deviations_reported": null,
+        "reported_success": true,
+        "reported_decisions": 45,
+        "reported_native_steps": 395,
+        "reported_stop_reason": "native_terminated"
+      }
+    },
+    "e010": {
+      "context": {
+        "id": "/root/eval_e010",
+        "fork_turns": "none",
+        "protocol_version": 1
+      },
+      "outcome": {
+        "id": "/root/eval_e010",
+        "protocol_deviations_reported": null,
+        "reported_success": false,
+        "reported_decisions": 36,
+        "reported_native_steps": 275,
+        "reported_stop_reason": "finish",
+        "note": "Native finish_correct false"
+      }
+    },
+    "e011": {
+      "context": {
+        "id": "/root/eval_e011",
+        "fork_turns": "none",
+        "protocol_version": 1
+      },
+      "outcome": {
+        "id": "/root/eval_e011",
+        "protocol_deviations_reported": null,
+        "reported_success": true,
+        "reported_decisions": 35,
+        "reported_native_steps": 286,
+        "reported_stop_reason": "native_terminated"
+      }
+    },
+    "e012": {
+      "context": {
+        "id": "/root/eval_e012",
+        "fork_turns": "none",
+        "protocol_version": 1
+      },
+      "outcome": {
+        "id": "/root/eval_e012",
+        "protocol_deviations_reported": null,
+        "reported_success": true,
+        "reported_decisions": 27,
+        "reported_native_steps": 292,
+        "reported_stop_reason": "native_terminated"
+      }
+    },
+    "e013": {
+      "context": {
+        "id": "/root/eval_e013",
+        "fork_turns": "none",
+        "protocol_version": 1
+      },
+      "outcome": {
+        "id": "/root/eval_e013",
+        "protocol_deviations_reported": null,
+        "reported_success": true,
+        "reported_decisions": 25,
+        "reported_native_steps": 313,
+        "reported_stop_reason": "native_terminated"
+      }
+    },
+    "e014": {
+      "context": {
+        "id": "/root/eval_e014",
+        "fork_turns": "none",
+        "protocol_version": 1
+      },
+      "outcome": {
+        "id": "/root/eval_e014",
+        "protocol_deviations_reported": null,
+        "reported_success": true,
+        "reported_decisions": 22,
+        "reported_native_steps": 285,
+        "reported_stop_reason": "native_terminated"
+      }
+    },
+    "e015": {
+      "context": {
+        "id": "/root/eval_e015",
+        "fork_turns": "none",
+        "protocol_version": 1
+      },
+      "outcome": {
+        "id": "/root/eval_e015",
+        "protocol_deviations_reported": null,
+        "reported_success": true,
+        "reported_decisions": 37,
+        "reported_native_steps": 356,
+        "reported_stop_reason": "native_terminated"
+      }
+    },
+    "e016": {
+      "context": {
+        "id": "/root/eval_e016",
+        "fork_turns": "none",
+        "protocol_version": 1
+      },
+      "outcome": {
+        "id": "/root/eval_e016",
+        "protocol_deviations_reported": null,
+        "reported_success": false,
+        "reported_decisions": 60,
+        "reported_native_steps": 550,
+        "reported_stop_reason": "native_truncated"
+      }
+    },
+    "e017": {
+      "context": {
+        "id": "/root/eval_e017",
+        "fork_turns": "none",
+        "protocol_version": 1
+      },
+      "outcome": {
+        "id": "/root/eval_e017",
+        "protocol_deviations_reported": null,
+        "reported_success": true,
+        "reported_decisions": 46,
+        "reported_native_steps": 548,
+        "reported_stop_reason": "native_terminated"
+      }
+    },
+    "e018": {
+      "context": {
+        "id": "/root/eval_e018",
+        "fork_turns": "none",
+        "protocol_version": 1
+      },
+      "outcome": {
+        "id": "/root/eval_e018",
+        "protocol_deviations_reported": null,
+        "reported_success": true,
+        "reported_decisions": 42,
+        "reported_native_steps": 573,
+        "reported_stop_reason": "native_terminated"
+      }
+    },
+    "e019": {
+      "context": {
+        "id": "/root/eval_e019",
+        "fork_turns": "none",
+        "protocol_version": 1
+      },
+      "outcome": {
+        "id": "/root/eval_e019",
+        "protocol_deviations_reported": null,
+        "reported_success": true,
+        "reported_decisions": 10,
+        "reported_native_steps": 76,
+        "reported_stop_reason": "native_terminated"
+      }
+    },
+    "e020": {
+      "context": {
+        "id": "/root/eval_e020",
+        "fork_turns": "none",
+        "protocol_version": 1
+      },
+      "outcome": {
+        "id": "/root/eval_e020",
+        "protocol_deviations_reported": "Request 002 image retrieval and reply write shared one tool call; image reached the actor after reply submission. State and feedback were inspected beforehand.",
+        "reported_success": true,
+        "reported_decisions": 9,
+        "reported_native_steps": 84,
+        "reported_stop_reason": "native_terminated"
+      }
+    },
+    "e021": {
+      "context": {
+        "id": "/root/eval_e021",
+        "fork_turns": "none",
+        "protocol_version": 1
+      },
+      "outcome": {
+        "id": "/root/eval_e021",
+        "protocol_deviations_reported": null,
+        "reported_success": true,
+        "reported_decisions": 34,
+        "reported_native_steps": 283,
+        "reported_stop_reason": "native_terminated"
+      }
+    },
+    "e022": {
+      "context": {
+        "id": "/root/eval_e022",
+        "fork_turns": "none",
+        "protocol_version": 1
+      },
+      "outcome": {
+        "id": "/root/eval_e022",
+        "protocol_deviations_reported": null,
+        "reported_success": true,
+        "reported_decisions": 35,
+        "reported_native_steps": 373,
+        "reported_stop_reason": "native_terminated"
+      }
+    },
+    "e023": {
+      "context": {
+        "id": "/root/eval_e023",
+        "fork_turns": "none",
+        "protocol_version": 1
+      },
+      "outcome": {
+        "id": "/root/eval_e023",
+        "protocol_deviations_reported": null,
+        "reported_success": true,
+        "reported_decisions": 7,
+        "reported_native_steps": 64,
+        "reported_stop_reason": "native_terminated"
+      }
+    },
+    "e024": {
+      "context": {
+        "id": "/root/eval_e024",
+        "fork_turns": "none",
+        "protocol_version": 1
+      },
+      "outcome": {
+        "id": "/root/eval_e024",
+        "protocol_deviations_reported": null,
+        "reported_success": true,
+        "reported_decisions": 7,
+        "reported_native_steps": 56,
+        "reported_stop_reason": "native_terminated"
+      }
+    }
+  },
+  "frozen_memory": {
+    "general_pickup": "- The instructed scissors visibly rose with the closed hand and native success confirmed the required lift in both episodes. Hand displacement or partial gripper closure alone is weaker evidence than observing the target move (2 successes).\n- One descent stalled before its requested pose but the subsequent grasp succeeded; the other descent reached a shallower target and also led to success. Do not interpret a stall as proof of an impossible grasp or keep forcing the hand lower without inspecting contact (1 stalled approach and 1 reached approach, both in successful episodes).\n- Native success stopped both lifts before the commanded hand pose was reached. This establishes the task's lift criterion, not exact arrival at the requested hand pose (2 successes).\n- All evidence concerns the same object and fixed scene. Re-identify the requested target and estimate its current location; no coordinates or fixed action sequence are established for different scenes (2 successes, 0 failures).",
+    "stack_bowls": "- Side-rim grasps were supported by the bowl visibly traveling with the hand after lifting. A closed gripper or reached hand pose alone does not establish a grasp (4 grasps across 2 successful episodes).\n- The bowls remained together after release and withdrawal in both episodes. Images showed some tilt; native success supports completion under its check, not perfectly level nesting or exact return orientation (2 successes).\n- A high left-arm transfer toward the center encountered an inverse-kinematics error in the first episode. A different, lower nearby transfer target in the second episode reached its goal without that error. These observations support checking reachability and clearance, not a universal safe height or waypoint (1 failed motion in the first success, no tool errors in the second).\n- Long precision transfers sometimes reached the per-call step limit while still making progress. Read residual errors and the current image before continuing or releasing (4 such transfers across 2 successes).\n- All evidence comes from one fixed scene. Re-estimate bowl centers and rim contact from current images; fixed coordinates, command recipes and cross-scene reliability remain unvalidated (2 successes, 0 failed episodes).",
+    "stack_blocks": "- Check that a block visibly travels with the hand after lifting; partial finger closure alone does not establish a grasp (4 grasps in 2 successful episodes).\n- Inspect the stack after opening and withdrawing. Released blocks remained stacked in both episodes; reaching a hand target alone is insufficient evidence (2 successes).\n- Native success does not establish the additional requirement of restoring both initial arm position and orientation. The first episode stopped with substantial orientation error; in the second, rotating before returning reduced orientation error but native termination interrupted translation well short of home. Neither establishes full return (2 successes with incomplete return).\n- A farther clearance move encountered an inverse-kinematics joint-jump limit. Stop extending that path and reconsider a reachable pose; rotating from the reached pose worked once. This is limited evidence, not a validated return procedure (1 tool error in 2 successes).\n- These episodes share one fixed scene. Re-estimate object locations from current images and preserve clearance. No fixed coordinates or action recipe have been validated across layouts (2 successes, 0 failed episodes)."
+  },
+  "native_submodules": "+f4a351dcc72b7c94ccd528b32ce5ee5bcf1148ff XPolicyLab (heads/main)\n afca7b09d60d8beb9c1cb28b43066499940b969b third_party/IsaacLab (heads/main)\n+895c6517243f8cb091c73c018c8167192d39599a third_party/curobo (heads/main)\n",
+  "coordinator_operations": {
+    "e024": [
+      {
+        "type": "infrastructure_status_query",
+        "message": "Operational status check only: please report whether an infrastructure or tool issue is blocking progress. Do not change your episode policy or restart the simulator. No action advice is being provided.",
+        "reason": "Request 004 remained pending for several minutes; simulator process still existed."
+      }
+    ]
+  },
+  "audit": {
+    "complete": true,
+    "missing": [],
+    "episodes": [
+      {
+        "id": "e001",
+        "task": "general_pickup",
+        "layout_index": 3,
+        "condition": "memory",
+        "pair": "general_pickup:3",
+        "success": true,
+        "score": 100.0,
+        "stop_reason": "native_terminated",
+        "decisions": 7,
+        "native_steps": 43,
+        "tool_errors": {
+          "move": 2
+        },
+        "result": "episodes/e001/runs/general_pickup__direct_memory_robodojo__0__1796121190/result.json",
+        "agent_finished": false,
+        "finish_correct": false,
+        "protocol_deviations_reported": null,
+        "return_required": false,
+        "terminal_errors": {
+          "left": {
+            "position_m": 6.423878493415004e-05,
+            "orientation_rad": 1.6554987000445578e-06
+          },
+          "right": {
+            "position_m": 0.200488996008309,
+            "orientation_rad": 1.605164007577732
+          }
+        },
+        "terminal_images": [
+          "episodes/e001/runs/general_pickup__direct_memory_robodojo__0__1796121190/images/final_head.png",
+          "episodes/e001/runs/general_pickup__direct_memory_robodojo__0__1796121190/images/final_left_wrist.png",
+          "episodes/e001/runs/general_pickup__direct_memory_robodojo__0__1796121190/images/final_right_wrist.png"
+        ],
+        "tokens": null
+      },
+      {
+        "id": "e002",
+        "task": "general_pickup",
+        "layout_index": 3,
+        "condition": "empty",
+        "pair": "general_pickup:3",
+        "success": true,
+        "score": 100.0,
+        "stop_reason": "native_terminated",
+        "decisions": 6,
+        "native_steps": 41,
+        "tool_errors": {
+          "move": 1
+        },
+        "result": "episodes/e002/runs/general_pickup__direct_memory_robodojo__0__1796121516/result.json",
+        "agent_finished": false,
+        "finish_correct": false,
+        "protocol_deviations_reported": null,
+        "return_required": false,
+        "terminal_errors": {
+          "left": {
+            "position_m": 6.423878493415004e-05,
+            "orientation_rad": 1.6554987000445578e-06
+          },
+          "right": {
+            "position_m": 0.2339961472893095,
+            "orientation_rad": 1.5713217495396847
+          }
+        },
+        "terminal_images": [
+          "episodes/e002/runs/general_pickup__direct_memory_robodojo__0__1796121516/images/final_head.png",
+          "episodes/e002/runs/general_pickup__direct_memory_robodojo__0__1796121516/images/final_left_wrist.png",
+          "episodes/e002/runs/general_pickup__direct_memory_robodojo__0__1796121516/images/final_right_wrist.png"
+        ],
+        "tokens": null
+      },
+      {
+        "id": "e003",
+        "task": "general_pickup",
+        "layout_index": 1,
+        "condition": "empty",
+        "pair": "general_pickup:1",
+        "success": true,
+        "score": 100.0,
+        "stop_reason": "native_terminated",
+        "decisions": 7,
+        "native_steps": 50,
+        "tool_errors": {},
+        "result": "episodes/e003/runs/general_pickup__direct_memory_robodojo__0__1796121783/result.json",
+        "agent_finished": false,
+        "finish_correct": false,
+        "protocol_deviations_reported": null,
+        "return_required": false,
+        "terminal_errors": {
+          "left": {
+            "position_m": 6.423878493415004e-05,
+            "orientation_rad": 1.6554987000445578e-06
+          },
+          "right": {
+            "position_m": 0.15680728493155702,
+            "orientation_rad": 1.5534062918221851
+          }
+        },
+        "terminal_images": [
+          "episodes/e003/runs/general_pickup__direct_memory_robodojo__0__1796121783/images/final_head.png",
+          "episodes/e003/runs/general_pickup__direct_memory_robodojo__0__1796121783/images/final_left_wrist.png",
+          "episodes/e003/runs/general_pickup__direct_memory_robodojo__0__1796121783/images/final_right_wrist.png"
+        ],
+        "tokens": null
+      },
+      {
+        "id": "e004",
+        "task": "general_pickup",
+        "layout_index": 1,
+        "condition": "memory",
+        "pair": "general_pickup:1",
+        "success": true,
+        "score": 100.0,
+        "stop_reason": "native_terminated",
+        "decisions": 6,
+        "native_steps": 39,
+        "tool_errors": {},
+        "result": "episodes/e004/runs/general_pickup__direct_memory_robodojo__0__1796122073/result.json",
+        "agent_finished": false,
+        "finish_correct": false,
+        "protocol_deviations_reported": null,
+        "return_required": false,
+        "terminal_errors": {
+          "left": {
+            "position_m": 6.423878493415004e-05,
+            "orientation_rad": 1.6554987000445578e-06
+          },
+          "right": {
+            "position_m": 0.15293717232461096,
+            "orientation_rad": 1.5611913321811421
+          }
+        },
+        "terminal_images": [
+          "episodes/e004/runs/general_pickup__direct_memory_robodojo__0__1796122073/images/final_head.png",
+          "episodes/e004/runs/general_pickup__direct_memory_robodojo__0__1796122073/images/final_left_wrist.png",
+          "episodes/e004/runs/general_pickup__direct_memory_robodojo__0__1796122073/images/final_right_wrist.png"
+        ],
+        "tokens": null
+      },
+      {
+        "id": "e005",
+        "task": "stack_bowls",
+        "layout_index": 2,
+        "condition": "empty",
+        "pair": "stack_bowls:2",
+        "success": true,
+        "score": 100.0,
+        "stop_reason": "native_terminated",
+        "decisions": 35,
+        "native_steps": 374,
+        "tool_errors": {
+          "move": 4
+        },
+        "result": "episodes/e005/runs/stack_bowls__direct_memory_robodojo__0__1796122365/result.json",
+        "agent_finished": false,
+        "finish_correct": false,
+        "protocol_deviations_reported": null,
+        "return_required": true,
+        "terminal_errors": {
+          "left": {
+            "position_m": 0.00041961934508764095,
+            "orientation_rad": 0.3441342256191357
+          },
+          "right": {
+            "position_m": 7.515307399008655e-05,
+            "orientation_rad": 0.00030189299980526
+          }
+        },
+        "terminal_images": [
+          "episodes/e005/runs/stack_bowls__direct_memory_robodojo__0__1796122365/images/final_head.png",
+          "episodes/e005/runs/stack_bowls__direct_memory_robodojo__0__1796122365/images/final_left_wrist.png",
+          "episodes/e005/runs/stack_bowls__direct_memory_robodojo__0__1796122365/images/final_right_wrist.png"
+        ],
+        "tokens": null
+      },
+      {
+        "id": "e006",
+        "task": "stack_bowls",
+        "layout_index": 2,
+        "condition": "memory",
+        "pair": "stack_bowls:2",
+        "success": false,
+        "score": 15.0,
+        "stop_reason": "finish",
+        "decisions": 42,
+        "native_steps": 428,
+        "tool_errors": {
+          "move": 1
+        },
+        "result": "episodes/e006/runs/stack_bowls__direct_memory_robodojo__0__1796123353/result.json",
+        "agent_finished": true,
+        "finish_correct": false,
+        "protocol_deviations_reported": null,
+        "return_required": true,
+        "terminal_errors": {
+          "left": {
+            "position_m": 0.00012619200639331715,
+            "orientation_rad": 0.0006713554902255815
+          },
+          "right": {
+            "position_m": 7.471979246312945e-05,
+            "orientation_rad": 0.0003021460414116553
+          }
+        },
+        "terminal_images": [
+          "episodes/e006/runs/stack_bowls__direct_memory_robodojo__0__1796123353/images/final_head.png",
+          "episodes/e006/runs/stack_bowls__direct_memory_robodojo__0__1796123353/images/final_left_wrist.png",
+          "episodes/e006/runs/stack_bowls__direct_memory_robodojo__0__1796123353/images/final_right_wrist.png"
+        ],
+        "tokens": null
+      },
+      {
+        "id": "e007",
+        "task": "stack_blocks",
+        "layout_index": 0,
+        "condition": "memory",
+        "pair": "stack_blocks:0",
+        "success": false,
+        "score": 15.0,
+        "stop_reason": "finish",
+        "decisions": 52,
+        "native_steps": 410,
+        "tool_errors": {
+          "move": 8
+        },
+        "result": "episodes/e007/runs/stack_blocks__direct_memory_robodojo__0__1796124262/result.json",
+        "agent_finished": true,
+        "finish_correct": false,
+        "protocol_deviations_reported": null,
+        "return_required": true,
+        "terminal_errors": {
+          "left": {
+            "position_m": 7.39887364371027e-05,
+            "orientation_rad": 0.0003024833992478411
+          },
+          "right": {
+            "position_m": 0.0010063746110596569,
+            "orientation_rad": 0.003647012495010499
+          }
+        },
+        "terminal_images": [
+          "episodes/e007/runs/stack_blocks__direct_memory_robodojo__0__1796124262/images/final_head.png",
+          "episodes/e007/runs/stack_blocks__direct_memory_robodojo__0__1796124262/images/final_left_wrist.png",
+          "episodes/e007/runs/stack_blocks__direct_memory_robodojo__0__1796124262/images/final_right_wrist.png"
+        ],
+        "tokens": null
+      },
+      {
+        "id": "e008",
+        "task": "stack_blocks",
+        "layout_index": 0,
+        "condition": "empty",
+        "pair": "stack_blocks:0",
+        "success": true,
+        "score": 100.0,
+        "stop_reason": "native_terminated",
+        "decisions": 47,
+        "native_steps": 372,
+        "tool_errors": {
+          "move": 13
+        },
+        "result": "episodes/e008/runs/stack_blocks__direct_memory_robodojo__0__1796125540/result.json",
+        "agent_finished": false,
+        "finish_correct": false,
+        "protocol_deviations_reported": null,
+        "return_required": true,
+        "terminal_errors": {
+          "left": {
+            "position_m": 0.1609709459873099,
+            "orientation_rad": 0.2973973996730375
+          },
+          "right": {
+            "position_m": 0.0001267096208261286,
+            "orientation_rad": 0.0055298030691152255
+          }
+        },
+        "terminal_images": [
+          "episodes/e008/runs/stack_blocks__direct_memory_robodojo__0__1796125540/images/final_head.png",
+          "episodes/e008/runs/stack_blocks__direct_memory_robodojo__0__1796125540/images/final_left_wrist.png",
+          "episodes/e008/runs/stack_blocks__direct_memory_robodojo__0__1796125540/images/final_right_wrist.png"
+        ],
+        "tokens": null
+      },
+      {
+        "id": "e009",
+        "task": "stack_blocks",
+        "layout_index": 1,
+        "condition": "empty",
+        "pair": "stack_blocks:1",
+        "success": true,
+        "score": 100.0,
+        "stop_reason": "native_terminated",
+        "decisions": 45,
+        "native_steps": 395,
+        "tool_errors": {
+          "move": 5
+        },
+        "result": "episodes/e009/runs/stack_blocks__direct_memory_robodojo__0__1796126711/result.json",
+        "agent_finished": false,
+        "finish_correct": false,
+        "protocol_deviations_reported": null,
+        "return_required": true,
+        "terminal_errors": {
+          "left": {
+            "position_m": 0.10276476475447074,
+            "orientation_rad": 0.33071770296287506
+          },
+          "right": {
+            "position_m": 7.505210255735001e-05,
+            "orientation_rad": 0.00030180849915070876
+          }
+        },
+        "terminal_images": [
+          "episodes/e009/runs/stack_blocks__direct_memory_robodojo__0__1796126711/images/final_head.png",
+          "episodes/e009/runs/stack_blocks__direct_memory_robodojo__0__1796126711/images/final_left_wrist.png",
+          "episodes/e009/runs/stack_blocks__direct_memory_robodojo__0__1796126711/images/final_right_wrist.png"
+        ],
+        "tokens": null
+      },
+      {
+        "id": "e010",
+        "task": "stack_blocks",
+        "layout_index": 1,
+        "condition": "memory",
+        "pair": "stack_blocks:1",
+        "success": false,
+        "score": 15.0,
+        "stop_reason": "finish",
+        "decisions": 36,
+        "native_steps": 275,
+        "tool_errors": {
+          "move": 5
+        },
+        "result": "episodes/e010/runs/stack_blocks__direct_memory_robodojo__0__1796128010/result.json",
+        "agent_finished": true,
+        "finish_correct": false,
+        "protocol_deviations_reported": null,
+        "return_required": true,
+        "terminal_errors": {
+          "left": {
+            "position_m": 7.438056902752451e-05,
+            "orientation_rad": 0.00030273570892972953
+          },
+          "right": {
+            "position_m": 0.0008075711258586072,
+            "orientation_rad": 0.000858269113769278
+          }
+        },
+        "terminal_images": [
+          "episodes/e010/runs/stack_blocks__direct_memory_robodojo__0__1796128010/images/final_head.png",
+          "episodes/e010/runs/stack_blocks__direct_memory_robodojo__0__1796128010/images/final_left_wrist.png",
+          "episodes/e010/runs/stack_blocks__direct_memory_robodojo__0__1796128010/images/final_right_wrist.png"
+        ],
+        "tokens": null
+      },
+      {
+        "id": "e011",
+        "task": "stack_blocks",
+        "layout_index": 2,
+        "condition": "memory",
+        "pair": "stack_blocks:2",
+        "success": true,
+        "score": 100.0,
+        "stop_reason": "native_terminated",
+        "decisions": 35,
+        "native_steps": 286,
+        "tool_errors": {
+          "move": 4
+        },
+        "result": "episodes/e011/runs/stack_blocks__direct_memory_robodojo__0__1796129130/result.json",
+        "agent_finished": false,
+        "finish_correct": false,
+        "protocol_deviations_reported": null,
+        "return_required": true,
+        "terminal_errors": {
+          "left": {
+            "position_m": 0.0017211203473243666,
+            "orientation_rad": 0.0053526835642688925
+          },
+          "right": {
+            "position_m": 0.15135806870549834,
+            "orientation_rad": 0.001995694360337598
+          }
+        },
+        "terminal_images": [
+          "episodes/e011/runs/stack_blocks__direct_memory_robodojo__0__1796129130/images/final_head.png",
+          "episodes/e011/runs/stack_blocks__direct_memory_robodojo__0__1796129130/images/final_left_wrist.png",
+          "episodes/e011/runs/stack_blocks__direct_memory_robodojo__0__1796129130/images/final_right_wrist.png"
+        ],
+        "tokens": null
+      },
+      {
+        "id": "e012",
+        "task": "stack_blocks",
+        "layout_index": 2,
+        "condition": "empty",
+        "pair": "stack_blocks:2",
+        "success": true,
+        "score": 100.0,
+        "stop_reason": "native_terminated",
+        "decisions": 27,
+        "native_steps": 292,
+        "tool_errors": {
+          "move": 4
+        },
+        "result": "episodes/e012/runs/stack_blocks__direct_memory_robodojo__0__1796130001/result.json",
+        "agent_finished": false,
+        "finish_correct": false,
+        "protocol_deviations_reported": null,
+        "return_required": true,
+        "terminal_errors": {
+          "left": {
+            "position_m": 7.495768901825957e-05,
+            "orientation_rad": 0.0003041075330086847
+          },
+          "right": {
+            "position_m": 0.18609450097231534,
+            "orientation_rad": 0.13897425702511446
+          }
+        },
+        "terminal_images": [
+          "episodes/e012/runs/stack_blocks__direct_memory_robodojo__0__1796130001/images/final_head.png",
+          "episodes/e012/runs/stack_blocks__direct_memory_robodojo__0__1796130001/images/final_left_wrist.png",
+          "episodes/e012/runs/stack_blocks__direct_memory_robodojo__0__1796130001/images/final_right_wrist.png"
+        ],
+        "tokens": null
+      },
+      {
+        "id": "e013",
+        "task": "stack_bowls",
+        "layout_index": 0,
+        "condition": "memory",
+        "pair": "stack_bowls:0",
+        "success": true,
+        "score": 100.0,
+        "stop_reason": "native_terminated",
+        "decisions": 25,
+        "native_steps": 313,
+        "tool_errors": {
+          "move": 1
+        },
+        "result": "episodes/e013/runs/stack_bowls__direct_memory_robodojo__0__1796130725/result.json",
+        "agent_finished": false,
+        "finish_correct": false,
+        "protocol_deviations_reported": null,
+        "return_required": true,
+        "terminal_errors": {
+          "left": {
+            "position_m": 0.1114289285216708,
+            "orientation_rad": 0.044347074080019394
+          },
+          "right": {
+            "position_m": 7.572252124996171e-05,
+            "orientation_rad": 0.000301724174286139
+          }
+        },
+        "terminal_images": [
+          "episodes/e013/runs/stack_bowls__direct_memory_robodojo__0__1796130725/images/final_head.png",
+          "episodes/e013/runs/stack_bowls__direct_memory_robodojo__0__1796130725/images/final_left_wrist.png",
+          "episodes/e013/runs/stack_bowls__direct_memory_robodojo__0__1796130725/images/final_right_wrist.png"
+        ],
+        "tokens": null
+      },
+      {
+        "id": "e014",
+        "task": "stack_bowls",
+        "layout_index": 0,
+        "condition": "empty",
+        "pair": "stack_bowls:0",
+        "success": true,
+        "score": 100.0,
+        "stop_reason": "native_terminated",
+        "decisions": 22,
+        "native_steps": 285,
+        "tool_errors": {
+          "move": 1
+        },
+        "result": "episodes/e014/runs/stack_bowls__direct_memory_robodojo__0__1796131338/result.json",
+        "agent_finished": false,
+        "finish_correct": false,
+        "protocol_deviations_reported": null,
+        "return_required": true,
+        "terminal_errors": {
+          "left": {
+            "position_m": 7.330573565005681e-05,
+            "orientation_rad": 0.0003021458420147305
+          },
+          "right": {
+            "position_m": 0.000278757678524295,
+            "orientation_rad": 0.26320135831321995
+          }
+        },
+        "terminal_images": [
+          "episodes/e014/runs/stack_bowls__direct_memory_robodojo__0__1796131338/images/final_head.png",
+          "episodes/e014/runs/stack_bowls__direct_memory_robodojo__0__1796131338/images/final_left_wrist.png",
+          "episodes/e014/runs/stack_bowls__direct_memory_robodojo__0__1796131338/images/final_right_wrist.png"
+        ],
+        "tokens": null
+      },
+      {
+        "id": "e015",
+        "task": "stack_blocks",
+        "layout_index": 3,
+        "condition": "empty",
+        "pair": "stack_blocks:3",
+        "success": true,
+        "score": 100.0,
+        "stop_reason": "native_terminated",
+        "decisions": 37,
+        "native_steps": 356,
+        "tool_errors": {
+          "move": 2
+        },
+        "result": "episodes/e015/runs/stack_blocks__direct_memory_robodojo__0__1796131965/result.json",
+        "agent_finished": false,
+        "finish_correct": false,
+        "protocol_deviations_reported": null,
+        "return_required": true,
+        "terminal_errors": {
+          "left": {
+            "position_m": 0.0001109262985601116,
+            "orientation_rad": 0.005699472324761713
+          },
+          "right": {
+            "position_m": 0.0002133837216229102,
+            "orientation_rad": 0.2801859622259234
+          }
+        },
+        "terminal_images": [
+          "episodes/e015/runs/stack_blocks__direct_memory_robodojo__0__1796131965/images/final_head.png",
+          "episodes/e015/runs/stack_blocks__direct_memory_robodojo__0__1796131965/images/final_left_wrist.png",
+          "episodes/e015/runs/stack_blocks__direct_memory_robodojo__0__1796131965/images/final_right_wrist.png"
+        ],
+        "tokens": null
+      },
+      {
+        "id": "e016",
+        "task": "stack_blocks",
+        "layout_index": 3,
+        "condition": "memory",
+        "pair": "stack_blocks:3",
+        "success": false,
+        "score": 15.0,
+        "stop_reason": "native_truncated",
+        "decisions": 60,
+        "native_steps": 550,
+        "tool_errors": {
+          "move": 3
+        },
+        "result": "episodes/e016/runs/stack_blocks__direct_memory_robodojo__0__1796132774/result.json",
+        "agent_finished": false,
+        "finish_correct": false,
+        "protocol_deviations_reported": null,
+        "return_required": true,
+        "terminal_errors": {
+          "left": {
+            "position_m": 0.0008608124832718648,
+            "orientation_rad": 0.00043382221755746813
+          },
+          "right": {
+            "position_m": 0.30705465066779125,
+            "orientation_rad": 0.9006355858946264
+          }
+        },
+        "terminal_images": [
+          "episodes/e016/runs/stack_blocks__direct_memory_robodojo__0__1796132774/images/final_head.png",
+          "episodes/e016/runs/stack_blocks__direct_memory_robodojo__0__1796132774/images/final_left_wrist.png",
+          "episodes/e016/runs/stack_blocks__direct_memory_robodojo__0__1796132774/images/final_right_wrist.png"
+        ],
+        "tokens": null
+      },
+      {
+        "id": "e017",
+        "task": "stack_bowls",
+        "layout_index": 3,
+        "condition": "memory",
+        "pair": "stack_bowls:3",
+        "success": true,
+        "score": 100.0,
+        "stop_reason": "native_terminated",
+        "decisions": 46,
+        "native_steps": 548,
+        "tool_errors": {
+          "move": 2
+        },
+        "result": "episodes/e017/runs/stack_bowls__direct_memory_robodojo__0__1796134242/result.json",
+        "agent_finished": false,
+        "finish_correct": false,
+        "protocol_deviations_reported": null,
+        "return_required": true,
+        "terminal_errors": {
+          "left": {
+            "position_m": 0.19139297839379538,
+            "orientation_rad": 0.0005186682405638641
+          },
+          "right": {
+            "position_m": 7.674260047523989e-05,
+            "orientation_rad": 0.0002981032568891125
+          }
+        },
+        "terminal_images": [
+          "episodes/e017/runs/stack_bowls__direct_memory_robodojo__0__1796134242/images/final_head.png",
+          "episodes/e017/runs/stack_bowls__direct_memory_robodojo__0__1796134242/images/final_left_wrist.png",
+          "episodes/e017/runs/stack_bowls__direct_memory_robodojo__0__1796134242/images/final_right_wrist.png"
+        ],
+        "tokens": null
+      },
+      {
+        "id": "e018",
+        "task": "stack_bowls",
+        "layout_index": 3,
+        "condition": "empty",
+        "pair": "stack_bowls:3",
+        "success": true,
+        "score": 100.0,
+        "stop_reason": "native_terminated",
+        "decisions": 42,
+        "native_steps": 573,
+        "tool_errors": {
+          "move": 6
+        },
+        "result": "episodes/e018/runs/stack_bowls__direct_memory_robodojo__0__1796135051/result.json",
+        "agent_finished": false,
+        "finish_correct": false,
+        "protocol_deviations_reported": null,
+        "return_required": true,
+        "terminal_errors": {
+          "left": {
+            "position_m": 0.1487284525360738,
+            "orientation_rad": 0.0003414538723319628
+          },
+          "right": {
+            "position_m": 7.453191474202935e-05,
+            "orientation_rad": 0.00030172465767334483
+          }
+        },
+        "terminal_images": [
+          "episodes/e018/runs/stack_bowls__direct_memory_robodojo__0__1796135051/images/final_head.png",
+          "episodes/e018/runs/stack_bowls__direct_memory_robodojo__0__1796135051/images/final_left_wrist.png",
+          "episodes/e018/runs/stack_bowls__direct_memory_robodojo__0__1796135051/images/final_right_wrist.png"
+        ],
+        "tokens": null
+      },
+      {
+        "id": "e019",
+        "task": "general_pickup",
+        "layout_index": 0,
+        "condition": "memory",
+        "pair": "general_pickup:0",
+        "success": true,
+        "score": 100.0,
+        "stop_reason": "native_terminated",
+        "decisions": 10,
+        "native_steps": 76,
+        "tool_errors": {
+          "move": 3
+        },
+        "result": "episodes/e019/runs/general_pickup__direct_memory_robodojo__0__1796136081/result.json",
+        "agent_finished": false,
+        "finish_correct": false,
+        "protocol_deviations_reported": null,
+        "return_required": false,
+        "terminal_errors": {
+          "left": {
+            "position_m": 6.423878493415004e-05,
+            "orientation_rad": 1.6554987000445578e-06
+          },
+          "right": {
+            "position_m": 0.24628011592313406,
+            "orientation_rad": 0.9881197304341566
+          }
+        },
+        "terminal_images": [
+          "episodes/e019/runs/general_pickup__direct_memory_robodojo__0__1796136081/images/final_head.png",
+          "episodes/e019/runs/general_pickup__direct_memory_robodojo__0__1796136081/images/final_left_wrist.png",
+          "episodes/e019/runs/general_pickup__direct_memory_robodojo__0__1796136081/images/final_right_wrist.png"
+        ],
+        "tokens": null
+      },
+      {
+        "id": "e020",
+        "task": "general_pickup",
+        "layout_index": 0,
+        "condition": "empty",
+        "pair": "general_pickup:0",
+        "success": true,
+        "score": 100.0,
+        "stop_reason": "native_terminated",
+        "decisions": 9,
+        "native_steps": 84,
+        "tool_errors": {
+          "move": 2
+        },
+        "result": "episodes/e020/runs/general_pickup__direct_memory_robodojo__0__1796136506/result.json",
+        "agent_finished": false,
+        "finish_correct": false,
+        "protocol_deviations_reported": "Request 002 image retrieval and reply write shared one tool call; image reached the actor after reply submission. State and feedback were inspected beforehand.",
+        "return_required": false,
+        "terminal_errors": {
+          "left": {
+            "position_m": 6.423878493415004e-05,
+            "orientation_rad": 1.6554987000445578e-06
+          },
+          "right": {
+            "position_m": 0.2338565343450664,
+            "orientation_rad": 0.8843673096885507
+          }
+        },
+        "terminal_images": [
+          "episodes/e020/runs/general_pickup__direct_memory_robodojo__0__1796136506/images/final_head.png",
+          "episodes/e020/runs/general_pickup__direct_memory_robodojo__0__1796136506/images/final_left_wrist.png",
+          "episodes/e020/runs/general_pickup__direct_memory_robodojo__0__1796136506/images/final_right_wrist.png"
+        ],
+        "tokens": null
+      },
+      {
+        "id": "e021",
+        "task": "stack_bowls",
+        "layout_index": 1,
+        "condition": "empty",
+        "pair": "stack_bowls:1",
+        "success": true,
+        "score": 100.0,
+        "stop_reason": "native_terminated",
+        "decisions": 34,
+        "native_steps": 283,
+        "tool_errors": {
+          "move": 8
+        },
+        "result": "episodes/e021/runs/stack_bowls__direct_memory_robodojo__0__1796136858/result.json",
+        "agent_finished": false,
+        "finish_correct": false,
+        "protocol_deviations_reported": null,
+        "return_required": true,
+        "terminal_errors": {
+          "left": {
+            "position_m": 6.423878493415004e-05,
+            "orientation_rad": 1.6554987000445578e-06
+          },
+          "right": {
+            "position_m": 0.0002193413154817374,
+            "orientation_rad": 0.2474690302358958
+          }
+        },
+        "terminal_images": [
+          "episodes/e021/runs/stack_bowls__direct_memory_robodojo__0__1796136858/images/final_head.png",
+          "episodes/e021/runs/stack_bowls__direct_memory_robodojo__0__1796136858/images/final_left_wrist.png",
+          "episodes/e021/runs/stack_bowls__direct_memory_robodojo__0__1796136858/images/final_right_wrist.png"
+        ],
+        "tokens": null
+      },
+      {
+        "id": "e022",
+        "task": "stack_bowls",
+        "layout_index": 1,
+        "condition": "memory",
+        "pair": "stack_bowls:1",
+        "success": true,
+        "score": 100.0,
+        "stop_reason": "native_terminated",
+        "decisions": 35,
+        "native_steps": 373,
+        "tool_errors": {
+          "move": 1
+        },
+        "result": "episodes/e022/runs/stack_bowls__direct_memory_robodojo__0__1796137602/result.json",
+        "agent_finished": false,
+        "finish_correct": false,
+        "protocol_deviations_reported": null,
+        "return_required": true,
+        "terminal_errors": {
+          "left": {
+            "position_m": 6.423878493415004e-05,
+            "orientation_rad": 1.6554987000445578e-06
+          },
+          "right": {
+            "position_m": 0.1738171153746463,
+            "orientation_rad": 0.00015783593633756474
+          }
+        },
+        "terminal_images": [
+          "episodes/e022/runs/stack_bowls__direct_memory_robodojo__0__1796137602/images/final_head.png",
+          "episodes/e022/runs/stack_bowls__direct_memory_robodojo__0__1796137602/images/final_left_wrist.png",
+          "episodes/e022/runs/stack_bowls__direct_memory_robodojo__0__1796137602/images/final_right_wrist.png"
+        ],
+        "tokens": null
+      },
+      {
+        "id": "e023",
+        "task": "general_pickup",
+        "layout_index": 2,
+        "condition": "empty",
+        "pair": "general_pickup:2",
+        "success": true,
+        "score": 100.0,
+        "stop_reason": "native_terminated",
+        "decisions": 7,
+        "native_steps": 64,
+        "tool_errors": {},
+        "result": "episodes/e023/runs/general_pickup__direct_memory_robodojo__0__1796138355/result.json",
+        "agent_finished": false,
+        "finish_correct": false,
+        "protocol_deviations_reported": null,
+        "return_required": false,
+        "terminal_errors": {
+          "left": {
+            "position_m": 6.423878493415004e-05,
+            "orientation_rad": 1.6554987000445578e-06
+          },
+          "right": {
+            "position_m": 0.09756968808839278,
+            "orientation_rad": 2.2854650966328385
+          }
+        },
+        "terminal_images": [
+          "episodes/e023/runs/general_pickup__direct_memory_robodojo__0__1796138355/images/final_head.png",
+          "episodes/e023/runs/general_pickup__direct_memory_robodojo__0__1796138355/images/final_left_wrist.png",
+          "episodes/e023/runs/general_pickup__direct_memory_robodojo__0__1796138355/images/final_right_wrist.png"
+        ],
+        "tokens": null
+      },
+      {
+        "id": "e024",
+        "task": "general_pickup",
+        "layout_index": 2,
+        "condition": "memory",
+        "pair": "general_pickup:2",
+        "success": true,
+        "score": 100.0,
+        "stop_reason": "native_terminated",
+        "decisions": 7,
+        "native_steps": 56,
+        "tool_errors": {},
+        "result": "episodes/e024/runs/general_pickup__direct_memory_robodojo__0__1796138685/result.json",
+        "agent_finished": false,
+        "finish_correct": false,
+        "protocol_deviations_reported": null,
+        "return_required": false,
+        "terminal_errors": {
+          "left": {
+            "position_m": 6.423878493415004e-05,
+            "orientation_rad": 1.6554987000445578e-06
+          },
+          "right": {
+            "position_m": 0.10113199771687793,
+            "orientation_rad": 2.1571438799211777
+          }
+        },
+        "terminal_images": [
+          "episodes/e024/runs/general_pickup__direct_memory_robodojo__0__1796138685/images/final_head.png",
+          "episodes/e024/runs/general_pickup__direct_memory_robodojo__0__1796138685/images/final_left_wrist.png",
+          "episodes/e024/runs/general_pickup__direct_memory_robodojo__0__1796138685/images/final_right_wrist.png"
+        ],
+        "tokens": null
+      }
+    ],
+    "statistics": {
+      "complete_pairs": 12,
+      "memory_only_success": 0,
+      "empty_only_success": 4,
+      "success_difference": -0.3333333333333333,
+      "exact_mcnemar_two_sided_p": 0.125
+    },
+    "audit": "sources, layout files, memory injection, no reflection, unique actor contexts verified for completed rows",
+    "pair_input_audit": [
+      {
+        "pair": "general_pickup:3",
+        "request_equal_except_memory": true,
+        "initial_images_byte_identical": false,
+        "pixel_differences": [
+          {
+            "image": "image_0.png",
+            "mean_absolute_difference_0_255": 0.38698893229166664,
+            "rms_difference": 0.701869249011761
+          },
+          {
+            "image": "image_1.png",
+            "mean_absolute_difference_0_255": 0.32379991319444446,
+            "rms_difference": 0.610683246681762
+          },
+          {
+            "image": "image_2.png",
+            "mean_absolute_difference_0_255": 0.316005859375,
+            "rms_difference": 0.5969877002385485
+          }
+        ]
+      },
+      {
+        "pair": "general_pickup:1",
+        "request_equal_except_memory": true,
+        "initial_images_byte_identical": false,
+        "pixel_differences": [
+          {
+            "image": "image_0.png",
+            "mean_absolute_difference_0_255": 0.3867990451388889,
+            "rms_difference": 0.7026317714493133
+          },
+          {
+            "image": "image_1.png",
+            "mean_absolute_difference_0_255": 0.5265896267361111,
+            "rms_difference": 0.9251401686216106
+          },
+          {
+            "image": "image_2.png",
+            "mean_absolute_difference_0_255": 0.3724858940972222,
+            "rms_difference": 0.6996379582108482
+          }
+        ]
+      },
+      {
+        "pair": "stack_bowls:2",
+        "request_equal_except_memory": true,
+        "initial_images_byte_identical": false,
+        "pixel_differences": [
+          {
+            "image": "image_0.png",
+            "mean_absolute_difference_0_255": 0.3529079861111111,
+            "rms_difference": 0.6392710964232797
+          },
+          {
+            "image": "image_1.png",
+            "mean_absolute_difference_0_255": 0.2846896701388889,
+            "rms_difference": 0.5518533325934024
+          },
+          {
+            "image": "image_2.png",
+            "mean_absolute_difference_0_255": 0.2818413628472222,
+            "rms_difference": 0.5476462815109564
+          }
+        ]
+      },
+      {
+        "pair": "stack_blocks:0",
+        "request_equal_except_memory": true,
+        "initial_images_byte_identical": false,
+        "pixel_differences": [
+          {
+            "image": "image_0.png",
+            "mean_absolute_difference_0_255": 0.35710394965277775,
+            "rms_difference": 0.648163638621109
+          },
+          {
+            "image": "image_1.png",
+            "mean_absolute_difference_0_255": 0.3069259982638889,
+            "rms_difference": 0.5788227771016502
+          },
+          {
+            "image": "image_2.png",
+            "mean_absolute_difference_0_255": 0.34079210069444443,
+            "rms_difference": 0.6133886693787408
+          }
+        ]
+      },
+      {
+        "pair": "stack_blocks:1",
+        "request_equal_except_memory": true,
+        "initial_images_byte_identical": false,
+        "pixel_differences": [
+          {
+            "image": "image_0.png",
+            "mean_absolute_difference_0_255": 0.350185546875,
+            "rms_difference": 0.6401115828835365
+          },
+          {
+            "image": "image_1.png",
+            "mean_absolute_difference_0_255": 0.2883799913194444,
+            "rms_difference": 0.5548642617418545
+          },
+          {
+            "image": "image_2.png",
+            "mean_absolute_difference_0_255": 0.3988357204861111,
+            "rms_difference": 0.7202452743394665
+          }
+        ]
+      },
+      {
+        "pair": "stack_blocks:2",
+        "request_equal_except_memory": true,
+        "initial_images_byte_identical": false,
+        "pixel_differences": [
+          {
+            "image": "image_0.png",
+            "mean_absolute_difference_0_255": 0.35894856770833333,
+            "rms_difference": 0.6480263505766309
+          },
+          {
+            "image": "image_1.png",
+            "mean_absolute_difference_0_255": 0.45923177083333333,
+            "rms_difference": 0.793559961940145
+          },
+          {
+            "image": "image_2.png",
+            "mean_absolute_difference_0_255": 0.3978721788194444,
+            "rms_difference": 0.7042121225466561
+          }
+        ]
+      },
+      {
+        "pair": "stack_bowls:0",
+        "request_equal_except_memory": true,
+        "initial_images_byte_identical": false,
+        "pixel_differences": [
+          {
+            "image": "image_0.png",
+            "mean_absolute_difference_0_255": 0.36032660590277776,
+            "rms_difference": 0.6531748386088266
+          },
+          {
+            "image": "image_1.png",
+            "mean_absolute_difference_0_255": 0.2996104600694444,
+            "rms_difference": 0.5654849427580818
+          },
+          {
+            "image": "image_2.png",
+            "mean_absolute_difference_0_255": 0.346220703125,
+            "rms_difference": 0.6471232078828232
+          }
+        ]
+      },
+      {
+        "pair": "stack_blocks:3",
+        "request_equal_except_memory": true,
+        "initial_images_byte_identical": false,
+        "pixel_differences": [
+          {
+            "image": "image_0.png",
+            "mean_absolute_difference_0_255": 0.350703125,
+            "rms_difference": 0.639922548481889
+          },
+          {
+            "image": "image_1.png",
+            "mean_absolute_difference_0_255": 0.2919118923611111,
+            "rms_difference": 0.556552274299349
+          },
+          {
+            "image": "image_2.png",
+            "mean_absolute_difference_0_255": 0.30200086805555554,
+            "rms_difference": 0.5673766232749539
+          }
+        ]
+      },
+      {
+        "pair": "stack_bowls:3",
+        "request_equal_except_memory": true,
+        "initial_images_byte_identical": false,
+        "pixel_differences": [
+          {
+            "image": "image_0.png",
+            "mean_absolute_difference_0_255": 0.3533908420138889,
+            "rms_difference": 0.6446587100400921
+          },
+          {
+            "image": "image_1.png",
+            "mean_absolute_difference_0_255": 0.308310546875,
+            "rms_difference": 0.5853916438898928
+          },
+          {
+            "image": "image_2.png",
+            "mean_absolute_difference_0_255": 0.3329839409722222,
+            "rms_difference": 0.6100183569642256
+          }
+        ]
+      },
+      {
+        "pair": "general_pickup:0",
+        "request_equal_except_memory": true,
+        "initial_images_byte_identical": false,
+        "pixel_differences": [
+          {
+            "image": "image_0.png",
+            "mean_absolute_difference_0_255": 0.3702712673611111,
+            "rms_difference": 0.6648363546559576
+          },
+          {
+            "image": "image_1.png",
+            "mean_absolute_difference_0_255": 0.31003363715277776,
+            "rms_difference": 0.585938194444033
+          },
+          {
+            "image": "image_2.png",
+            "mean_absolute_difference_0_255": 0.33708984375,
+            "rms_difference": 0.6243295014564736
+          }
+        ]
+      },
+      {
+        "pair": "stack_bowls:1",
+        "request_equal_except_memory": true,
+        "initial_images_byte_identical": false,
+        "pixel_differences": [
+          {
+            "image": "image_0.png",
+            "mean_absolute_difference_0_255": 0.36504665798611113,
+            "rms_difference": 0.6496668817876333
+          },
+          {
+            "image": "image_1.png",
+            "mean_absolute_difference_0_255": 0.29083333333333333,
+            "rms_difference": 0.5555219173844039
+          },
+          {
+            "image": "image_2.png",
+            "mean_absolute_difference_0_255": 0.27813259548611113,
+            "rms_difference": 0.5442994908723403
+          }
+        ]
+      },
+      {
+        "pair": "general_pickup:2",
+        "request_equal_except_memory": true,
+        "initial_images_byte_identical": false,
+        "pixel_differences": [
+          {
+            "image": "image_0.png",
+            "mean_absolute_difference_0_255": 0.3844455295138889,
+            "rms_difference": 0.6908229354364257
+          },
+          {
+            "image": "image_1.png",
+            "mean_absolute_difference_0_255": 0.3509711371527778,
+            "rms_difference": 0.6359330210734985
+          },
+          {
+            "image": "image_2.png",
+            "mean_absolute_difference_0_255": 0.35763237847222223,
+            "rms_difference": 0.6610046015976995
+          }
+        ]
+      }
+    ],
+    "native_state_unchanged": true,
+    "flagged_pairs": [
+      "general_pickup:0"
+    ],
+    "sensitivity_excluding_flagged_pairs": {
+      "complete_pairs": 11,
+      "memory_only_success": 0,
+      "empty_only_success": 4,
+      "success_difference": -0.36363636363636365,
+      "exact_mcnemar_two_sided_p": 0.125
+    },
+    "sensitivity_note": "Post hoc protocol sensitivity only; primary scheduled analysis retains every episode. No replacements."
+  }
+}
