@@ -22,6 +22,8 @@ conversation contexts, frozen task text, and identical held-out layouts for memo
 In the [completed local comparison](../experiments/memory_ablation_results.md), frozen memory succeeded
 in 8/12 episodes versus 12/12 with empty memory. The memory loop works, but this experiment does not support
 an independent performance benefit; the report records the protocol deviation and limits of the comparison.
+The next [single-task learning study](../experiments/memory_stack_blocks.md) focuses on `stack_blocks`,
+starting from empty memory and increasing training to 12 episodes before frozen evaluation.
 
 ## Current-conversation bridge
 
