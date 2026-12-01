@@ -2,20 +2,32 @@
 
 [Documentation](https://cleanrua.agentic-intelligence-lab.org/) | [News](docs/news.md) | [Paper](https://arxiv.org/) | [License](LICENSE) <!-- TODO: link the CleanRUA paper once it has an arXiv ID. -->
 
-Following the [CleanRL](https://github.com/vwxyzjn/cleanrl) design philosophy, CleanRUA provides single-file, high-quality implementations of robot-use agents for reproducible research. Each code file contains a whole agent, including the prompt, tools, and the interaction loop. The environments are plain Gymnasium environments.
+Following the *CleanRL* design philosophy, CleanRUA provides single-file, high-quality implementations of robot-use agents for reproducible research. Each code file contains a whole agent, including the prompt, tools, and the interaction loop. The environments are plain Gymnasium environments.
 
 <img alt="Successful episodes, from left to right: Direct stacking blocks on RoboDojo, Monitor lifting the bucket with the boxed food inside on DexJoCo, and a real Franka arm stacking the red cube on the blue cube with Qwen4-Max" src="docs/demo.gif" width="100%" />
 
 ## Get started
 
-Install the dependencies by following the installation guide for [RoboDojo](docs/get-started/installation_robodojo.md) or [DexJoCo](docs/get-started/installation_dexjoco.md), or set up a real [Franka workstation](docs/environments/franka.md). Then set the model and run an agent:
-
-```sh
-export CLEANRUA_MODEL_NAME=YOUR_MODEL
-export CLEANRUA_BASE_URL=https://YOUR_PROVIDER/v1
-export CLEANRUA_API_KEY=YOUR_API_KEY
-python -m cleanrua.direct_robodojo --native-root /path/to/RoboDojo --task stack_bowls
-```
+> [!NOTE] It takes two steps to run the CleanRUA:
+>
+> - **Install an environment.** Each one is a plain Gymnasium environment, simulated or real.
+>
+>   | Environment | Type | Robot | Installation |
+>   |---|---|---|---|
+>   | RoboDojo | Simulation | Two ARX X5 arms | [Guide](docs/get-started/installation_robodojo.md) |
+>   | DexJoCo | Simulation | Panda arms with Allegro hands | [Guide](docs/get-started/installation_dexjoco.md) |
+>   | Franka | Real world | Franka arms, your own drivers | [Setup](docs/environments/franka.md) |
+>
+> - **Run an agent.** Export one vision model, then start the module for your environment. It prepares the
+>   environment, runs the interaction loop and writes `runs/`.
+>
+>   ```sh
+>   export CLEANRUA_MODEL_NAME=YOUR_MODEL
+>   export CLEANRUA_BASE_URL=https://YOUR_PROVIDER/v1
+>   export CLEANRUA_API_KEY=YOUR_API_KEY
+>
+>   python -m cleanrua.direct_robodojo --native-root /path/to/RoboDojo --task stack_bowls
+>   ```
 
 ## Algorithms implemented
 
@@ -28,7 +40,7 @@ python -m cleanrua.direct_robodojo --native-root /path/to/RoboDojo --task stack_
 
 Agents that learn across episodes wrap a paradigm: [`memory.py`](cleanrua/memory.py) is the prototype of carrying lessons from one episode of a task into the next.
 
-### Cite us
+## Cite us
 
 ```bibtex
 @misc{cleanrua2026yuan,
@@ -39,10 +51,10 @@ Agents that learn across episodes wrap a paradigm: [`memory.py`](cleanrua/memory
 }
 ```
 
-### Acknowledgements
+## Acknowledgements
 
 CleanRUA builds on many open projects, listed in [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md). We thank their authors.
 
-### License
+## License
 
 CleanRUA is released under the [MIT License](LICENSE).
