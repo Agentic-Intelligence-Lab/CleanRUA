@@ -5,7 +5,7 @@ for research, following [CleanRL](https://github.com/vwxyzjn/cleanrl). Each file
 prompt, its tools and the interaction loop. The environments are plain [Gymnasium](https://gymnasium.farama.org/)
 environments.
 
-![Successful episodes. Top, RoboDojo head camera: delegate stacking bowls, direct stacking blocks and direct lifting scissors. Bottom, DexJoCo ego camera: delegate clicking the mouse on its pad, delegate hammering the nail and monitor lifting the bucket with the boxed food inside](demo.gif){ width="100%" }
+![Successful episodes, from left to right: Direct stacking blocks on RoboDojo, Monitor lifting the bucket with the boxed food inside on DexJoCo, and a real Franka arm stacking the red cube on the blue cube with Qwen4-Max](demo.gif){ width="100%" }
 
 - **Single file.** One algorithm per file, readable top to bottom.
 - **Plain environments.** Tools and models live in the agent, not in the environment.
@@ -13,7 +13,8 @@ environments.
 
 Start with the installation guide for [RoboDojo](get-started/installation_robodojo.md) or
 [DexJoCo](get-started/installation_dexjoco.md), then read the
-[algorithms overview](algorithms/overview.md).
+[algorithms overview](algorithms/overview.md). To run on a real robot, set up a
+[Franka workstation](environments/franka.md).
 
 ## Citing CleanRUA
 

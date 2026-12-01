@@ -1,7 +1,7 @@
 # Direct with streamed model replies on RoboDojo: Direct as in direct_robodojo.py, but each model request streams its
 # reply. A long reasoning phase then never hits the request timeout, which bounds only the pause between chunks, and
 # every decision records how long the model waited before its first token and how long it reasoned.
-# Setup and usage: examples/installation_robodojo.md
+# Setup and usage: docs/get-started/installation_robodojo.md
 import base64
 import inspect
 import io

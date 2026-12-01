@@ -4,7 +4,7 @@
 # sees the official success check and goal images; afterwards it rewrites its notes and the program. A program that
 # succeeds in consecutive rehearsals is verified; testing runs only the frozen program, without the LLM.
 # Following RAX (2026); unlike Delegate, no action model: programs command the arm poses and all 16 finger joints.
-# Setup and usage: examples/installation_dexjoco.md
+# Setup and usage: docs/get-started/installation_dexjoco.md
 import base64
 import inspect
 import re

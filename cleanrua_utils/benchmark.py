@@ -11,7 +11,7 @@ variant, with the given task and writes to
 `<output-dir>/<task>__<algorithm>_<benchmark>__<seed>__<time>/`. RoboDojo has one evaluation scene, seed 0; DexJoCo
 runs every seed in `--seeds`, such as `0-9` or `10,12`. Episodes run seed by seed, `--repeats` times each. An episode
 that exceeds `--episode-timeout` or reports GPU out-of-memory is killed and recorded as such, so one stuck simulator
-does not stop the batch. Delegate and Monitor need a Pi0.5 server; see examples/installation_<benchmark>.md.
+does not stop the batch. Delegate and Monitor need a Pi0.5 server; see docs/get-started/installation_<benchmark>.md.
 
 Agents that learn across episodes keep their state in a memory directory. `--memory DIR --learn` passes
 `--memory-dir DIR --learn` to them and appends each episode's seed, outcome and cost to `DIR/learning.jsonl`.

@@ -13,6 +13,7 @@ on direct LLM control as evaluated in [GPT-6 Astra on RoboDojo](https://arxiv.or
 |---|---|
 | [`direct.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct.py) | The algorithm alone, without an environment; read this first |
 | [`direct_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_robodojo.py) | RoboDojo, two ARX X5 arms |
+| [`direct_franka.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_franka.py) | A real [Franka workstation](../environments/franka.md), one or two arms. `move` splits a long motion into checked segments; there is no `hold`, and the operator judges the outcome |
 | [`direct_jev_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/experimental/direct_jev_robodojo.py) | Experimental: keeps the whole history and compacts it with Jev, as [`cap_jev`](cap.md#cap_jev) does |
 | [`direct_stream_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/experimental/direct_stream_robodojo.py) | Experimental: streams each model reply, so long reasoning never hits the request timeout, and records each decision's wait before the first token and reasoning time |
 
@@ -20,6 +21,7 @@ on direct LLM control as evaluated in [GPT-6 Astra on RoboDojo](https://arxiv.or
 
 ```sh
 python -m cleanrua.direct_robodojo --native-root /path/to/RoboDojo --task stack_blocks
+python -m cleanrua.direct_franka --config station.json --task "Stack the red cube on the blue cube."
 ```
 
 ## Tools

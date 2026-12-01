@@ -49,10 +49,13 @@ nav:
       - CaP: algorithms/cap.md
       - Delegate: algorithms/delegate.md
       - Monitor: algorithms/monitor.md
+      - Memory: algorithms/memory.md
   - Environments:
       - RoboDojo: environments/robodojo.md
       - DexJoCo: environments/dexjoco.md
+      - Franka (real world): environments/franka.md
   - Community:
+      - News: news.md
       - Contribution: contributing.md
 
 extra_css:
