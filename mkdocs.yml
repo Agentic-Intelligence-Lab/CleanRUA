@@ -39,10 +39,12 @@ theme:
 nav:
   - Overview: index.md
   - Get Started:
+      - Overview: get-started/overview.md
       - Installation:
-          - RoboDojo: get-started/installation_robodojo.md
-          - DexJoCo: get-started/installation_dexjoco.md
+          - RoboDojo: installation/robodojo.md
+          - DexJoCo: installation/dexjoco.md
       - Evaluation: get-started/evaluation.md
+      - Examples: examples.md
   - RUA Algorithms:
       - Overview: algorithms/overview.md
       - Direct: algorithms/direct.md
@@ -53,7 +55,7 @@ nav:
   - Environments:
       - RoboDojo: environments/robodojo.md
       - DexJoCo: environments/dexjoco.md
-      - Franka (real world): environments/franka.md
+      - Franka: environments/franka.md
   - Community:
       - News: news.md
       - Contribution: contributing.md

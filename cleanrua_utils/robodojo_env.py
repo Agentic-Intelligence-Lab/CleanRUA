@@ -31,8 +31,9 @@ class RoboDojoEnv(gym.Env):
     metadata = {'render_modes': ['rgb_array'], 'render_fps': 25}
 
     def __init__(self, native_root: Path, task: str = 'stack_bowls', cameras=('head', 'left_wrist', 'right_wrist'),
-                 layout: Path | None = None, render_mode: str | None = None):
+                 layout: Path | None = None, render_mode: str | None = None, render_calibration: bool = False):
         self.render_mode, self.cameras, root = render_mode, tuple(cameras), Path(native_root).resolve()
+        self.render_calibration = render_calibration
         sys.path[:0] = [str(root), str(root / 'XPolicyLab')]  # RoboDojo's `utils` must win over XPolicyLab's.
         from isaaclab.app import AppLauncher
         from env.camera_manager.capture.render_sync import zero_delay_kit_args
@@ -79,6 +80,7 @@ class RoboDojoEnv(gym.Env):
         super().reset(seed=seed)
         if self._started:
             self.sim.close()  # As in native evaluation: tear the scene down between episodes.
+        self._sensor_products = set()  # Native scene reload creates new camera products.
         self.sim.reset(seed=[0])  # Loads the layout, lets objects settle and records the arms' start poses.
         self.sim.run_reward()  # Register the task's success checks ...
         if hasattr(self.sim, 'get_score'):
@@ -108,6 +110,46 @@ class RoboDojoEnv(gym.Env):
         """The latest observation in RoboDojo's own format, as consumed by policies trained on RoboDojo data."""
         return self._native
 
+    def depth(self, camera: str) -> np.ndarray:
+        """RGB-aligned optical-axis depth in metres, (H, W) float32, from the current physics state.
+
+        As in OpenRUA, attach depth to a separate Isaac Camera product: running tiled products cannot
+        reliably add render variables. Rendering here advances no physics. Only sim-depth users call this.
+        """
+        if camera not in self.cameras:
+            raise ValueError(f'Unknown camera {camera!r}; choose from {self.cameras}')
+        manager = self.sim.camera_manager
+        sensor = manager.cameras[0][manager.camera_names[0].index(f'cam_{camera}')]
+        initialized = getattr(self, '_sensor_products', set())
+        try:
+            if camera in initialized:
+                sensor.resume()
+            else:
+                sensor.initialize()
+                initialized.add(camera)
+                self._sensor_products = initialized
+            sensor.add_distance_to_image_plane_to_frame()
+            for _ in range(8):
+                self.sim.obs_manager.render_for_capture()
+                value = sensor.get_depth()
+                if value is None:
+                    continue
+                value = value.numpy() if hasattr(value, 'numpy') else value
+                depth = np.asarray(value, np.float32)
+                shape = self._native['vision'][f'cam_{camera}']['color'].shape[:2]
+                if depth.shape == (*shape, 1):
+                    depth = depth[..., 0]
+                if depth.shape == shape and (np.isfinite(depth) & (depth > 0)).any():
+                    return depth.copy()
+            raise ValueError(f'Depth camera {camera!r} did not produce an RGB-aligned metric frame after 8 renders')
+        except RuntimeError:
+            raise ValueError(f'Isaac depth capture failed for camera {camera!r}; check the simulator renderer') from None
+        finally:
+            try:
+                sensor.remove_distance_to_image_plane_from_frame()
+            finally:
+                sensor.pause()
+
     def evaluate(self) -> dict:
         """Official verdict for the current state, including end-of-episode checks. As in native evaluation,
         success scores 100; otherwise tasks with partial credit report it and the others score 0."""
@@ -127,6 +169,71 @@ class RoboDojoEnv(gym.Env):
             self._videos.cleanup()
             self._started = False
 
+    @staticmethod
+    def _render_intrinsics(parameters: dict, shape: tuple) -> np.ndarray:
+        """USD row-vector render projection to integer-pixel-center optical K, following OpenRUA."""
+        height, width = shape[:2]
+        projection = np.asarray(parameters.get('cameraProjection', []), float)
+        if (parameters.get('cameraModel') != 'pinhole' or projection.size != 16
+                or not np.isfinite(projection).all()
+                or tuple(parameters.get('renderProductResolution', ())) != (width, height)):
+            raise ValueError('CameraParams is not ready for this RGB grid and pinhole camera')
+        projection = projection.reshape(4, 4)
+        zeros = projection[[0, 0, 0, 1, 1, 1, 3, 3, 3], [1, 2, 3, 0, 2, 3, 0, 1, 3]]
+        if (not np.allclose(zeros, 0, atol=1e-9) or not np.isclose(projection[2, 3], -1, atol=1e-9)
+                or min(projection[0, 0], projection[1, 1]) <= 0):
+            raise ValueError('Unsupported CameraParams projection convention')
+        return np.array([[width * projection[0, 0] / 2, 0, width * (1 - projection[2, 0]) / 2 - .5],
+                         [0, height * projection[1, 1] / 2, height * (1 + projection[2, 1]) / 2 - .5],
+                         [0, 0, 1.]])
+
+    def _calibrated_rgb(self) -> dict:
+        """Capture RGB and its rendered projection together, without requesting any depth or moving physics.
+
+        Isaac's aperture-based get_intrinsics_matrix need not match the rendered projection. Like OpenRUA,
+        use CameraParams on the same separate Camera product that supplies calibrated RGB and sim depth.
+        """
+        import omni.replicator.core as rep
+        manager, sensors, parameters = self.sim.camera_manager, {}, {}
+        try:
+            for name in self.cameras:
+                sensor = manager.cameras[0][manager.camera_names[0].index(f'cam_{name}')]
+                sensors[name] = sensor
+                if name in self._sensor_products:
+                    sensor.resume()
+                else:
+                    sensor.initialize()
+                    self._sensor_products.add(name)
+                parameters[name] = rep.annotators.get('CameraParams')
+                parameters[name].attach(sensor.get_render_product_path())
+            captures = {}
+            for _ in range(8):
+                self.sim.obs_manager.render_for_capture()
+                for name, sensor in sensors.items():
+                    rgb = sensor.get_rgb()
+                    if rgb is None:
+                        continue
+                    rgb = np.asarray(rgb, np.uint8)[..., :3]
+                    if not rgb.size:
+                        continue
+                    try:
+                        intrinsic = self._render_intrinsics(parameters[name].get_data(), rgb.shape)
+                    except ValueError:
+                        continue  # A newly attached annotator may need another render delivery.
+                    captures[name] = {'rgb': rgb.copy(), 'intrinsic_K': intrinsic}
+                if len(captures) == len(sensors):
+                    return captures
+            raise ValueError('Calibrated RGB/CameraParams did not become ready after 8 renders')
+        except RuntimeError:
+            raise ValueError('Isaac calibrated RGB capture failed; check the simulator renderer') from None
+        finally:
+            for name, sensor in sensors.items():
+                try:
+                    if name in parameters:
+                        parameters[name].detach()
+                finally:
+                    sensor.pause()
+
     def _observe(self) -> dict:
         self.sim.obs_manager.render_for_capture()
         native = self._native = self.sim.obs_manager.get_obs(env_idx_list=[0])[0]
@@ -139,13 +246,15 @@ class RoboDojoEnv(gym.Env):
                          'ee_pose': np.asarray(state[f'{arm}_ee_pose'], np.float64),
                          'gripper': np.array(np.clip(opening if robot.gripper_move['sign'] == 1 else 1 - opening, 0, 1)),
                          'gripper_command': np.array(self._gripper_command[arm])}
+        calibrated = self._calibrated_rgb() if self.render_calibration else {}
         cameras, manager = {}, self.sim.camera_manager
         for name in self.cameras:  # Calibration from the rendering cameras themselves.
             camera = manager.cameras[0][manager.camera_names[0].index(f'cam_{name}')]
             position, quaternion = camera.get_world_pose(camera_axes='ros')
             pose = np.eye(4)
             pose[:3, :3], pose[:3, 3] = Rotation.from_quat(quaternion, scalar_first=True).as_matrix(), position
-            cameras[name] = {'rgb': np.asarray(native['vision'][f'cam_{name}']['color'], np.uint8),
-                             'intrinsic_K': np.asarray(camera.get_intrinsics_matrix(), np.float64),
+            frame = calibrated.get(name)
+            cameras[name] = {'rgb': frame['rgb'] if frame else np.asarray(native['vision'][f'cam_{name}']['color'], np.uint8),
+                             'intrinsic_K': frame['intrinsic_K'] if frame else np.asarray(camera.get_intrinsics_matrix(), np.float64),
                              'T_world_from_optical': pose}
         return {'arms': arms, 'cameras': cameras, 'native_steps': int(self.sim.take_action_cnt[0])}

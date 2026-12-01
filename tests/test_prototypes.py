@@ -105,6 +105,21 @@ class PrototypeTest(unittest.TestCase):
             self.assertIn('New lesson', sent[0][1]['content'])
             self.assertEqual(len(reflections), 1)
 
+    def test_memory_rejects_nontext_reflection_without_replacing_existing_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'stack_blocks.md'
+            path.write_text('- Existing evidence.')
+            mllm, _ = scripted(('finish', {}))
+            response = mock.Mock()
+            response.json.return_value = {'choices': [{'message': {'content': ['not plain text']}}]}
+            variables = {'CLEANRUA_BASE_URL': 'http://model.invalid', 'CLEANRUA_API_KEY': 'unused',
+                         'CLEANRUA_MODEL_NAME': 'test'}
+            with mock.patch.object(direct, 'mllm', mllm), mock.patch.dict('os.environ', variables), \
+                 mock.patch.object(memory.httpx, 'post', return_value=response):
+                with self.assertRaisesRegex(ValueError, 'non-text'):
+                    memory.memory(direct.direct, FakeRobot(), 'stack the blocks', path)
+            self.assertEqual(path.read_text(), '- Existing evidence.')
+
 
 if __name__ == '__main__':
     unittest.main()

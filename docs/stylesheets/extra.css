@@ -19,16 +19,6 @@
   --md-default-bg-color: #0b1120;
 }
 
-/* Section headings carry the accent bar that callouts use, so a page reads as clearly divided sections. */
-.md-typeset h2,
-.md-typeset h3 {
-  border-left: 0.2rem solid var(--md-accent-fg-color);
-  padding-left: 0.6rem;
-}
-.md-typeset h3 {
-  border-left-color: color-mix(in srgb, var(--md-accent-fg-color) 45%, transparent);
-}
-
 /* Result charts (docs/javascripts/charts.js): validated categorical slots, recessive chrome. */
 .rua-row {
   --rua-monitor: #2a78d6;

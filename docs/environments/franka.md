@@ -52,7 +52,7 @@ prepares the scene before each episode and judges the outcome, which `direct_fra
 ## 1. Connect your devices
 
 Use a Linux Python environment that can import your station's drivers, with the
-[RoboDojo installation](../get-started/installation_robodojo.md)'s agent dependencies (`numpy`, `scipy`, `pillow`,
+[RoboDojo installation](../installation/robodojo.md)'s agent dependencies (`numpy`, `scipy`, `pillow`,
 `httpx`, `gymnasium`, `pydantic`, `tyro`, `tensorboardX`). Install `opencv-python` to read a camera by its device
 index or path.
 

@@ -11,8 +11,8 @@ environments.
 - **Plain environments.** Tools and models live in the agent, not in the environment.
 - **Official verdicts.** Success always comes from the environment's own check.
 
-Start with the installation guide for [RoboDojo](get-started/installation_robodojo.md) or
-[DexJoCo](get-started/installation_dexjoco.md), then read the
+Start with the installation guide for [RoboDojo](installation/robodojo.md) or
+[DexJoCo](installation/dexjoco.md), then read the
 [algorithms overview](algorithms/overview.md). To run on a real robot, set up a
 [Franka workstation](environments/franka.md).
 

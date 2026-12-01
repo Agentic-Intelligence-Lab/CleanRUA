@@ -13,8 +13,8 @@ looks like, the mistakes to avoid and how much evidence backs each lesson, rathe
 This shows the algorithm, not a complete agent. `robot` stands for the paradigm's environment wrapper, with one
 more method:
     robot.success() -> True if the official check counts the task as done
-See experimental/delegate_memory_dexjoco.py for a complete agent, and cap_explore_dexjoco.py for an agent that
-remembers a verified program instead of text.
+See experimental/direct_memory_robodojo.py and experimental/delegate_memory_dexjoco.py for complete agents,
+and experimental/cap_explore_dexjoco.py for an agent that remembers a verified program instead of text.
 """
 import json
 import os
@@ -27,8 +27,8 @@ from cleanrua.direct import look
 REFLECTION = ('You keep the memory of a robot agent for one task: short markdown bullets of lessons, read at the start '
               'of every episode of the task. Rewrite the memory from the episode below. Keep what success looks like '
               'and the mistakes to avoid, not a fixed sequence of steps; give each lesson its evidence, such as "(2 '
-              'successes, 1 failure)", and drop lessons the outcomes contradict. Do not record coordinates: every '
-              'episode starts from a different scene. Reply with the memory only, at most {limit} characters.')
+              'successes, 1 failure)", and drop lessons the outcomes contradict. Do not record coordinates: scenes '
+              'may change between episodes. Reply with the memory only, at most {limit} characters.')
 
 
 def chat(messages: list[dict]) -> str:
@@ -37,7 +37,10 @@ def chat(messages: list[dict]) -> str:
                           headers={'Authorization': f'Bearer {os.environ["CLEANRUA_API_KEY"]}'},
                           json={'model': os.environ['CLEANRUA_MODEL_NAME'], 'messages': messages, 'stream': False})
     response.raise_for_status()
-    return (response.json()['choices'][0]['message'].get('content') or '').strip()
+    content = response.json()['choices'][0]['message'].get('content')
+    if content is not None and not isinstance(content, str):
+        raise ValueError('Reflection returned non-text memory; previous lessons are preserved')
+    return (content or '').strip()
 
 
 def reflect(memory: str, instruction: str, history: list[dict], outcome: dict, observation: dict,
@@ -48,7 +51,10 @@ def reflect(memory: str, instruction: str, history: list[dict], outcome: dict, o
     episode = {'role': 'user', 'content': f'Task: {instruction}\n\nMemory so far:\n{memory or "(empty)"}\n\nTool calls '
                'and results of this episode:\n' + '\n'.join(steps) + f'\n\nOfficial outcome: {json.dumps(outcome)}\n'
                'The final images follow.'}
-    return chat([{'role': 'system', 'content': REFLECTION.format(limit=limit)}, episode, look(observation)])[:limit]
+    lessons = chat([{'role': 'system', 'content': REFLECTION.format(limit=limit)}, episode, look(observation)]).strip()
+    if not lessons:
+        raise ValueError('Reflection returned empty memory; previous lessons are preserved')
+    return lessons[:limit]
 
 
 def memory(paradigm, robot, instruction: str, path: Path, learn: bool = True, **kwargs) -> str:
@@ -61,5 +67,8 @@ def memory(paradigm, robot, instruction: str, path: Path, learn: bool = True, **
     if learn:  # The official outcome is the learning signal; the agent's own `finish` can be wrong.
         outcome = {'success': robot.success(), 'stop_reason': reason, 'decisions': len(history) // 2}
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(reflect(lessons, instruction, history, outcome, robot.observe()))
+        updated = reflect(lessons, instruction, history, outcome, robot.observe())
+        temporary = path.with_suffix('.tmp')
+        temporary.write_text(updated)
+        temporary.replace(path)
     return reason

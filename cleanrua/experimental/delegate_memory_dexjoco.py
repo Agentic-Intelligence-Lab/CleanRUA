@@ -1,7 +1,7 @@
 # Delegate with memory on DexJoCo: Delegate as in delegate_dexjoco.py, plus a playbook per task that carries lessons
 # across episodes. After each episode the LLM rewrites the playbook from the episode's tool calls, final images and
 # official outcome; the next episode of the task starts with it. Following Reflexion (2023) and RobotUse's playbooks.
-# Setup and usage: examples/installation_dexjoco.md
+# Setup and usage: docs/installation/dexjoco.md
 import base64
 import inspect
 import io
@@ -326,15 +326,11 @@ approach instead of repeating it unchanged; a short unsuccessful attempt does no
 
 
 REFLECTION_PROMPT = """\
-You maintain a playbook of lessons for one robot task, for an agent that controls Franka Panda arms with Allegro \
-hands through these tools: `actor_act` (runs a Pi0.5 action model with an instruction), `move` (flange poses), \
-`hold`, `capture_scene` and `finish`. Pi0.5 was trained on these tasks with their task instructions. After every \
-episode you rewrite the playbook from the episode's tool calls, their results, the final images and the official \
-outcome, which the agent never saw. Keep lessons the episode supports, correct or drop lessons it contradicts, and add \
-what it teaches. A lesson is concrete and actionable: which instructions, arms and step counts worked or failed, \
-which moves helped or hurt, and what the scene looks like when the task is really done. Mark how much evidence each \
-lesson has, for example "(2 successes, 1 failure)". Do not record coordinates; scenes change between episodes. \
-Reply with the playbook only, as short markdown bullets, at most {limit} characters."""
+You keep the memory of a robot agent for one task: short markdown bullets of lessons, read at the start of \
+every episode of the task. Rewrite the memory from the episode below. Keep what success looks like and the \
+mistakes to avoid, not a fixed sequence of steps; give each lesson its evidence, such as "(2 successes, 1 \
+failure)", and drop lessons the outcomes contradict. Do not record coordinates: scenes may change between \
+episodes. Reply with the memory only, at most {limit} characters."""
 
 
 class RUAgent:
@@ -431,7 +427,13 @@ class RUAgent:
                           total_tokens=usage.get('total_tokens') or 0, prompt_tokens=usage.get('prompt_tokens') or 0,
                           completion_tokens=usage.get('completion_tokens') or 0,
                           cached_tokens=(usage.get('prompt_tokens_details') or {}).get('cached_tokens') or 0)
-        return (reply['choices'][0]['message'].get('content') or '').strip()[:self.args.playbook_chars]
+        lessons = reply['choices'][0]['message'].get('content')
+        if lessons is not None and not isinstance(lessons, str):
+            raise ValueError('Reflection returned non-text memory; previous lessons are preserved')
+        lessons = (lessons or '').strip()
+        if not lessons:
+            raise ValueError('Reflection returned empty memory; previous lessons are preserved')
+        return lessons[:self.args.playbook_chars]
 
     def close(self) -> None:
         self.client.close()
@@ -439,6 +441,8 @@ class RUAgent:
 
 if __name__ == '__main__':
     args = tyro.cli(Args)
+    if args.playbook_chars < 1:
+        raise ValueError('playbook_chars must be positive')
     run_name = f'{args.task}__{args.exp_name}__{args.seed}__{int(time.time())}'
     run_dir = args.output_dir / run_name
     (run_dir / 'images').mkdir(parents=True)
@@ -462,10 +466,10 @@ if __name__ == '__main__':
         observation, info = env.reset(seed=args.seed)
         home = {name: np.round(arm['pose'], 4).tolist() for name, arm in observation['arms'].items()}
         playbook_path = args.memory_dir / f'{args.task}.md'
-        playbook = playbook_path.read_text() if playbook_path.exists() else ''
+        playbook = playbook_path.read_text()[:args.playbook_chars] if playbook_path.exists() else ''
         instruction = info['instruction']  # `info` is replaced by every step's.
         task = (f'Task: {instruction}\nInitial flange poses: {json.dumps(home)}'
-                + (f'\nLessons from earlier episodes of this task:\n{playbook}' if playbook else ''))
+                + (f'\nLessons from earlier episodes (use only when consistent with current observations):\n{playbook}' if playbook else ''))
         (run_dir / 'playbook_before.md').write_text(playbook)
         agent.reset(task, info['step_limit'])
         commit = subprocess.run(['git', 'describe', '--always', '--dirty'], capture_output=True, text=True).stdout.strip()
@@ -528,12 +532,15 @@ if __name__ == '__main__':
                        f'{observation["native_steps"]} of {agent.step_limit} control steps used. '
                        f'The agent {"called" if env.finished else "did not call"} finish.')
             try:
-                playbook = agent.reflect(instruction, playbook, '\n'.join(episode) + '\n' + outcome,
+                updated = agent.reflect(instruction, playbook, '\n'.join(episode) + '\n' + outcome,
                                          observation)
                 playbook_path.parent.mkdir(parents=True, exist_ok=True)
-                playbook_path.write_text(playbook)
+                temporary = playbook_path.with_suffix('.tmp')
+                temporary.write_text(updated)
+                temporary.replace(playbook_path)
+                playbook = updated
                 log('reflection', playbook=playbook)
-            except httpx.HTTPError as exc:  # The playbook stays as it was.
+            except (httpx.HTTPError, ValueError, OSError) as exc:  # The playbook stays as it was.
                 reflection_error = f'{type(exc).__name__}: {str(exc)[:200]}'
         (run_dir / 'playbook_after.md').write_text(playbook)
         result = {'algorithm': args.exp_name, 'task': args.task, 'model': agent.model, 'commit': commit,

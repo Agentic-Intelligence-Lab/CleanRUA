@@ -2,7 +2,7 @@
 # in every episode, all from RGB images and camera calibration, without depth: pixel rays, a point on the table or
 # at a known height, triangulation of one point seen by two cameras, and a reachability check of candidate poses
 # that runs no motion. Following making-rua-fast's reachability checks and RAX's perception tools.
-# Setup and usage: docs/get-started/installation_robodojo.md
+# Setup and usage: docs/installation/robodojo.md
 import base64
 import inspect
 import io

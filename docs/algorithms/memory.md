@@ -6,22 +6,28 @@ The reflection keeps observed success criteria, failures and evidence counts; it
 command sequences. There is no retrieval, planner, skill library or separate critic.
 
 Use `--memory-dir DIR --learn` to update `<task>.md`; use `--memory-dir DIR --no-learn` to read without updating.
-`--playbook-chars` bounds the text (default 3000). Empty or failed reflections preserve the previous memory.
+`--playbook-chars` bounds the text (default 3000). Empty, non-text or failed reflections preserve the previous memory.
 Each run saves `playbook_before.md`, `playbook_after.md`, the trajectory and the official result. Use one learning
 process per memory directory. Memory is a hypothesis; the current observation takes precedence.
+During frozen evaluation the length limit applies only to the text read into the agent; it does not truncate the
+stored file. In learning mode the next reflection replaces the stored text, using the previous memory as input.
 
 For held-out evaluation on DexJoCo, use the existing benchmark `--memory DIR --learn` / `--memory DIR` workflow;
-it checks seed separation and freezes a hashed copy. RoboDojo only supports seed 0: repeated episodes there can
-check that the memory loop works, but cannot establish generalization to unseen scenes.
+it checks seed separation and freezes a hashed copy. RoboDojo's Gym reset supports only seed 0, but `--layout`
+can load a different saved native layout. Distinguish the reset seed from the layout collection and index;
+hold out layout files, record their hashes, and pair memory and empty-memory runs on identical files.
+Repeating the default layout only checks the memory loop; it does not establish generalization.
+The [paired ablation protocol](../experiments/memory_ablation.md) describes a fixed comparison using fresh
+conversation contexts, frozen task text, and identical held-out layouts for memory and empty-memory runs.
 
 ## Current-conversation bridge
 
-On the GPU server, from the repository root:
+On the local machine, from the repository root (adjust the native checkout path if needed):
 
 ```sh
-CUDA_VISIBLE_DEVICES=6 OMNI_KIT_ACCEPT_EULA=YES python -m scripts.memory.session_bridge \
+CUDA_VISIBLE_DEVICES=0 OMNI_KIT_ACCEPT_EULA=YES python -m scripts.memory.session_bridge \
   --directory runs/memory_bridge/learn --module cleanrua.experimental.direct_memory_robodojo -- \
-  --native-root /export/code/RoboDojo --task stack_blocks --memory-dir runs/task_memory \
+  --native-root /home/ymq/code/RoboDojo --task stack_blocks --memory-dir runs/task_memory \
   --learn --no-capture-video --output-dir runs/memory_train
 ```
 
