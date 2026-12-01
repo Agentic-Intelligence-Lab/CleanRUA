@@ -8,7 +8,8 @@ Following the *CleanRL* design philosophy, CleanRUA provides single-file, high-q
 
 ## Get started
 
-> [!NOTE] It takes two steps to run the CleanRUA:
+> [!NOTE]
+> It takes two steps to run CleanRUA: install an environment, then run an agent.
 > - **Install an environment.** Each one is a plain Gymnasium environment, simulated or real.
 >
 >   | Environment | Type | Robot | Installation |
