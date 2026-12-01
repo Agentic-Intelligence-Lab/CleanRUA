@@ -1,6 +1,6 @@
 # CleanRUA (Clean Implementations of Robot-Use Agents)
 
-[Documentation](https://cleanrua.agentic-intelligence-lab.org/) | [News](docs/news.md) | [Paper](https://arxiv.org/) | [License](LICENSE) <!-- TODO: link the CleanRUA paper once it has an arXiv ID. -->
+[Documentation](https://cleanrua.agentic-intelligence-lab.org/) | [News](docs/news.md) | [Examples](docs/examples.md) | [Paper](https://arxiv.org/) | [License](LICENSE) <!-- TODO: link the CleanRUA paper once it has an arXiv ID. -->
 
 Following the *CleanRL* design philosophy, CleanRUA provides single-file, high-quality implementations of robot-use agents for reproducible research. Each code file contains a whole agent, including the prompt, tools, and the interaction loop. The environments are plain Gymnasium environments.
 
@@ -9,23 +9,22 @@ Following the *CleanRL* design philosophy, CleanRUA provides single-file, high-q
 ## Get started
 
 > [!NOTE]
-> It takes two steps to run CleanRUA: install an environment, then run an agent.
+> It takes two steps to run CleanRUA:
+>
 > - **Install an environment.** Each one is a plain Gymnasium environment, simulated or real.
 >
 >   | Environment | Type | Robot | Installation |
 >   |---|---|---|---|
->   | RoboDojo | Simulation | Two ARX X5 arms | [Guide](docs/get-started/installation_robodojo.md) |
->   | DexJoCo | Simulation | Panda arms with Allegro hands | [Guide](docs/get-started/installation_dexjoco.md) |
->   | Franka | Real world | Franka arms, your own drivers | [Setup](docs/environments/franka.md) |
+>   | RoboDojo | Simulation | Two ARX X5 arms | [Guide](docs/installation/robodojo.md) |
+>   | DexJoCo | Simulation | Panda arms with Allegro hands | [Guide](docs/installation/dexjoco.md) |
+>   | Franka | Real world | Franka arms, your own drivers | [Guide](docs/environments/franka.md) |
 >
-> - **Run an agent.** Export one vision model, then start the module for your environment. It prepares the
->   environment, runs the interaction loop and writes `runs/`.
->
+> - **Run an agent.** Each agent file pairs one algorithm with one environment, configure your MLLM and start the agent.
 >   ```sh
 >   export CLEANRUA_MODEL_NAME=YOUR_MODEL
->   export CLEANRUA_BASE_URL=https://YOUR_PROVIDER/v1
+>   export CLEANRUA_BASE_URL=YOUR_PROVIDER
 >   export CLEANRUA_API_KEY=YOUR_API_KEY
->
+>   # Solve the RoboDojo tasks with the `direct` mode.
 >   python -m cleanrua.direct_robodojo --native-root /path/to/RoboDojo --task stack_bowls
 >   ```
 
