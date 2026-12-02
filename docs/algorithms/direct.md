@@ -11,6 +11,7 @@ on direct LLM control as evaluated in [GPT-6 Astra on RoboDojo](https://arxiv.or
 
 | Variant | Description |
 |---|---|
+| [`direct_robotwin.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_robotwin.py) | RoboTwin 2.0, native end-effector planning; [setup and session testing](../installation/robotwin.md) |
 | [`direct_memory_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/experimental/direct_memory_robodojo.py) | Experimental: a short text memory per task, rewritten after learning episodes; `--memory-dir`, `--learn` / `--no-learn`. RoboDojo seed 0 repeats check functionality, not held-out generalization. |
 | [`direct_geometry_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/experimental/direct_geometry_robodojo.py) | Experimental: `point(camera,u,v)`, `measure(camera,box)`, `ray`, `point_at_height` and `triangulate`; `--depth-source none/sim/predicted` selects table-plane geometry, simulator depth or an external metric-depth HTTP service (`--depth-url`). Optional `--depth-image-cameras head` adds pseudocolor depth; default off. |
 | [`direct.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct.py) | The algorithm alone, without an environment; read this first |
@@ -38,6 +39,8 @@ python -m cleanrua.direct_franka --config station.json --task "Stack the red cub
 | `finish(status, summary)` | Ends the episode when the model judges the task done |
 
 ## Implementation details
+
+The defaults below describe RoboDojo. See [On RoboTwin](#on-robotwin) for its native action semantics.
 
 1. **Control point.** Poses refer to each arm's grasp site, the centre between the finger pads, 14.93 cm in
    front of link6. The offset comes from uni-robot-agent's `x5_grasp_site.urdf`. Orientations are fixed-axis
@@ -71,3 +74,18 @@ In `stack_bowls`, 11 of the 58 `move` calls failed on inverse kinematics and 5 s
 `direct_jev` gave no clear gain (2026-11-19, one episode each): `stack_blocks_by_language` still succeeded, with
 329k tokens instead of 207k, and `put_bottles_into_dustbin` scored 25 instead of 10 but still ran out of steps.
 Direct's failures come from inverse kinematics and step limits more than from its context.
+
+## On RoboTwin
+
+`direct_robotwin.py` exposes `move`, `hold`, `capture_scene` and `finish`, without a VLA. Targets are native world
+end-effector poses, expressed as `[x, y, z, roll, pitch, yaw]` with fixed-axis XYZ Euler angles. For the tested
+Aloha AgileX robot this frame is 0.12 m behind the TCP along local +X. Grippers use 0 closed and 1 open; reported
+opening is a control value, not contact sensing.
+
+`standard`, `approach` and `precision` advance positions by at most 4, 2 and 1 cm per waypoint. Each waypoint
+executes a native planned trajectory, so action counts are not physics ticks. `move` stops on arrival, a stall,
+the requested limit (at most 24), or native episode termination. Inspect `targets_reached` and `stop_reason`:
+`ok: true` alone does not establish arrival. `finish` cannot override the native task verdict.
+
+See [installation and session testing](../installation/robotwin.md), the
+[environment contract](../environments/robotwin.md) and [Direct/CaP validation](../experiments/robotwin.md#direct-and-cap).

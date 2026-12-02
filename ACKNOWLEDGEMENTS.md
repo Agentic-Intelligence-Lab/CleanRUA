@@ -7,8 +7,9 @@ CleanRUA builds on the following projects. We thank their authors.
 - [uni-robot-agent](https://github.com/Open-RUA/uni-robot-agent): the clean and hybrid modes behind Direct and Delegate.
 - [RoboDojo](https://github.com/RoboDojo-Benchmark/RoboDojo): simulation tasks with two ARX X5 arms, and their official evaluator.
 - [DexJoCo](https://github.com/brave-eai/dexjoco): dexterous manipulation tasks with Allegro hands, and the multi-task Pi0.5 checkpoint.
-- [XPolicyLab](https://github.com/XPolicyLab/XPolicyLab): the Pi0.5 policy server for RoboDojo.
-- [openpi](https://github.com/Physical-Intelligence/openpi): Pi0.5 and the policy server for DexJoCo.
+- [RoboTwin 2.0](https://github.com/RoboTwin-Platform/RoboTwin): native SAPIEN tasks, planning, evaluation and the official cotrain Pi_05 checkpoint.
+- [XPolicyLab](https://github.com/XPolicyLab/XPolicyLab): the Pi0.5 policy server for RoboDojo and the upstream RoboTwin observation/policy adapters.
+- [openpi](https://github.com/Physical-Intelligence/openpi): Pi0.5 inference and transforms for RoboTwin, and the policy server for DexJoCo.
 - [Code as Policies](https://code-as-policies.github.io/): the program-writing paradigm behind CaP.
 - [PyRUA-Lean](https://github.com/DAGroup-PKU/PyRUA-Lean): programs that call a VLA, behind `cap_delegate`.
 - [RAX](https://github.com/robot-agent-exploration/rax): exploring a task and compiling it into a program, behind `cap_explore`.

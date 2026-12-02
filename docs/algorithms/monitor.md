@@ -12,6 +12,7 @@ Based on VLA-led supervision such as [Spotter](https://arxiv.org/abs/2609.36808)
 
 | Variant | Description |
 |---|---|
+| [`monitor_robotwin.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor_robotwin.py) | RoboTwin 2.0, local official Pi_05 joint actions and native end-effector corrections; [setup and session testing](../installation/robotwin.md) |
 | [`monitor.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor.py) | The algorithm alone, without an environment; read this first |
 | [`monitor_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor_robodojo.py) | RoboDojo, two ARX X5 arms, Pi0.5 through XPolicyLab |
 | [`monitor_dexjoco.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor_dexjoco.py) | DexJoCo, Panda arms with Allegro hands, DexJoCo's multi-task Pi0.5 |
@@ -19,12 +20,14 @@ Based on VLA-led supervision such as [Spotter](https://arxiv.org/abs/2609.36808)
 
 ## Usage
 
-Start the Pi0.5 policy server first; see the installation guide for [RoboDojo](../installation/robodojo.md) or
+For RoboDojo and DexJoCo, start the Pi0.5 policy server first; see the installation guide for [RoboDojo](../installation/robodojo.md) or
 [DexJoCo](../installation/dexjoco.md). Then:
 
 ```sh
 python -m cleanrua.monitor_robodojo --native-root /path/to/RoboDojo --task stack_bowls
 ```
+
+For RoboTwin, use a local checkpoint as described [below](#on-robotwin).
 
 ## Tools
 
@@ -34,6 +37,8 @@ python -m cleanrua.monitor_robodojo --native-root /path/to/RoboDojo --task stack
 | `move`, `hold`, `capture_scene`, `finish` | As in [Direct](direct.md), for corrections |
 
 ## Implementation details
+
+The defaults below describe RoboDojo. See [On RoboTwin](#on-robotwin) for its native action semantics.
 
 1. **The VLA leads.** Pi0.5 always receives the native task instruction and controls both arms. The MLLM never
    rewrites the instruction or chooses arms; that is the difference from [Delegate](delegate.md).
@@ -94,3 +99,19 @@ also after judging progress. Each correction moved the hand away from where Pi0.
 start the grasp again; on `pick_bucket` it never recovered. Two `finish` calls also claimed successes the official
 check rejected. With an action model that only this MLLM can steer by moving the wrist, frequent corrections cost
 more than they save.
+
+## On RoboTwin
+
+`monitor_robotwin.py` uses the same local official Pi_05 checkpoint as Delegate, with `run_policy(chunks=2)`
+to continue the original task on both arms. The high-level model cannot change the policy instruction or choose
+an arm mask. `--actions-per-chunk` selects 1 to 50 native actions per prediction, default 25; a call runs 1 to 8
+chunks. Each chunk starts from fresh RGB and measured joint state, including after a `move` correction.
+
+The policy executes native joint actions, while corrections use native end-effector planning. Neither chunk
+completion nor the high-level `finish` claim establishes success; the native task decides. A chunk of 25 actions
+has variable physical duration, rather than RoboDojo's one-second control interval.
+
+See [local setup](../installation/robotwin.md#delegate-and-monitor) and
+[validation](../experiments/robotwin.md#delegate-and-monitor). In the left-side bell check, 150 VLA actions left the
+arm hovering above the button. One three-action correction followed by four VLA actions completed the task,
+with the original instruction unchanged.

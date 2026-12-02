@@ -10,8 +10,8 @@ and one file.
 |---|---|---|---|
 | [Direct](direct.md) | One motion tool call, such as a target pose | Inverse kinematics | [uni-robot-agent](https://github.com/Open-RUA/uni-robot-agent) Clean mode; [GPT-6 Astra on RoboDojo](https://arxiv.org/abs/2609.24170) |
 | [CaP](cap.md) | A Python program | A robot API called by the program | [Code as Policies](https://arxiv.org/abs/2209.07753); [CaP-X](https://arxiv.org/abs/2603.22435) |
-| [Delegate](delegate.md) | A sub-task instruction for a VLA | Pi0.5 | [uni-robot-agent](https://github.com/Open-RUA/uni-robot-agent) hybrid mode; [Hi Robot](https://arxiv.org/abs/2502.19417) |
-| [Monitor](monitor.md) | "Continue", or a correction | Pi0.5 with the task instruction, and the MLLM's motion tools | [Spotter](https://arxiv.org/abs/2609.36808); [GPT 6 Astra as an Embodied Policy](https://github.com/anonymous-report-421/GPT-as-Policy) |
+| [Delegate](delegate.md) | A sub-task instruction for a VLA | A VLA (such as Pi0.5) | [uni-robot-agent](https://github.com/Open-RUA/uni-robot-agent) hybrid mode; [Hi Robot](https://arxiv.org/abs/2502.19417) |
+| [Monitor](monitor.md) | "Continue", or a correction | A VLA with the task instruction, and the MLLM's motion tools | [Spotter](https://arxiv.org/abs/2609.36808); [GPT 6 Astra as an Embodied Policy](https://github.com/anonymous-report-421/GPT-as-Policy) |
 
 Each paradigm also has a prototype of 70 to 100 lines that shows the algorithm without an environment:
 [`direct.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct.py), [`cap.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap.py), [`delegate.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/delegate.py) and
@@ -66,3 +66,14 @@ Each run writes to `runs/<task>__<exp_name>__<seed>__<time>/`:
 
 `finish` only ends the episode. Success and score always come from the environment's own check, which the agent
 never sees.
+
+## On RoboTwin
+
+All four paradigms are independent single-file agents. Direct/CaP use native end-effector planning; Delegate/Monitor
+also use official Pi_05 joint actions. `cleanrua_utils/robotwin_env.py` contains only simulator adaptation, and
+`cleanrua_utils/robotwin_policy.py` isolates local OpenPI inference from simulator dependencies. Prompts, tool
+semantics, decisions and episode loops remain in each agent file.
+
+See [setup](../installation/robotwin.md), [observations and actions](../environments/robotwin.md), and
+[local validation](../experiments/robotwin.md). The current-conversation controller and its accumulated experience
+make those checks different from the independent model comparisons on the evaluation page.

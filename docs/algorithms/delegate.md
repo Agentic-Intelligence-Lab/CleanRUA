@@ -12,6 +12,7 @@ systems such as [Hi Robot](https://arxiv.org/abs/2502.19417).
 
 | Variant | Description |
 |---|---|
+| [`delegate_robotwin.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/delegate_robotwin.py) | RoboTwin 2.0, local official Pi_05 joint actions and native end-effector corrections; [setup and session testing](../installation/robotwin.md) |
 | [`delegate.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/delegate.py) | The algorithm alone, without an environment; read this first |
 | [`delegate_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/delegate_robodojo.py) | RoboDojo, two ARX X5 arms, Pi0.5 through XPolicyLab |
 | [`delegate_dexjoco.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/delegate_dexjoco.py) | DexJoCo, Panda arms with Allegro hands, DexJoCo's multi-task Pi0.5 ([below](#on-dexjoco)) |
@@ -20,12 +21,14 @@ systems such as [Hi Robot](https://arxiv.org/abs/2502.19417).
 
 ## Usage
 
-Start the Pi0.5 policy server first; see the installation guide for [RoboDojo](../installation/robodojo.md) or
+For RoboDojo and DexJoCo, start the Pi0.5 policy server first; see the installation guide for [RoboDojo](../installation/robodojo.md) or
 [DexJoCo](../installation/dexjoco.md). Then:
 
 ```sh
 python -m cleanrua.delegate_robodojo --native-root /path/to/RoboDojo --task stack_bowls
 ```
+
+For RoboTwin, use a local checkpoint as described [below](#on-robotwin).
 
 ## Tools
 
@@ -35,6 +38,8 @@ python -m cleanrua.delegate_robodojo --native-root /path/to/RoboDojo --task stac
 | `move`, `hold`, `capture_scene`, `finish` | As in [Direct](direct.md) |
 
 ## Implementation details
+
+The defaults below describe RoboDojo. See [On RoboTwin](#on-robotwin) for its native action semantics.
 
 1. **Chunks.** Each chunk sends the current camera images and joint state with the instruction to Pi0.5, which
    predicts 50 control steps. The first `actions_per_chunk` (default 25, at most 40) run and the rest are
@@ -112,3 +117,20 @@ followed them as recipes: on `click_mouse` every test episode began with the pla
 counts, and lost three seeds that Delegate solved by varying its instructions. Because Pi0.5 samples a different
 motion every time, a sequence that worked once is weak evidence, and the playbook mostly took away the agent's
 variety. Each decision also carried about 900 more prompt tokens.
+
+## On RoboTwin
+
+`delegate_robotwin.py` runs the official RoboTwin Pi_05 joint-action checkpoint in a local child process.
+The [installation guide](../installation/robotwin.md#delegate-and-monitor) covers checkpoint download, OpenPI and
+session-bridge commands; no policy server is needed for this path.
+
+`actor_act(instruction, active_groups, actions_per_chunk=25, max_chunks=2)` sends the chosen subtask with fresh
+head/wrist RGB and joint state on every chunk. A call executes 1 to 8 chunks, with 1 to 50 native actions per chunk.
+Inactive arms hold their measured joint positions and gripper commands. The unused prediction tail is discarded;
+all targets in the executed prefix are validated before motion. `move` and `hold` use native end-effector planning,
+so the high-level model can correct a trajectory and then resume joint-space VLA control.
+
+These actions have variable physical duration; RoboDojo's control-rate timing above does not apply.
+Short instructions are requests to the trained policy, not guaranteed skills. In the
+[local handover check](../experiments/robotwin.md#delegate-and-monitor), placement drifted under short instructions;
+four `move` calls and restoring the full task instruction let the VLA finish.

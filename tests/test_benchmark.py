@@ -70,6 +70,17 @@ class SummaryTest(unittest.TestCase):
                              ['stack_bowls', 'direct_robodojo', '0', '2', *(['-'] * 11),
                               'incomplete, model_error: HTTP 429'])
 
+    def test_runtime_failure_is_not_a_task_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            run = Path(directory) / 'stack_blocks_two__direct_robotwin__100000__1'
+            run.mkdir()
+            (run / 'result.json').write_text(json.dumps({'stop_reason': 'runtime_error', 'success': False}))
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                benchmark.summary(Namespace(output_dir=Path(directory), price=[]))
+            cells = [cell.strip() for cell in output.getvalue().splitlines()[-1].strip('|').split('|')]
+            self.assertEqual(cells[2:5], ['0', '1', '-'])
+
     def test_wilson_intervals_use_only_valid_episodes(self):
         for k, n, interval in ((3, 8, '14–69%'), (0, 3, '0–56%'), (3, 3, '44–100%'), (3, 6, '19–81%')):
             with self.subTest(k=k, n=n), tempfile.TemporaryDirectory() as directory:
@@ -145,6 +156,23 @@ class FakeAgent:
 
 
 class RunTest(unittest.TestCase):
+    def test_robotwin_passes_exact_seeds_and_rejects_unimplemented_variants(self):
+        with tempfile.TemporaryDirectory() as directory:
+            args = Namespace(benchmark='robotwin', algorithms=['direct'], tasks=['stack_blocks_two'],
+                             seeds='100003,100007', repeats=1, native_root=Path('/RoboTwin'),
+                             output_dir=Path(directory), memory=None, learn=False, extra=[], episode_timeout=30)
+            with mock.patch.object(benchmark.subprocess, 'Popen') as process:
+                process.return_value.poll.return_value = 0
+                process.return_value.returncode = 0
+                with contextlib.redirect_stdout(io.StringIO()):
+                    benchmark.run(args)
+            commands = [call.args[0] for call in process.call_args_list]
+            self.assertEqual([cmd[cmd.index('--seed') + 1] for cmd in commands], ['100003', '100007'])
+            self.assertTrue(all('cleanrua.direct_robotwin' in cmd for cmd in commands))
+            args.algorithms = ['direct_memory']
+            with self.assertRaisesRegex(ValueError, 'currently implements'):
+                benchmark.run(args)
+
     def run_benchmark(self, root, *extra, seeds='10-11', learn=False, memory=True):
         args = Namespace(benchmark='dexjoco', algorithms=['fake'], tasks=['pick_bucket'], seeds=seeds, repeats=1,
                          native_root=Path('/dexjoco'), output_dir=root / ('train' if learn else 'test'),

@@ -43,7 +43,9 @@ nav:
       - Installation:
           - RoboDojo: installation/robodojo.md
           - DexJoCo: installation/dexjoco.md
+          - RoboTwin: installation/robotwin.md
       - Evaluation: get-started/evaluation.md
+      - RoboTwin Validation: experiments/robotwin.md
       - Examples: examples.md
   - RUA Algorithms:
       - Overview: algorithms/overview.md
@@ -55,6 +57,7 @@ nav:
   - Environments:
       - RoboDojo: environments/robodojo.md
       - DexJoCo: environments/dexjoco.md
+      - RoboTwin: environments/robotwin.md
       - Franka: environments/franka.md
   - Community:
       - News: news.md

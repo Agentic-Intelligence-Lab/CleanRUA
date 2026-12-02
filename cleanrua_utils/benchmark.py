@@ -1,4 +1,4 @@
-"""Run CleanRUA agents on RoboDojo or DexJoCo tasks, one process per episode, and summarize their result.json files.
+"""Run CleanRUA agents on RoboDojo, DexJoCo or RoboTwin tasks, one process per episode, and summarize their result.json files.
 
     python -m cleanrua_utils.benchmark run --algorithms direct cap --tasks stack_bowls stack_blocks --repeats 3 \
         --native-root /path/to/RoboDojo
@@ -9,9 +9,11 @@
 Each episode runs `python -m cleanrua.<algorithm>_<benchmark>`, or `cleanrua.experimental.` for an experimental
 variant, with the given task and writes to
 `<output-dir>/<task>__<algorithm>_<benchmark>__<seed>__<time>/`. RoboDojo has one evaluation scene, seed 0; DexJoCo
-runs every seed in `--seeds`, such as `0-9` or `10,12`. Episodes run seed by seed, `--repeats` times each. An episode
+runs every seed in `--seeds`, such as `0-9` or `10,12`; RoboTwin uses exact scene seeds, e.g. `100000-100009`.
+Episodes run seed by seed, `--repeats` times each. An episode
 that exceeds `--episode-timeout` or reports GPU out-of-memory is killed and recorded as such, so one stuck simulator
-does not stop the batch. Delegate and Monitor need a Pi0.5 server; see docs/installation/<benchmark>.md.
+does not stop the batch. Delegate and Monitor need a matching VLA; RoboTwin can load its checkpoint locally.
+See docs/installation/<benchmark>.md for each policy setup.
 
 Agents that learn across episodes keep their state in a memory directory. `--memory DIR --learn` passes
 `--memory-dir DIR --learn` to them and appends each episode's seed, outcome and cost to `DIR/learning.jsonl`.
@@ -38,6 +40,8 @@ EXPERIMENTAL = ('direct_memory', 'cap_geometry', 'cap_delegate_geometry', 'direc
 
 
 def run(args) -> None:
+    if args.benchmark == 'robotwin' and set(args.algorithms) - {'direct', 'cap', 'delegate', 'monitor'}:
+        raise ValueError('RoboTwin currently implements direct, cap, delegate and monitor')
     seeds = sorted({seed for part in args.seeds.split(',')
                     for seed in range(int(part.split('-')[0]), int(part.split('-')[-1]) + 1)})
     if args.benchmark == 'robodojo' and seeds != [0]:
@@ -73,7 +77,7 @@ def run(args) -> None:
         command = [sys.executable, '-m', f'{package}.{algorithm}_{args.benchmark}',
                    '--native-root', str(args.native_root), '--task', task, '--output-dir', str(args.output_dir),
                    *memory_args, *args.extra]
-        if args.benchmark == 'dexjoco':
+        if args.benchmark in ('dexjoco', 'robotwin'):
             command += ['--seed', str(seed)]
         print(f'[{number}/{len(episodes)}] {algorithm} {task} seed {seed} repeat {repeat}', flush=True)
         start, outcome = time.time(), None
@@ -135,7 +139,7 @@ def summary(args) -> None:
     rows = []
     for (task, algorithm), group in sorted(groups.items()):
         stops = ', '.join(sorted({r['stop_reason'] for r, complete in group}))
-        valid = [r for r, complete in group if complete and not r['stop_reason'].startswith('model_error')]
+        valid = [r for r, complete in group if complete and not r['stop_reason'].startswith(('model_error', 'runtime_error'))]
         n = len(valid)
         excluded = len(group) - n
         if not n:
@@ -185,12 +189,12 @@ def export(args) -> None:
         r = {'task': task, 'algorithm': algorithm, **json.loads(path.read_text())}
         data['episodes'].append({  # An episode whose first model request failed has no usage fields.
             # Runs before 2026-11-21 named CaP agents code_*.
-            'algorithm': re.sub('^code', 'cap', re.sub('_(robodojo|dexjoco)$', '', r['algorithm'])),
+            'algorithm': re.sub('^code', 'cap', re.sub('_(robodojo|dexjoco|robotwin)$', '', r['algorithm'])),
             'task': r['task'], 'success': r['success'],
             'score': r['score'], 'decisions': r['decisions'], 'tokens': r.get('total_tokens', 0),
             'native_steps': r['native_steps'], 'step_limit': r['step_limit'], 'elapsed_s': r['elapsed_s'],
             'model_s': r.get('model_s', 0.), 'stop_reason': r['stop_reason'], 'finish': r['agent_finished'],
-            'invalid': r['stop_reason'].startswith('model_error')})
+            'invalid': r['stop_reason'].startswith(('model_error', 'runtime_error'))})
     data['not_run'] = []
     for item in args.not_run:
         algorithm, task = item.split(':', 1)
@@ -203,7 +207,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest='command', required=True)
     runner = commands.add_parser('run', help='run episodes')
-    runner.add_argument('--benchmark', choices=('robodojo', 'dexjoco'), default='robodojo')
+    runner.add_argument('--benchmark', choices=('robodojo', 'dexjoco', 'robotwin'), default='robodojo')
     runner.add_argument('--algorithms', nargs='+', choices=ALGORITHMS + EXPERIMENTAL, required=True)
     runner.add_argument('--tasks', nargs='+', required=True)
     runner.add_argument('--seeds', default='0', help='seeds such as 0-9 or 10,12; RoboDojo has only seed 0')

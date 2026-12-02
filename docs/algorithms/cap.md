@@ -11,6 +11,7 @@ Based on [Code as Policies](https://arxiv.org/abs/2209.07753) and its multi-turn
 
 | Variant | Description |
 |---|---|
+| [`cap_robotwin.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap_robotwin.py) | RoboTwin 2.0, native end-effector planning; [setup and session testing](../installation/robotwin.md) |
 | [`cap_geometry_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/experimental/cap_geometry_robodojo.py) | Experimental: `robot.point(camera,u,v)`, `robot.measure(camera,box)`, `robot.camera`, `robot.ray`, `robot.point_at_height` and `robot.triangulate`; `--depth-source none/sim/predicted`, `--depth-url`, optional `--depth-image-cameras head` (default off). |
 | [`cap_delegate_geometry_dexjoco.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/experimental/cap_delegate_geometry_dexjoco.py) | Experimental: the same geometry API and depth options on DexJoCo; retains `robot.vla` for Allegro fingers, using `cap_delegate_dexjoco` as the baseline. |
 | [`cap.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap.py) | The algorithm alone, without an environment; read this first |
@@ -49,6 +50,8 @@ Inside a program:
 | `np` | NumPy |
 
 ## Implementation details
+
+The defaults below describe RoboDojo. See [On RoboTwin](#on-robotwin) for its native action semantics.
 
 1. **One namespace per episode.** Variables defined by one program are available to the next, so the model can
    keep measured targets and helper functions.
@@ -255,3 +258,18 @@ the last program solved none of the test seeds. From the third episode on, the r
   every turn and eight rounds of history.
 - The program is specific to its task by design: it relies on the pad's colour, the `ego_right` camera and the
   blue monitor.
+
+## On RoboTwin
+
+`cap_robotwin.py` provides `run_code` and `finish`. Programs use `np`, `robot.state()`,
+`robot.move(targets, profile, max_steps)` and `robot.hold(steps)`, with the native end-effector frames and
+motion profiles of [Direct on RoboTwin](direct.md#on-robotwin). A program can move both arms and inspect motion
+feedback; it has no VLA tool. Python names persist within an episode and reset with the scene.
+
+Native termination interrupts the program before its next robot request. A program that sends no robot request
+for 60 seconds is cancelled. If its thread remains alive, the episode ends with `runtime_error`, preserving the
+executed action count and preventing a later program from sharing its namespace.
+
+Use the [session bridge](../installation/robotwin.md#run-using-the-current-conversation) with
+`--module cleanrua.cap_robotwin`. [Local validation](../experiments/robotwin.md#direct-and-cap) includes task completion,
+namespace persistence, tool errors, native truncation and cancellation.

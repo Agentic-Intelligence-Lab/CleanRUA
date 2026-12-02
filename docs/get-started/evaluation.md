@@ -8,6 +8,9 @@ hide:
 Every algorithm runs on the same tasks with the same model and budget. The environment's own step limit ends each
 episode, and its official check decides success.
 
+RoboTwin's conversation-driven development checks use a separate protocol; see
+[RoboTwin local validation](#robotwin-local-validation) below.
+
 ??? note "Learning across episodes"
     Agents that learn from earlier episodes keep what they learn in a memory directory and are evaluated in two
     runs of `cleanrua_utils.benchmark`. The learning run, with `--memory DIR --learn`, logs every learning episode's
@@ -108,3 +111,31 @@ episode, and its official check decides success.
 
     The episodes behind these charts are in [`dexjoco-round1.json`](../assets/results/dexjoco-round1.json)
     (GPT-6 Astra) and [`dexjoco-qwen4max.json`](../assets/results/dexjoco-qwen4max.json) (Qwen4-Max).
+
+## RoboTwin local validation
+
+The [local report](../experiments/robotwin.md) records 14 completed Direct/CaP episodes and eight completed
+Delegate/Monitor episodes using the official cotrain Pi_05 checkpoint. All reached native success. Two expert
+rejections, one unexplained initialization exit, three initialization segfaults and two earlier manually stopped
+handover attempts are also retained. The [portable result data](../assets/results/robotwin-validation.json)
+separates these categories.
+
+These checks used a shared conversation through `scripts/memory/session_bridge.py`, with all simulation and
+policy inference local and no external model API. Earlier attempts and geometry knowledge informed later actions.
+They are development evidence, not independent trials or standalone VLA success rates, and are kept separate
+from the model comparisons above.
+
+`--benchmark robotwin` supports `direct`, `cap`, `delegate` and `monitor`. Seeds are exact native scene seeds,
+such as `100001`, not ordinal episode indices. The batch runner requires its own configured model provider;
+it does not automatically answer session-bridge requests. For conversation testing, run each bridge session as
+shown in the [installation guide](../installation/robotwin.md#run-using-the-current-conversation).
+
+Native success terminates an episode; exhausting the native action budget truncates it. An agent's `finish`
+claim does not override the native verdict. `model_error` and `runtime_error` results are excluded from valid
+task-outcome denominators by the summary/export tools. Expert rejection and initialization failure occur before
+model control and must be accounted for separately. A manually aborted episode without a final native verdict
+has an unknown outcome, not a measured task failure.
+
+For session-bridge runs, token usage is unavailable. Zero counters in raw results are placeholders; the portable
+data uses `null`. Neither cost estimates from those counters nor `model_s`, which includes mailbox waiting,
+provide a model-efficiency comparison. Native action counts also have variable physical duration.

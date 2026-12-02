@@ -11,10 +11,15 @@ environments.
 - **Plain environments.** Tools and models live in the agent, not in the environment.
 - **Official verdicts.** Success always comes from the environment's own check.
 
-Start with the installation guide for [RoboDojo](installation/robodojo.md) or
-[DexJoCo](installation/dexjoco.md), then read the
+Start with the installation guide for [RoboDojo](installation/robodojo.md),
+[DexJoCo](installation/dexjoco.md) or [RoboTwin](installation/robotwin.md), then read the
 [algorithms overview](algorithms/overview.md). To run on a real robot, set up a
 [Franka workstation](environments/franka.md).
+
+RoboTwin supports all four paradigms, including local inference with the official Pi_05 checkpoint for Delegate
+and Monitor. The [session bridge](installation/robotwin.md#run-using-the-current-conversation) lets the current
+conversation supply high-level model replies without an external model API. See the
+[local validation report](experiments/robotwin.md) for task coverage, corrections and limitations.
 
 ## Citing CleanRUA
 
