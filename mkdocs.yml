@@ -45,7 +45,6 @@ nav:
           - DexJoCo: installation/dexjoco.md
           - RoboTwin: installation/robotwin.md
       - Evaluation: get-started/evaluation.md
-      - RoboTwin Validation: experiments/robotwin.md
       - Examples: examples.md
   - RUA Algorithms:
       - Overview: algorithms/overview.md
@@ -53,7 +52,6 @@ nav:
       - CaP: algorithms/cap.md
       - Delegate: algorithms/delegate.md
       - Monitor: algorithms/monitor.md
-      - Memory: algorithms/memory.md
   - Environments:
       - RoboDojo: environments/robodojo.md
       - DexJoCo: environments/dexjoco.md

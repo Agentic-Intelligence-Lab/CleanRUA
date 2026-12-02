@@ -14,6 +14,7 @@ Poses are in the environment-local world frame, in metres; camera optical frames
 y down, z forward. Reward is 1 on task success.
 """
 import atexit
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -32,7 +33,7 @@ class RoboDojoEnv(gym.Env):
 
     def __init__(self, native_root: Path, task: str = 'stack_bowls', cameras=('head', 'left_wrist', 'right_wrist'),
                  layout: Path | None = None, render_mode: str | None = None, render_calibration: bool = False):
-        self.render_mode, self.cameras, root = render_mode, tuple(cameras), Path(native_root).resolve()
+        self.render_mode, self.task, self.cameras, root = render_mode, task, tuple(cameras), Path(native_root).resolve()
         self.render_calibration = render_calibration
         sys.path[:0] = [str(root), str(root / 'XPolicyLab')]  # RoboDojo's `utils` must win over XPolicyLab's.
         from isaaclab.app import AppLauncher
@@ -87,7 +88,10 @@ class RoboDojoEnv(gym.Env):
             self.sim.get_score()  # ... and its partial-credit score, which not every task has.
         self._started, self._gripper_command = True, dict.fromkeys(ARMS, 1.)  # Native reset opens both grippers.
         observation = self._observe()
-        return observation, {'instruction': self.sim.obs_manager.instruction[0], 'step_limit': int(self.sim.step_lim)}
+        # The task's clarifications of the native instruction, from uni-robot-agent's instruction supplements.
+        requirements = json.loads((Path(__file__).parent / 'robodojo_task_requirements.json').read_text())['tasks']
+        return observation, {'instruction': self.sim.obs_manager.instruction[0], 'step_limit': int(self.sim.step_lim),
+                             'requirements': requirements.get(self.task, [])}
 
     def step(self, action):
         self.sim.take_action({  # Interpolates natively, advances physics and checks success and failure.

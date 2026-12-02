@@ -43,47 +43,6 @@ python tests/smoke_robotwin.py --native-root /path/to/RoboTwin --task stack_bloc
 Use one simulator per process. RoboTwin imports global modules and accesses some assets relative to its checkout;
 the adapter restores the caller's working directory after native operations.
 
-## Run using the current conversation
-
-No external model API is needed. The existing session bridge runs the unchanged entry point and puts model
-requests and decoded images in numbered directories:
-
-```sh
-python -m scripts.memory.session_bridge --directory runs/robotwin-direct-session \
-  --module cleanrua.direct_robotwin -- \
-  --native-root /path/to/RoboTwin --task stack_blocks_two --task-config demo_clean \
-  --seed 100000 --max-decisions 20 --no-capture-video
-```
-
-Read each `request.json` and its `image_*.png` files in the conversation. Atomically write `reply.json` with one
-of the tools requested by that agent, for example:
-
-```json
-{"name": "capture_scene", "arguments": {}}
-```
-
-For CaP, select `--module cleanrua.cap_robotwin`. Its motion tool is `run_code`, with a Python string in `code`;
-`robot.state()`, `robot.move(...)` and `robot.hold(...)` are documented in the request. Names persist within an
-episode. For example:
-
-```sh
-python -m scripts.memory.session_bridge --directory runs/robotwin-cap-session \
-  --module cleanrua.cap_robotwin -- --native-root /path/to/RoboTwin \
-  --task stack_blocks_two --seed 100001 --no-capture-video
-```
-
-A first reply can inspect state without executing motion:
-
-```json
-{"name": "run_code", "arguments": {"code": "print(robot.state())"}}
-```
-
-No generated code is run against a real robot.
-
-Choose a new bridge directory for every run. The bridge intercepts model HTTP traffic in-process and sets dummy
-credentials. `session.json` records that token usage is unavailable; zero counters in the episode result are
-placeholders, not measured zero cost. The episode still writes `trajectory.jsonl`, camera images and `result.json`.
-
 ## Task setup and seeds
 
 `--seed` is the **exact scene seed**, default `100000`, rather than an index that is multiplied by 100000.
@@ -98,8 +57,7 @@ produced by the native local template generator, without a model API.
 To skip expert verification, provide an explicit instruction matching the native task:
 
 ```sh
-python -m scripts.memory.session_bridge --directory runs/robotwin-cap-unchecked-session \
-  --module cleanrua.cap_robotwin -- --native-root /path/to/RoboTwin \
+python -m cleanrua.cap_robotwin --native-root /path/to/RoboTwin \
   --task stack_blocks_two --seed 100000 --no-expert-check \
   --instruction 'Move both blocks to the center and stack the green block on the red block.'
 ```
@@ -139,17 +97,15 @@ To prepare it once in the OpenPI environment:
 python -c 'from openpi.models.tokenizer import PaligemmaTokenizer; PaligemmaTokenizer()'
 ```
 
-Run either agent from the simulator environment, using the session bridge for the high-level model:
+Run either agent from the simulator environment:
 
 ```sh
-python -m scripts.memory.session_bridge --directory runs/robotwin-delegate-session \
-  --module cleanrua.delegate_robotwin -- --native-root /path/to/RoboTwin \
+python -m cleanrua.delegate_robotwin --native-root /path/to/RoboTwin \
   --task click_bell --seed 100001 --no-capture-video \
   --policy-checkpoint checkpoints/robotwin-pi05/RoboTwin-lerobot_v30-aloha_agilex-joint-0/29999 \
   --policy-python /path/to/RoboTwin/XPolicyLab/policy/Pi_05/openpi/.venv/bin/python
 
-python -m scripts.memory.session_bridge --directory runs/robotwin-monitor-session \
-  --module cleanrua.monitor_robotwin -- --native-root /path/to/RoboTwin \
+python -m cleanrua.monitor_robotwin --native-root /path/to/RoboTwin \
   --task click_bell --seed 100001 --no-capture-video \
   --policy-checkpoint checkpoints/robotwin-pi05/RoboTwin-lerobot_v30-aloha_agilex-joint-0/29999 \
   --policy-python /path/to/RoboTwin/XPolicyLab/policy/Pi_05/openpi/.venv/bin/python
@@ -178,9 +134,8 @@ An existing XPolicyLab endpoint remains optional: supply `--policy-url` instead 
 `right_arm_joint_state`; pose actions must contain `left_ee_pose` and `right_ee_pose` (xyz + wxyz). Both require
 `left_ee_joint_state` and `right_ee_joint_state` (one opening each). Missing arms are not silently filled in.
 
-During local validation, native cuRobo warmup sometimes segfaulted before the first model request. The failures
-were retained in the experiment logs. Later runs used the following process-local settings, without modifying
-native planner code or task predicates:
+Native cuRobo warmup can segfault before the first model request. These process-local settings avoided it on our
+installation, without modifying native planner code or task predicates:
 
 ```sh
 export PYTHONFAULTHANDLER=1 TORCH_JIT=0
@@ -201,12 +156,4 @@ python tests/smoke_robotwin.py --native-root /path/to/RoboTwin --task stack_bloc
 
 The CPU tests use a native-shaped test double. The smoke test uses SAPIEN and native planning, without any model.
 For model-backed batches, `cleanrua_utils.benchmark` accepts `--benchmark robotwin`, the four basic algorithms,
-and exact scene seeds, for example `--seeds 100000-100009`. The batch runner does not automatically drive the
-interactive session bridge; use individual bridge commands for conversation-driven testing.
-
-## Recorded validation
-
-The [local validation report](../experiments/robotwin.md) records Direct/CaP task completion, official Pi_05
-Delegate/Monitor episodes, correction behavior, failed launches, interface checks and limitations.
-Its [portable result data](../assets/results/robotwin-validation.json) is tracked with the documentation;
-large raw logs, videos and model weights remain local and ignored by Git.
+and exact scene seeds, for example `--seeds 100000-100009`.

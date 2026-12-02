@@ -12,8 +12,7 @@ Based on VLA-led supervision such as [Spotter](https://arxiv.org/abs/2609.36808)
 
 | Variant | Description |
 |---|---|
-| [`monitor_robotwin.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor_robotwin.py) | RoboTwin 2.0, local official Pi_05 joint actions and native end-effector corrections; [setup and session testing](../installation/robotwin.md) |
-| [`monitor.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor.py) | The algorithm alone, without an environment; read this first |
+| [`monitor_robotwin.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor_robotwin.py) | RoboTwin 2.0, local official Pi_05 joint actions and native end-effector corrections; [setup](../installation/robotwin.md) |
 | [`monitor_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor_robodojo.py) | RoboDojo, two ARX X5 arms, Pi0.5 through XPolicyLab |
 | [`monitor_dexjoco.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor_dexjoco.py) | DexJoCo, Panda arms with Allegro hands, DexJoCo's multi-task Pi0.5 |
 | [`monitor_check_dexjoco.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/experimental/monitor_check_dexjoco.py) | Experimental: every `run_policy` call first judges progress; a negative judgment requires a correction ([below](#monitor_check)) |
@@ -111,7 +110,4 @@ The policy executes native joint actions, while corrections use native end-effec
 completion nor the high-level `finish` claim establishes success; the native task decides. A chunk of 25 actions
 has variable physical duration, rather than RoboDojo's one-second control interval.
 
-See [local setup](../installation/robotwin.md#delegate-and-monitor) and
-[validation](../experiments/robotwin.md#delegate-and-monitor). In the left-side bell check, 150 VLA actions left the
-arm hovering above the button. One three-action correction followed by four VLA actions completed the task,
-with the original instruction unchanged.
+See [local setup](../installation/robotwin.md#delegate-and-monitor).

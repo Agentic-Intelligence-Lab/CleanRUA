@@ -11,11 +11,11 @@ Based on [Code as Policies](https://arxiv.org/abs/2209.07753) and its multi-turn
 
 | Variant | Description |
 |---|---|
-| [`cap_robotwin.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap_robotwin.py) | RoboTwin 2.0, native end-effector planning; [setup and session testing](../installation/robotwin.md) |
+| [`cap_robotwin.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap_robotwin.py) | RoboTwin 2.0, native end-effector planning; [setup](../installation/robotwin.md) |
 | [`cap_geometry_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/experimental/cap_geometry_robodojo.py) | Experimental: `robot.point(camera,u,v)`, `robot.measure(camera,box)`, `robot.camera`, `robot.ray`, `robot.point_at_height` and `robot.triangulate`; `--depth-source none/sim/predicted`, `--depth-url`, optional `--depth-image-cameras head` (default off). |
 | [`cap_delegate_geometry_dexjoco.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/experimental/cap_delegate_geometry_dexjoco.py) | Experimental: the same geometry API and depth options on DexJoCo; retains `robot.vla` for Allegro fingers, using `cap_delegate_dexjoco` as the baseline. |
-| [`cap.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap.py) | The algorithm alone, without an environment; read this first |
 | [`cap_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap_robodojo.py) | RoboDojo, two ARX X5 arms |
+| [`cap_dexjoco.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap_dexjoco.py) | DexJoCo, Panda arms with Allegro hands; programs shape the 16 finger joints themselves ([below](#on-dexjoco)) |
 | [`cap_delegate_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap_delegate_robodojo.py) | Programs can also hand short phases to Pi0.5 with `robot.vla` ([below](#cap_delegate)) |
 | [`cap_adaptive_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/experimental/cap_adaptive_robodojo.py) | Experimental: adaptive thinking. Decisions reason fast (`--fast-effort`, default low) unless they are the first, follow a failed or stalled step, or the fast reply calls `deliberate` or `finish`; those are made with slow thinking (`--slow-effort`, default xhigh) |
 | [`cap_ucb_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/experimental/cap_ucb_robodojo.py) | Experimental: a UCB1 bandit picks each decision's reasoning effort from what the last tool result says (first decision, last step worked, last step failed or stalled). A step that works earns 1, minus `--token-cost` per 1,000 completion tokens; the statistics persist across episodes in `--memory-dir` |
@@ -96,11 +96,27 @@ succeeded in 10 decisions and 56k tokens, where CaP scored 25 with 386k, but eve
 `robot.vla`.
 
 On DexJoCo the call is `robot.vla(instruction, arms=None, steps=60)`, executed as in
-[Delegate on DexJoCo](delegate.md#on-dexjoco), and `robot.move` takes flange poses. There is no plain CaP agent
-for DexJoCo yet: without Pi0.5, a program would have to shape 16 finger joints per hand itself. In the first round
+[Delegate on DexJoCo](delegate.md#on-dexjoco), and `robot.move` takes flange poses. Without Pi0.5, programs shape
+the fingers themselves; see [CaP on DexJoCo](#on-dexjoco). In the first round
 (2026-11-20, five single-arm tasks, seeds 0 to 9) it succeeded in 28 of 50 episodes, as often as Pi0.5 alone and
 against 36 for Delegate: only 16 of its 288 programs called `robot.move`, and 5 of its 8 `finish` calls claimed
 successes the official check rejected, such as a bucket lifted less than the required 15 cm.
+
+## On DexJoCo
+
+`cap_dexjoco.py` has no action model. Inside a program:
+
+| Name | What it does |
+|---|---|
+| `robot.state()` | Measured flange `pose`, `hand` and `hand_command` of each arm, as NumPy arrays |
+| `robot.move(targets, max_steps)` | Moves arms toward flange poses `[x, y, z, roll, pitch, yaw]` and, with `hand`, 16 finger joint targets per hand |
+| `robot.hold(steps)` | Advances physics while the arms hold |
+| `np` | NumPy |
+
+`robot.move` is the `move` of [Direct on DexJoCo](direct.md#on-dexjoco): 1 cm and 0.05 rad per control step for the
+flange, 0.1 rad for each finger joint, clipped to the Allegro limits. A program can therefore close the fingers in
+stages, compare the measured joints with their command to tell contact, and retry, all in one decision. It is
+[`cap_explore`](#cap_explore) without depth, scene restarts, the success check and learning across episodes.
 
 ## `cap_jev`
 
@@ -270,6 +286,3 @@ Native termination interrupts the program before its next robot request. A progr
 for 60 seconds is cancelled. If its thread remains alive, the episode ends with `runtime_error`, preserving the
 executed action count and preventing a later program from sharing its namespace.
 
-Use the [session bridge](../installation/robotwin.md#run-using-the-current-conversation) with
-`--module cleanrua.cap_robotwin`. [Local validation](../experiments/robotwin.md#direct-and-cap) includes task completion,
-namespace persistence, tool errors, native truncation and cancellation.

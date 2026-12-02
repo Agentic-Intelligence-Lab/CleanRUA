@@ -118,7 +118,7 @@ class WrapperTest(unittest.TestCase):
         self.assertEqual(set(feedback['errors']), {'left'})
         left, right = obs['arms']['left'], obs['arms']['right']
         np.testing.assert_allclose(left['pose'], pose, atol=1e-9)
-        np.testing.assert_allclose(left['ee_pose'][:3], np.array(pose[:3]) - direct.GRASP_SITE, atol=1e-9)  # IK on link6.
+        np.testing.assert_allclose(left['ee_pose'][:3], np.array(pose[:3]) - direct.RoboDojoWrapper.grasp_site, atol=1e-9)  # IK on link6.
         self.assertEqual((left['gripper_command'], left['gripper']), (0., .2))
         self.assertEqual(right['gripper_command'], 1.)  # The other arm holds.
         np.testing.assert_allclose(right['joints'], 0.)

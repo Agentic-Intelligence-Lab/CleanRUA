@@ -1,12 +1,12 @@
 # RoboTwin
 
 [RoboTwin 2.0](https://github.com/RoboTwin-Platform/RoboTwin) provides dual-arm manipulation tasks in SAPIEN.
-See [installation and session testing](../installation/robotwin.md) for setup and the four agent commands.
+See [installation](../installation/robotwin.md) for setup and the four agent commands.
 
 `cleanrua_utils/robotwin_env.py` contains only the environment. Each agent defines its own tools, prompts, model
 client, interaction loop and logging in `cleanrua/<paradigm>_robotwin.py`.
 `cleanrua_utils/robotwin_policy.py` supplies only the local OpenPI inference adapter; it does not choose tasks,
-arms or corrections. See [local validation](../experiments/robotwin.md) for the tested task coverage.
+arms or corrections.
 
 ## Observation
 

@@ -24,7 +24,8 @@ export CLEANRUA_API_KEY=YOUR_API_KEY
 
 ## 3. Pi0.5
 
-Every DexJoCo agent needs the multi-task Pi0.5 checkpoint from [DexJoCo-Pi05](https://huggingface.co/DexJoCo/DexJoCo-Pi05),
+Direct and CaP need no action model; skip this step if you run only them. Delegate, Monitor and CaP with delegation
+need the multi-task Pi0.5 checkpoint from [DexJoCo-Pi05](https://huggingface.co/DexJoCo/DexJoCo-Pi05),
 served by OpenPI in DexJoCo's `openpi` environment. One checkpoint serves every task:
 
 ```sh
@@ -40,13 +41,15 @@ there and forward the port with `PORT=6001 LOCAL_PORT=6001 scripts/pi05/tunnel.s
 ## 4. Run
 
 ```sh
+python -m cleanrua.direct_dexjoco --native-root /path/to/dexjoco --task pick_bucket
+python -m cleanrua.cap_dexjoco --native-root /path/to/dexjoco --task pick_bucket
 python -m cleanrua.delegate_dexjoco --native-root /path/to/dexjoco --task pick_bucket
 python -m cleanrua.monitor_dexjoco --native-root /path/to/dexjoco --task pick_bucket
 python -m cleanrua.cap_delegate_dexjoco --native-root /path/to/dexjoco --task pick_bucket
 ```
 
-`--task` takes any task in `dexjoco/configs/multi_task`, `--seed` picks the scene, and `--policy-url` defaults to
-`ws://localhost:6001`. Runs are written as for RoboDojo, to `runs/<task>__<exp_name>__<seed>__<time>/`.
+`--task` takes any task in `dexjoco/configs/multi_task`, `--seed` picks the scene, and for agents with Pi0.5
+`--policy-url` defaults to `ws://localhost:6001`. Runs are written as for RoboDojo, to `runs/<task>__<exp_name>__<seed>__<time>/`.
 
 ## 5. Tests
 

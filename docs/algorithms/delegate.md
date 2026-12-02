@@ -12,11 +12,9 @@ systems such as [Hi Robot](https://arxiv.org/abs/2502.19417).
 
 | Variant | Description |
 |---|---|
-| [`delegate_robotwin.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/delegate_robotwin.py) | RoboTwin 2.0, local official Pi_05 joint actions and native end-effector corrections; [setup and session testing](../installation/robotwin.md) |
-| [`delegate.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/delegate.py) | The algorithm alone, without an environment; read this first |
+| [`delegate_robotwin.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/delegate_robotwin.py) | RoboTwin 2.0, local official Pi_05 joint actions and native end-effector corrections; [setup](../installation/robotwin.md) |
 | [`delegate_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/delegate_robodojo.py) | RoboDojo, two ARX X5 arms, Pi0.5 through XPolicyLab |
 | [`delegate_dexjoco.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/delegate_dexjoco.py) | DexJoCo, Panda arms with Allegro hands, DexJoCo's multi-task Pi0.5 ([below](#on-dexjoco)) |
-| [`memory.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/memory.py) | Learning across episodes alone, for any paradigm, without an environment |
 | [`delegate_memory_dexjoco.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/experimental/delegate_memory_dexjoco.py) | Experimental: keeps a playbook per task across episodes ([below](#delegate_memory)) |
 
 ## Usage
@@ -121,8 +119,8 @@ variety. Each decision also carried about 900 more prompt tokens.
 ## On RoboTwin
 
 `delegate_robotwin.py` runs the official RoboTwin Pi_05 joint-action checkpoint in a local child process.
-The [installation guide](../installation/robotwin.md#delegate-and-monitor) covers checkpoint download, OpenPI and
-session-bridge commands; no policy server is needed for this path.
+The [installation guide](../installation/robotwin.md#delegate-and-monitor) covers checkpoint download and OpenPI;
+no policy server is needed for this path.
 
 `actor_act(instruction, active_groups, actions_per_chunk=25, max_chunks=2)` sends the chosen subtask with fresh
 head/wrist RGB and joint state on every chunk. A call executes 1 to 8 chunks, with 1 to 50 native actions per chunk.
@@ -131,6 +129,4 @@ all targets in the executed prefix are validated before motion. `move` and `hold
 so the high-level model can correct a trajectory and then resume joint-space VLA control.
 
 These actions have variable physical duration; RoboDojo's control-rate timing above does not apply.
-Short instructions are requests to the trained policy, not guaranteed skills. In the
-[local handover check](../experiments/robotwin.md#delegate-and-monitor), placement drifted under short instructions;
-four `move` calls and restoring the full task instruction let the VLA finish.
+Short instructions are requests to the trained policy, not guaranteed skills.

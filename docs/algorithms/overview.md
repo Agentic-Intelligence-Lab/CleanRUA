@@ -13,18 +13,14 @@ and one file.
 | [Delegate](delegate.md) | A sub-task instruction for a VLA | A VLA (such as Pi0.5) | [uni-robot-agent](https://github.com/Open-RUA/uni-robot-agent) hybrid mode; [Hi Robot](https://arxiv.org/abs/2502.19417) |
 | [Monitor](monitor.md) | "Continue", or a correction | A VLA with the task instruction, and the MLLM's motion tools | [Spotter](https://arxiv.org/abs/2609.36808); [GPT 6 Astra as an Embodied Policy](https://github.com/anonymous-report-421/GPT-as-Policy) |
 
-Each paradigm also has a prototype of 70 to 100 lines that shows the algorithm without an environment:
-[`direct.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct.py), [`cap.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap.py), [`delegate.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/delegate.py) and
-[`monitor.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor.py). A prototype calls the MLLM and runs the loop against a three-method robot
-interface, `observe`, `ik` and `step`, plus a VLA `policy` where the paradigm uses one. Read it first; the agent
-files add the robot conventions, the environment and the bookkeeping of a real run.
+Each paradigm is one file per environment. The file holds only the imports, the arguments, the environment wrapper,
+the agent and the interaction loop. Every agent in one environment shares the same move implementation, observations
+and prompt sections, so a comparison between paradigms changes the paradigm only.
 
 A variant changes one aspect of a paradigm and adds a word to its file name, so each file still implements one
 algorithm: `cap_delegate` lets CaP programs call the VLA, `cap_jev` and `direct_jev` compact the history with
 Jev, and `delegate_memory` and `cap_explore` learn across episodes. Learning across episodes wraps a paradigm
-rather than replacing it; its prototype is
-[`memory.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/memory.py), which runs any
-paradigm with a text memory per task and rewrites the memory from each episode's official outcome.
+rather than replacing it, so those files stay experimental until the method settles.
 
 ## What every agent shares
 
@@ -74,6 +70,4 @@ also use official Pi_05 joint actions. `cleanrua_utils/robotwin_env.py` contains
 `cleanrua_utils/robotwin_policy.py` isolates local OpenPI inference from simulator dependencies. Prompts, tool
 semantics, decisions and episode loops remain in each agent file.
 
-See [setup](../installation/robotwin.md), [observations and actions](../environments/robotwin.md), and
-[local validation](../experiments/robotwin.md). The current-conversation controller and its accumulated experience
-make those checks different from the independent model comparisons on the evaluation page.
+See [setup](../installation/robotwin.md) and [observations and actions](../environments/robotwin.md).

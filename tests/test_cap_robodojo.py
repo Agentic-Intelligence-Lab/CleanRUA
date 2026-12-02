@@ -56,11 +56,8 @@ class RunCodeTest(unittest.TestCase):
         self.assertEqual((feedback['ok'], feedback['steps'], feedback['output']), (True, 2, 'caught True\n'))
 
     def test_a_program_without_motion_is_abandoned(self):
-        timeout, code.PROGRAM_TIMEOUT = code.PROGRAM_TIMEOUT, .2
-        try:
-            obs, feedback = self.run_code('import time\ntime.sleep(1)\nrobot.hold(1)')
-        finally:
-            code.PROGRAM_TIMEOUT = timeout
+        self.env.program_timeout = .2
+        obs, feedback = self.run_code('import time\ntime.sleep(1)\nrobot.hold(1)')
         self.assertEqual((feedback['ok'], feedback['steps']), (False, 0))
         self.assertIn('abandoned', feedback['error'])
 

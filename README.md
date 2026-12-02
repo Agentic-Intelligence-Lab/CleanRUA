@@ -4,7 +4,7 @@
 
 Following the *CleanRL* design philosophy, CleanRUA provides single-file, high-quality implementations of robot-use agents for reproducible research. Each code file contains a whole agent, including the prompt, tools, and the interaction loop. The environments are plain Gymnasium environments.
 
-<img alt="Successful episodes, from left to right: Direct stacking blocks on RoboDojo, Monitor lifting the bucket with the boxed food inside on DexJoCo, and a real Franka arm stacking the red cube on the blue cube with Qwen4-Max" src="docs/demo.gif" width="100%" />
+<img alt="Successful episodes, from left to right: Direct stacking blocks on RoboDojo, Monitor lifting the bucket with the boxed food inside on DexJoCo, Direct stacking two blocks on RoboTwin, and a real Franka arm stacking the red cube on the blue cube with Qwen4-Max" src="docs/demo.gif" width="100%" />
 
 ## Get started
 
@@ -31,39 +31,13 @@ Following the *CleanRL* design philosophy, CleanRUA provides single-file, high-q
 
 ## Algorithms implemented
 
-| Algorithm | Description | Prototype | Variants implemented |
+| Algorithm | What the MLLM emits | What executes it | Implementations |
 |---|---|---|---|
-| Direct | <img src="docs/paradigms/direct.svg" width="360" alt="Direct: the MLLM sends a target pose to inverse kinematics, which moves the robot." /><br>An MLLM moves the arms with motion tools. | [`direct.py`](cleanrua/direct.py) | [`direct_robodojo.py`](cleanrua/direct_robodojo.py)<br>[`direct_robotwin.py`](cleanrua/direct_robotwin.py)<br>[`direct_franka.py`](cleanrua/direct_franka.py) |
-| CaP | <img src="docs/paradigms/cap.svg" width="360" alt="CaP: the MLLM sends a program to a Python robot API, which moves the robot." /><br>An MLLM writes Python programs that move the arms through a robot API. | [`cap.py`](cleanrua/cap.py) | [`cap_robodojo.py`](cleanrua/cap_robodojo.py)<br>[`cap_robotwin.py`](cleanrua/cap_robotwin.py)<br>[`cap_delegate_robodojo.py`](cleanrua/cap_delegate_robodojo.py)<br>[`cap_delegate_dexjoco.py`](cleanrua/cap_delegate_dexjoco.py)<br>[`cap_explore_dexjoco.py`](cleanrua/cap_explore_dexjoco.py) |
-| Delegate | <img src="docs/paradigms/delegate.svg" width="360" alt="Delegate: the MLLM sends an instruction to a VLA, Pi0.5, which moves the robot." /><br>An MLLM gives sub-task instructions to a VLA and can also move the arms itself. | [`delegate.py`](cleanrua/delegate.py) | [`delegate_robodojo.py`](cleanrua/delegate_robodojo.py)<br>[`delegate_robotwin.py`](cleanrua/delegate_robotwin.py)<br>[`delegate_dexjoco.py`](cleanrua/delegate_dexjoco.py) |
-| Monitor | <img src="docs/paradigms/monitor.svg" width="360" alt="Monitor: a VLA works on the task instruction while the MLLM lets it go on or corrects the robot." /><br>A VLA does the task; an MLLM watches it and corrects failures with motion tools. | [`monitor.py`](cleanrua/monitor.py) | [`monitor_robodojo.py`](cleanrua/monitor_robodojo.py)<br>[`monitor_robotwin.py`](cleanrua/monitor_robotwin.py)<br>[`monitor_dexjoco.py`](cleanrua/monitor_dexjoco.py) |
+| **Direct**<br><img src="docs/paradigms/direct.svg" width="360" alt="Direct: the MLLM sends a target pose to inverse kinematics, which moves the robot; images and state return." /> | A target pose, one motion per turn | Inverse kinematics | [`direct_robodojo.py`](cleanrua/direct_robodojo.py)<br>[`direct_robotwin.py`](cleanrua/direct_robotwin.py)<br>[`direct_dexjoco.py`](cleanrua/direct_dexjoco.py)<br>[`direct_franka.py`](cleanrua/direct_franka.py) |
+| **CaP**<br><img src="docs/paradigms/cap.svg" width="360" alt="CaP: the MLLM sends a program to a Python robot API, which moves the robot; images and state return." /> | A Python program | A robot API called by the program | [`cap_robodojo.py`](cleanrua/cap_robodojo.py)<br>[`cap_robotwin.py`](cleanrua/cap_robotwin.py)<br>[`cap_dexjoco.py`](cleanrua/cap_dexjoco.py)<br>[`cap_delegate_robodojo.py`](cleanrua/cap_delegate_robodojo.py)<br>[`cap_delegate_dexjoco.py`](cleanrua/cap_delegate_dexjoco.py)<br>[`cap_explore_dexjoco.py`](cleanrua/cap_explore_dexjoco.py) |
+| **Delegate**<br><img src="docs/paradigms/delegate.svg" width="360" alt="Delegate: the MLLM sends an instruction to a VLA (Pi0.5), which moves the robot; images and state return." /> | A sub-task instruction | A VLA (such as Pi0.5) | [`delegate_robodojo.py`](cleanrua/delegate_robodojo.py)<br>[`delegate_robotwin.py`](cleanrua/delegate_robotwin.py)<br>[`delegate_dexjoco.py`](cleanrua/delegate_dexjoco.py) |
+| **Monitor**<br><img src="docs/paradigms/monitor.svg" width="360" alt="Monitor: the MLLM sends go-on or correction signals to a VLA running the task instruction, which moves the robot; images and state return." /> | "Continue", or a correction | A VLA with the task instruction, plus the MLLM's motion tools | [`monitor_robodojo.py`](cleanrua/monitor_robodojo.py)<br>[`monitor_robotwin.py`](cleanrua/monitor_robotwin.py)<br>[`monitor_dexjoco.py`](cleanrua/monitor_dexjoco.py) |
 
-Agents that learn across episodes wrap a paradigm: [`memory.py`](cleanrua/memory.py) is the prototype of carrying lessons from one episode of a task into the next.
-
-## RoboTwin 2.0
-
-All four paradigms run native RoboTwin tasks as independent single-file agents. Direct and CaP use native
-end-effector planning; Delegate and Monitor additionally use the official Pi_05 joint-action checkpoint.
-The VLA runs in a local child process with its own OpenPI environment, without a policy server.
-Task setup, exact scene seeds, action limits and success checks remain native.
-
-After [installing RoboTwin](docs/installation/robotwin.md), the current conversation can supply high-level model
-replies through the session bridge, without an external model API:
-
-```sh
-python -m scripts.memory.session_bridge --directory runs/robotwin-direct-session \
-  --module cleanrua.direct_robotwin -- --native-root /path/to/RoboTwin \
-  --task stack_blocks_two --seed 100001 --no-capture-video
-```
-
-Read the bridge's `request.json` and camera images, then write a tool call to `reply.json` as described in the
-[run guide](docs/installation/robotwin.md#run-using-the-current-conversation). The same guide covers CaP and
-local checkpoint setup for Delegate/Monitor.
-
-[Local validation](docs/experiments/robotwin.md) covers 14 completed Direct/CaP episodes and eight completed
-Delegate/Monitor episodes across pressing, stacking, sorting and handover tasks. These shared-conversation
-development checks include high-level corrections, rejected seeds and initialization failures; they are not
-independent benchmark or standalone VLA success rates.
 
 ## Cite us
 

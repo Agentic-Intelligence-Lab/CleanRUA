@@ -101,7 +101,7 @@ class Args:
 # From uni-robot-agent's x5_grasp_site.urdf. Local +X points toward the fingertips; fingers close along +/-Y.
 GRASP_SITE = np.array([.149335, -.000002, -.000854])
 # Per-task clarifications of the native instruction, such as returning the arms afterwards.
-TASK_REQUIREMENTS = json.loads((Path(__file__).parents[1] / 'robodojo_task_requirements.json').read_text())['tasks']
+TASK_REQUIREMENTS = json.loads((Path(__file__).parents[2] / 'cleanrua_utils' / 'robodojo_task_requirements.json').read_text())['tasks']
 # A program that commands no motion for this many seconds is abandoned.
 PROGRAM_TIMEOUT = 60.
 

@@ -11,11 +11,11 @@ on direct LLM control as evaluated in [GPT-6 Astra on RoboDojo](https://arxiv.or
 
 | Variant | Description |
 |---|---|
-| [`direct_robotwin.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_robotwin.py) | RoboTwin 2.0, native end-effector planning; [setup and session testing](../installation/robotwin.md) |
+| [`direct_robotwin.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_robotwin.py) | RoboTwin 2.0, native end-effector planning; [setup](../installation/robotwin.md) |
 | [`direct_memory_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/experimental/direct_memory_robodojo.py) | Experimental: a short text memory per task, rewritten after learning episodes; `--memory-dir`, `--learn` / `--no-learn`. RoboDojo seed 0 repeats check functionality, not held-out generalization. |
 | [`direct_geometry_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/experimental/direct_geometry_robodojo.py) | Experimental: `point(camera,u,v)`, `measure(camera,box)`, `ray`, `point_at_height` and `triangulate`; `--depth-source none/sim/predicted` selects table-plane geometry, simulator depth or an external metric-depth HTTP service (`--depth-url`). Optional `--depth-image-cameras head` adds pseudocolor depth; default off. |
-| [`direct.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct.py) | The algorithm alone, without an environment; read this first |
 | [`direct_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_robodojo.py) | RoboDojo, two ARX X5 arms |
+| [`direct_dexjoco.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_dexjoco.py) | DexJoCo, Panda arms with Allegro hands; `move` takes flange poses and 16 finger joint targets per hand ([below](#on-dexjoco)) |
 | [`direct_franka.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_franka.py) | A real [Franka workstation](../environments/franka.md), one or two arms. `move` splits a long motion into checked segments; there is no `hold`, and the operator judges the outcome |
 | [`direct_adaptive_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/experimental/direct_adaptive_robodojo.py) | Experimental: adaptive thinking. Decisions reason fast (`--fast-effort`, default low) unless they are the first, follow a failed or stalled step, or the fast reply calls `deliberate` or `finish`; those are made with slow thinking (`--slow-effort`, default xhigh) |
 | [`direct_ucb_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/experimental/direct_ucb_robodojo.py) | Experimental: a UCB1 bandit picks each decision's reasoning effort from what the last tool result says (first decision, last step worked, last step failed or stalled). A step that works earns 1, minus `--token-cost` per 1,000 completion tokens; the statistics persist across episodes in `--memory-dir` |
@@ -26,6 +26,7 @@ on direct LLM control as evaluated in [GPT-6 Astra on RoboDojo](https://arxiv.or
 
 ```sh
 python -m cleanrua.direct_robodojo --native-root /path/to/RoboDojo --task stack_blocks
+python -m cleanrua.direct_dexjoco --native-root /path/to/dexjoco --task click_mouse
 python -m cleanrua.direct_franka --config station.json --task "Stack the red cube on the blue cube."
 ```
 
@@ -75,6 +76,22 @@ In `stack_bowls`, 11 of the 58 `move` calls failed on inverse kinematics and 5 s
 329k tokens instead of 207k, and `put_bottles_into_dustbin` scored 25 instead of 10 but still ran out of steps.
 Direct's failures come from inverse kinematics and step limits more than from its context.
 
+## On DexJoCo
+
+`direct_dexjoco.py` has the same four tools, without an action model. Its `move` differs from RoboDojo's:
+
+1. **Control point.** Poses are each arm's flange, where the Allegro hand mounts, as `[x, y, z, roll, pitch, yaw]`.
+   DexJoCo's operational-space controller tracks them, so there is no inverse kinematics to fail.
+2. **Steps.** The commanded pose advances at most 1 cm and 0.05 rad per control step; the call stops within 1 cm
+   and 0.05 rad, on a stall, or after `max_steps` (at most 150).
+3. **Fingers.** An optional `hand` gives 16 joint targets in radians (index, middle, ring, thumb), clipped to the
+   Allegro joint limits and approached at most 0.1 rad per control step. A call reaches its targets only once the
+   finger command has arrived; fingers that stop short of it may be touching an object, which the model reads by
+   comparing `hand` with `hand_command`.
+
+This is the setting of the online agent that [PyRUA-Dex](https://vme0522.github.io/PyRUA-Dex/) compares with: the
+model sees images, flange poses and hand joints, and commands poses and finger targets itself.
+
 ## On RoboTwin
 
 `direct_robotwin.py` exposes `move`, `hold`, `capture_scene` and `finish`, without a VLA. Targets are native world
@@ -87,5 +104,4 @@ executes a native planned trajectory, so action counts are not physics ticks. `m
 the requested limit (at most 24), or native episode termination. Inspect `targets_reached` and `stop_reason`:
 `ok: true` alone does not establish arrival. `finish` cannot override the native task verdict.
 
-See [installation and session testing](../installation/robotwin.md), the
-[environment contract](../environments/robotwin.md) and [Direct/CaP validation](../experiments/robotwin.md#direct-and-cap).
+See [setup](../installation/robotwin.md) and the [environment contract](../environments/robotwin.md).
