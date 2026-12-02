@@ -6,7 +6,7 @@
     </marker>
   </defs>
   <rect x="0.5" y="0.5" width="399" height="83" rx="8" fill="#ffffff" stroke="#e1e0d9"/>
-  <rect x="12" y="16" width="66" height="28" rx="6" fill="#e3f5ee" stroke="#1baf7a" stroke-width="1.4"/>
+  <rect x="12" y="16" width="66" height="28" rx="6" fill="#f6f8fa" stroke="#57606a" stroke-width="1.4"/>
   <text x="45" y="30" font-size="13" fill="#1f2328" text-anchor="middle" dominant-baseline="central">MLLM</text>
   <line x1="78" y1="30" x2="159" y2="30" stroke="#57606a" stroke-width="1.4" marker-end="url(#arrow)"/>
   <text x="118" y="23" font-size="10.5" fill="#52514e" text-anchor="middle">program</text>
