@@ -60,7 +60,8 @@ The defaults below describe RoboDojo. See [On RoboTwin](#on-robotwin) for its na
    Gymnasium loop therefore stays the same as in the other agents.
 3. **Errors.** An uncaught exception stops the program and is reported with its line number; motions already
    executed remain. A motion that fails, for example without an inverse-kinematics solution, raises
-   `ValueError` inside the program, which can catch it and try something else.
+   `ValueError` inside the program, which can catch it and try something else; its message gives how far each
+   arm still is from its goal.
 4. **Limits.** A program that commands no motion for 60 seconds is abandoned. When the native episode ends, the
    running program stops quietly. Only the last 4,000 characters of output are returned.
 5. **Calibration in code.** The observation includes each camera's intrinsics and extrinsics, so a program can

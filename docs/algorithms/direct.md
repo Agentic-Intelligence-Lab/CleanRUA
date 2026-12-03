@@ -51,11 +51,16 @@ The defaults below describe RoboDojo. See [On RoboTwin](#on-robotwin) for its na
    because rotating link6 also moves the grasp site.
 3. **Stopping.** `move` stops when every pose is within tolerance and requested fingers have stopped moving
    (`targets_reached`), when an arm improves by less than a tenth of the tolerance over three steps
-   (`stalled`), or after `max_steps` (at most 24). Feedback gives each arm's position and orientation error.
-4. **Inverse kinematics.** RoboDojo's native solver targets link6. A waypoint whose solution would jump a joint
-   by more than 1 rad is rejected, and `move` returns the error as feedback.
+   (`stalled`), on an inverse-kinematics failure (`ik_failed`), or after `max_steps` (at most 24). Feedback
+   gives each arm's position and orientation error.
+4. **Inverse kinematics.** RoboDojo's native cuRobo solver targets link6. A waypoint without a solution, or whose
+   solution would jump a joint by more than 1 rad, stops `move` with `ik_failed`; the arms stay where they are,
+   and the feedback gives how far each still is from its goal.
 5. **Gripper.** Openings are normalized: 0 closed, 1 open. The observation reports both the measured opening and
    the last command, because the fingers can stop on an object before reaching the command.
+6. **Model requests.** A request that fails with a dropped connection, a timeout, 429 or 5xx is retried up to
+   `--request-retries` times (default 3) with backoff; any other failure ends the episode, whose verdict is still
+   recorded.
 
 ## Functional checks
 

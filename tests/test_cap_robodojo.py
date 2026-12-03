@@ -52,8 +52,9 @@ class RunCodeTest(unittest.TestCase):
             "try:\n"
             "    robot.move([{'arm': 'left', 'pose': list(pose + [0, 0, .1, 0, 0, 0])}], profile='precision')\n"
             "except ValueError as exc:\n"
-            "    print('caught', 'inverse-kinematics' in str(exc))", env)
-        self.assertEqual((feedback['ok'], feedback['steps'], feedback['output']), (True, 2, 'caught True\n'))
+            "    print('caught', 'inverse-kinematics' in str(exc), \"'left': [0.08,\" in str(exc))", env)
+        # Two 1 cm waypoints of 10 cm ran; the message reports the 8 cm still left.
+        self.assertEqual((feedback['ok'], feedback['steps'], feedback['output']), (True, 2, 'caught True True\n'))
 
     def test_a_program_without_motion_is_abandoned(self):
         self.env.program_timeout = .2

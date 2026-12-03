@@ -147,6 +147,9 @@ class WrapperTest(unittest.TestCase):
         feedback = json.loads(obs['feedback'])
         self.assertEqual((feedback['ok'], feedback['steps'], feedback['targets_reached']), (False, 2, False))
         self.assertIn('inverse-kinematics', feedback['error'])
+        self.assertEqual(feedback['stop_reason'], 'ik_failed')
+        self.assertAlmostEqual(feedback['errors']['left'][0], .08, places=3)  # Two 1 cm steps of 10 cm done.
+        self.assertIn(str(feedback['errors']), feedback['error'])
 
     def test_invalid_calls_become_feedback_without_motion(self):
         pose = [0.] * 6
@@ -215,6 +218,47 @@ class AgentTest(unittest.TestCase):
         self.assertDictEqual(
             agent.last_usage,
             {'total_tokens': 10, 'prompt_tokens': 8, 'completion_tokens': 2, 'cached_tokens': 4, 'reasoning_tokens': 0})
+
+    def test_a_transient_request_failure_is_retried(self):
+        attempts = []
+
+        def handler(request):
+            attempts.append(request)
+            if len(attempts) == 1:
+                raise httpx.RemoteProtocolError('disconnected')
+            return httpx.Response(200, json={'usage': {'total_tokens': 10}, 'choices': [{'message': {
+                'role': 'assistant', 'content': None, 'tool_calls': [{'id': 'call-1', 'type': 'function',
+                    'function': {'name': 'capture_scene', 'arguments': '{}'}}]}}]})
+
+        variables = {'CLEANRUA_API_KEY': 'test-key', 'CLEANRUA_BASE_URL': 'https://model.invalid/v1',
+                     'CLEANRUA_MODEL_NAME': 'test-model'}
+        with mock.patch.dict(os.environ, variables):
+            agent = direct.RUAgent(direct.Args(request_retries=2), tools=[])
+        agent.client = httpx.Client(base_url=agent.client.base_url, transport=httpx.MockTransport(handler))
+        env = direct.RoboDojoWrapper(FakeRoboDojo())
+        obs, _ = env.reset()
+        agent.reset('Task: stack the bowls.', step_limit=800)
+        with mock.patch.object(direct.time, 'sleep') as sleep:
+            action = agent.get_action(obs)
+
+        self.assertEqual(action, {'name': 'capture_scene', 'arguments': '{}'})
+        self.assertEqual((len(attempts), agent.usage['retries']), (2, 1))
+        sleep.assert_called_once_with(5.0)
+
+    def test_a_client_error_is_not_retried(self):
+        def handler(request):
+            return httpx.Response(400, json={'error': 'bad request'})
+
+        variables = {'CLEANRUA_API_KEY': 'test-key', 'CLEANRUA_BASE_URL': 'https://model.invalid/v1',
+                     'CLEANRUA_MODEL_NAME': 'test-model'}
+        with mock.patch.dict(os.environ, variables):
+            agent = direct.RUAgent(direct.Args(request_retries=2), tools=[])
+        agent.client = httpx.Client(base_url=agent.client.base_url, transport=httpx.MockTransport(handler))
+        env = direct.RoboDojoWrapper(FakeRoboDojo())
+        obs, _ = env.reset()
+        agent.reset('Task: stack the bowls.', step_limit=800)
+        with self.assertRaises(httpx.HTTPStatusError):
+            agent.get_action(obs)
 
     def test_auto_tool_choice_asks_again_after_a_text_reply(self):
         requests = []

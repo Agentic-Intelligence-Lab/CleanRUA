@@ -72,6 +72,8 @@ class Args:
     """output-token limit per model response"""
     request_timeout: float = 300.
     """HTTP timeout per model request, in seconds"""
+    request_retries: int = 3
+    """retries of a model request that fails with a dropped connection, a timeout, 429 or 5xx, before the episode ends"""
 
     # Budgets: RoboDojo's own step limit ends an episode, as in its official evaluation. The limits below are
     # safeguards against runaway episodes; reaching one is reported as its own stop reason.
@@ -235,8 +237,13 @@ class RoboDojoWrapper(gym.Wrapper):
                 joints = self.unwrapped.solve_ik(target.arm, position - rotation.apply(self.grasp_site),
                                                  rotation.as_quat(scalar_first=True))
                 if joints is None or np.abs(joints - state['joints']).max() > 1.:
+                    # The arms stay where they are: report how far each still is from its goal.
+                    remaining = {arm: [round(float(np.linalg.norm(before[arm]['pose'][:3] - p)), 4), round(float(
+                        (Rotation.from_euler('xyz', before[arm]['pose'][3:]).inv() * r).magnitude()), 4)]
+                        for arm, (p, r) in goals.items()}
                     raise ValueError(f'No {target.arm} inverse-kinematics solution without a joint jump over 1 rad '
-                                     'for the next waypoint')
+                                     f'for the next waypoint; the arms stopped short of their goals by [position m, '
+                                     f'orientation rad] {remaining}')
                 motion['joints'][target.arm] = joints
                 if target.gripper is not None:
                     motion['grippers'][target.arm] = np.array(target.gripper)
@@ -271,7 +278,8 @@ class RoboDojoWrapper(gym.Wrapper):
           (stalled), or after max_steps control steps; `errors` gives each arm's [position, orientation] error.
           Profiles: standard: 0.04m increments/0.03m position/0.1rad orientation tolerance; approach:
           0.04m/0.02m/0.05rad; precision: 0.01m/0.005m/0.05rad. Position and orientation interpolate together.
-          Raises ValueError when the next waypoint has no inverse-kinematics solution without a 1 rad joint jump.
+          Raises ValueError when the next waypoint has no inverse-kinematics solution without a 1 rad joint jump;
+          the message gives each arm's remaining [position, orientation] error, and earlier waypoints remain executed.
         - robot.hold(steps=1): advances physics with the arms holding their joints and gripper commands.
         Every call blocks until its motion has executed. An uncaught exception stops the program and is reported
         with its line; earlier motions remain executed. A program that commands no motion for 60 s is abandoned.
@@ -348,6 +356,8 @@ metres. The optical frame has x right, y down and z forward.
 - A tool call that ran without error did not necessarily have the intended effect or advance the task.
 - If an action fails, stalls or has no effect, change the target, orientation, arm or approach instead of repeating \
 it unchanged.
+- A `robot.move` that cannot reach its next waypoint without a large joint jump raises ValueError, giving how far \
+each arm still is from its goal. Change the pose or the arm; the same call will fail again.
 
 # Finishing
 - Call `finish` only when every task requirement is visibly satisfied in the current observation.
@@ -405,8 +415,19 @@ it unchanged.
         self.last_usage = Counter()  # Of this decision, over every request it took.
         for _ in range(3):  # With tool_choice 'auto' the model may answer in text alone: ask again.
             start = time.time()
-            response = self.client.post('chat/completions', json=body)  # A failed request ends the episode.
-            response.raise_for_status()
+            for attempt in range(self.args.request_retries + 1):  # A transient failure is retried with backoff.
+                try:
+                    response = self.client.post('chat/completions', json=body)
+                    response.raise_for_status()
+                    break
+                except httpx.HTTPError as exc:
+                    retryable = isinstance(exc, httpx.TransportError) or (
+                        isinstance(exc, httpx.HTTPStatusError) and
+                        (exc.response.status_code == 429 or exc.response.status_code >= 500))
+                    if not retryable or attempt == self.args.request_retries:
+                        raise
+                    self.usage.update(retries=1, retry_waits_s=round(min(30., 5. * 2 ** attempt), 1))
+                    time.sleep(min(30., 5. * 2 ** attempt))
             reply = response.json()
             usage = reply['usage']
             self.last_usage.update({
