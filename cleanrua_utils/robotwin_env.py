@@ -1,23 +1,32 @@
-"""RoboTwin 2.0's native tasks as a Gymnasium environment, with no agent or model.
+"""A RoboTwin 2.0 task, as a Gymnasium environment.
 
-Action: {'poses': {arm: [x,y,z,qw,qx,qy,qz]}, 'grippers': {arm: opening}}.
-Alternatively use {'joints': {arm: joint_positions}, 'grippers': {arm: opening}} for native qpos control.
-One step is one native take_action, NOT a fixed-duration physics tick.
-Poses are the native world end-effector frames (0.12 m behind the TCP along local +X).
-The native planner, gripper interpolation, step budget and success checks are unchanged.
-Run one environment per process: RoboTwin imports global modules and uses relative asset paths.
+A thin layer over RoboTwin's own task environments, so scene setup, native planning, gripper
+interpolation, step budgets and success checks are the official ones. Nothing here knows about
+tools or language models. Run one environment per process: RoboTwin imports global modules and
+uses relative asset paths.
+
+Action, one native `take_action` (planned trajectory of variable duration, NOT a fixed tick):
+    {'poses':  {arm: (7,) target end-effector [x, y, z, qw, qx, qy, qz]}, 'grippers': {arm: opening}}
+    or {'joints': {arm: joint targets}, 'grippers': {arm: opening}}
+Observation:
+    {'arms':    {arm: {'joints', 'ee_pose' (7,) native end-effector [x, y, z, qw, qx, qy, qz],
+                       'gripper' interpolated control value, 'gripper_command' last command}},
+     'cameras': {name: {'rgb' (H, W, 3), 'intrinsic_K' (3, 3), 'T_world_from_optical' (4, 4)}},
+     'native_steps': native actions taken}
+Poses are in the world frame, in metres (0.12 m behind the TCP along local +X); camera optical
+frames are x right, y down, z forward. Reward is 1 on task success.
 """
-from contextlib import contextmanager
 import importlib
 import os
-from pathlib import Path
 import random
 import sys
+from contextlib import contextmanager
+from pathlib import Path
 
 import gymnasium as gym
-from gymnasium import spaces
 import numpy as np
 import yaml
+from gymnasium import spaces
 
 ARMS = ('left', 'right')
 CAMERAS = {'head': 'head_camera', 'left_wrist': 'left_camera', 'right_wrist': 'right_camera'}
@@ -25,6 +34,7 @@ CAMERAS = {'head': 'head_camera', 'left_wrist': 'left_camera', 'right_wrist': 'r
 
 class RoboTwinActionSpace(spaces.Space):
     """Either complete native pose targets or complete joint targets, never a mixture."""
+
     def __init__(self, pose_space, joint_space):
         super().__init__()
         self.pose_space, self.joint_space = pose_space, joint_space
@@ -54,7 +64,7 @@ class RoboTwinEnv(gym.Env):
         if not (self.root / 'scripts/eval_policy_xpolicylab.py').is_file():
             raise FileNotFoundError(f'{self.root} is not a RoboTwin 2.0 checkout with XPolicyLab evaluation')
         sys.path[:0] = [str(self.root), str(self.root / 'scripts'), str(self.root / 'description/utils'),
-                       str(self.root / 'XPolicyLab')]
+                        str(self.root / 'XPolicyLab')]
         with self._directory():
             # Official configuration and instruction generation; no HTTP/model calls in these helpers.
             self.evaluation = importlib.import_module('eval_policy_xpolicylab')
@@ -66,56 +76,49 @@ class RoboTwinEnv(gym.Env):
                                             mesh_segmentation=False, actor_segmentation=False)
             self.config['camera'].update(collect_head_camera=True, collect_wrist_camera=True)
             self.sim = getattr(importlib.import_module(f'envs.{task}'), task)()
-        camera_config = yaml.safe_load((self.root / 'env_cfg/task_config/_camera_config.yml').read_text())
+
         box = lambda shape, low=-np.inf, high=np.inf, dtype=np.float64: spaces.Box(low, high, shape, dtype)
-        self.action_space = spaces.Dict({'poses': spaces.Dict({a: box((7,)) for a in ARMS}),
-                                         'grippers': spaces.Dict({a: box((), 0, 1) for a in ARMS})})
-        arms = {}
-        for i, arm in enumerate(ARMS):
-            count = len(self.config[f'{arm}_embodiment_config']['arm_joints_name'][i])
-            arms[arm] = spaces.Dict({'joints': box((count,)), 'ee_pose': box((7,)),
-                                     'gripper': box((), 0, 1), 'gripper_command': box((), 0, 1)})
-        self.action_space = RoboTwinActionSpace(self.action_space, spaces.Dict({
-            'joints': spaces.Dict({a: box(arms[a]['joints'].shape) for a in ARMS}),
-            'grippers': spaces.Dict({a: box((), 0, 1) for a in ARMS})}))
-        camera_spaces = {}
-        for name in self.cameras:
-            spec = camera_config[self.config['camera']['head_camera_type' if name == 'head' else 'wrist_camera_type']]
-            camera_spaces[name] = spaces.Dict({'rgb': box((spec['h'], spec['w'], 3), 0, 255, np.uint8),
-                                               'intrinsic_K': box((3, 3)), 'T_world_from_optical': box((4, 4))})
+        arms = {arm: spaces.Dict({
+            'joints': box((len(self.config[f'{arm}_embodiment_config']['arm_joints_name'][i]),)),
+            'ee_pose': box((7,)), 'gripper': box((), 0, 1), 'gripper_command': box((), 0, 1)})
+            for i, arm in enumerate(ARMS)}
+        grippers = spaces.Dict({arm: box((), 0, 1) for arm in ARMS})
+        self.action_space = RoboTwinActionSpace(
+            spaces.Dict({'poses': spaces.Dict({arm: box((7,)) for arm in ARMS}), 'grippers': grippers}),
+            spaces.Dict({'joints': spaces.Dict({arm: box(arms[arm]['joints'].shape) for arm in ARMS}),
+                         'grippers': grippers}))
+        camera_config = yaml.safe_load((self.root / 'env_cfg/task_config/_camera_config.yml').read_text())
+        cameras_space = {name: spaces.Dict({
+            'rgb': box((spec['h'], spec['w'], 3), 0, 255, np.uint8),
+            'intrinsic_K': box((3, 3)), 'T_world_from_optical': box((4, 4))})
+            for name in self.cameras
+            for spec in [camera_config[self.config['camera']['head_camera_type' if name == 'head' else 'wrist_camera_type']]]}
         limits = yaml.safe_load((self.root / 'env_cfg/task_config/_eval_step_limit.yml').read_text())
         self.step_limit = int(limits.get(task, 1000))
-        self.observation_space = spaces.Dict({'arms': spaces.Dict(arms), 'cameras': spaces.Dict(camera_spaces),
+        self.observation_space = spaces.Dict({'arms': spaces.Dict(arms), 'cameras': spaces.Dict(cameras_space),
                                               'native_steps': spaces.Discrete(self.step_limit + 1)})
-
-    @contextmanager
-    def _directory(self):
-        previous = Path.cwd()
-        try:
-            os.chdir(self.root)
-            yield
-        finally:
-            os.chdir(previous)
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
         self.seed = int(seed if seed is not None else getattr(self, 'seed', 100000))
         self.close()
         episode_info = {'info': {}}
+
+        def setup():
+            random.seed(self.seed)
+            self._started = True
+            self.sim.setup_demo(now_ep_num=0, seed=self.seed, is_test=True, **self.config)
+
         with self._directory():
             try:
                 if self.expert_check:
-                    random.seed(self.seed)
-                    self._started = True
-                    self.sim.setup_demo(now_ep_num=0, seed=self.seed, is_test=True, **self.config)
+                    setup()
                     episode_info = self.sim.play_once()
                     accepted = self.sim.plan_success and self.sim.check_success()
                     self.close()
                     if not accepted:
                         raise ValueError(f'RoboTwin expert rejected seed {self.seed}; choose another seed explicitly')
-                random.seed(self.seed)
-                self._started = True
-                self.sim.setup_demo(now_ep_num=0, seed=self.seed, is_test=True, **self.config)
+                setup()
                 self.instruction = self.instruction_override or self.evaluation.build_instruction(
                     self.config, episode_info, self.config['eval_instruction'], 1, self.seed)
                 if self.instruction == self.task and self.instruction_override is None:
@@ -123,7 +126,7 @@ class RoboTwinEnv(gym.Env):
                 self.sim.set_instruction(instruction=self.instruction)
                 self._done = False
                 native = self.sim.get_obs()
-                self._gripper_command = {a: float(native['endpose'][f'{a}_gripper']) for a in ARMS}
+                self._gripper_command = {arm: float(native['endpose'][f'{arm}_gripper']) for arm in ARMS}
                 observation = self._observe(native)
             except BaseException:
                 self.close()
@@ -138,8 +141,7 @@ class RoboTwinEnv(gym.Env):
         if ('poses' in action) == ('joints' in action):
             raise ValueError('Supply exactly one of poses or joints')
         joint_mode = 'joints' in action
-        values = []
-        commands = {}
+        values, commands = [], {}
         for arm in ARMS:
             target = np.asarray(action['joints' if joint_mode else 'poses'][arm], np.float64)
             opening = float(action['grippers'][arm])
@@ -164,24 +166,6 @@ class RoboTwinEnv(gym.Env):
             observation = self._observe(self.sim.get_obs())
         return observation, float(success), success, truncated, {'success': success}
 
-    def _observe(self, native):
-        self._native = native
-        arms, cameras = {}, {}
-        for arm in ARMS:
-            arms[arm] = {'joints': np.asarray(native['joint_action'][f'{arm}_arm'], np.float64),
-                         'ee_pose': np.asarray(native['endpose'][f'{arm}_endpose'], np.float64),
-                         # RoboTwin reports its interpolated gripper control value, not contact/finger sensing.
-                         'gripper': np.array(native['endpose'][f'{arm}_gripper'], np.float64),
-                         'gripper_command': np.array(self._gripper_command[arm], np.float64)}
-        for name in self.cameras:
-            camera = native['observation'][CAMERAS[name]]
-            extrinsic = np.eye(4)
-            extrinsic[:3, :] = np.asarray(camera['extrinsic_cv'])[:3, :]
-            cameras[name] = {'rgb': np.asarray(camera['rgb'], np.uint8)[..., :3],
-                             'intrinsic_K': np.asarray(camera['intrinsic_cv'], np.float64),
-                             'T_world_from_optical': np.linalg.inv(extrinsic)}
-        return {'arms': arms, 'cameras': cameras, 'native_steps': int(self.sim.take_action_cnt)}
-
     def native_observation(self):
         """Latest raw RoboTwin observation; native policy adapters consume this format."""
         return self._native
@@ -203,3 +187,30 @@ class RoboTwinEnv(gym.Env):
             with self._directory():
                 self.sim.close_env()
             self._started = False
+
+    @contextmanager
+    def _directory(self):
+        previous = Path.cwd()
+        try:
+            os.chdir(self.root)
+            yield
+        finally:
+            os.chdir(previous)
+
+    def _observe(self, native):
+        self._native = native
+        arms = {arm: {
+            'joints': np.asarray(native['joint_action'][f'{arm}_arm'], np.float64),
+            'ee_pose': np.asarray(native['endpose'][f'{arm}_endpose'], np.float64),
+            # RoboTwin reports its interpolated gripper control value, not contact/finger sensing.
+            'gripper': np.array(native['endpose'][f'{arm}_gripper'], np.float64),
+            'gripper_command': np.array(self._gripper_command[arm], np.float64)} for arm in ARMS}
+        cameras = {}
+        for name in self.cameras:
+            camera = native['observation'][CAMERAS[name]]
+            extrinsic = np.eye(4)
+            extrinsic[:3, :] = np.asarray(camera['extrinsic_cv'])[:3, :]
+            cameras[name] = {'rgb': np.asarray(camera['rgb'], np.uint8)[..., :3],
+                             'intrinsic_K': np.asarray(camera['intrinsic_cv'], np.float64),
+                             'T_world_from_optical': np.linalg.inv(extrinsic)}
+        return {'arms': arms, 'cameras': cameras, 'native_steps': int(self.sim.take_action_cnt)}

@@ -27,13 +27,13 @@ rather than replacing it, so those files stay experimental until the method sett
 Each agent file has the same layout, top to bottom:
 
 1. `Args`: every hyperparameter, parsed with [tyro](https://github.com/brentyi/tyro). `--help` lists them.
-2. `RoboDojoWrapper`: a `gym.Wrapper` that turns the joint-level environment into a tool-calling one. Tools are
-   `@Tool` methods: the signature becomes the argument schema and the docstring the description shown to the
-   model. A tool runs as a generator of joint-level actions, and `step()` executes them one by one with
-   `for motion in self.parse_action(action)()`.
-3. `SYSTEM_PROMPT`: the robot conventions and the paradigm's rules.
-4. `RUAgent`: the policy. It sends the current images and state to the model and returns one tool call.
-5. The main loop: reset, ask the agent, step the environment, log, and finally record the environment's verdict.
+2. `<Environment>Wrapper`: a `gym.Wrapper` that turns the native environment into a tool-calling one. Tool methods
+   are registered from an explicit name tuple: each method's signature becomes the argument schema and its docstring
+   the description shown to the model. A tool runs as a generator of native actions, and `step()` executes them one
+   by one.
+3. `RUAgent`: the policy, including `system_prompt` (robot conventions and the paradigm's rules). It sends the
+   current images and state to the model and returns one tool call.
+4. The main loop: reset, ask the agent, step the environment, log, and finally record the environment's verdict.
 
 The interaction itself follows the Gymnasium API: the action is `{'name': tool, 'arguments': JSON}`, and the
 observation is the environment observation plus `feedback`, a JSON string describing how the tool call went. A tool
@@ -45,7 +45,7 @@ Defaults shared by all agents:
 |---|---|
 | Context | System prompt, task text, the last 4 tool calls with their results (text only), and the current observation with all three camera images |
 | Task text | The native instruction, per-task requirements from uni-robot-agent (for example returning the arms), and the initial grasp-site poses |
-| Budgets | 60 decisions, 1,000,000 tokens and 1,800 seconds per episode |
+| Budgets | 200 decisions, 2,000,000 tokens and 3,600 seconds per episode |
 | Model API | Chat Completions with `tool_choice=required`, one tool call per turn and `stream=False` |
 
 ## Logged outputs

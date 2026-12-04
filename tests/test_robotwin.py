@@ -288,6 +288,14 @@ class AgentTest(unittest.TestCase):
             self.assertAlmostEqual(state['pose'][-1], yaw)
             np.testing.assert_allclose(state['ee_pose'][3:], [np.cos(yaw/2), 0, 0, np.sin(yaw/2)])
             self.assertEqual(state['gripper_command'], opening)
+        # Early native termination during move still reports move's stop_reason and errors.
+        env, _ = self.wrapper(direct)
+        self.fixture.native.success_after = 1
+        result, feedback = call(env, 'move', targets=[{'arm': 'left', 'pose': [-.3, 0, .93, 0, 0, 0], 'gripper': None}], profile='precision')
+        self.assertTrue(result[2])
+        self.assertEqual((feedback['ok'], feedback['steps'], feedback['targets_reached'], feedback['stop_reason']),
+                         (True, 1, False, 'max_steps'))
+        self.assertIn('left', feedback['errors'])
 
     def test_finish_does_not_override_verdict_and_capture_costs_no_actions(self):
         for module in (direct, cap, delegate, monitor):
@@ -325,10 +333,10 @@ class AgentTest(unittest.TestCase):
         env, _ = self.wrapper(cap)
         gate, exited = threading.Event(), threading.Event()
         env.namespace.update(gate=gate, exited=exited)
+        env.program_timeout = .01
         try:
-            with patch.object(cap, 'PROGRAM_TIMEOUT', .01):
-                with self.assertRaisesRegex(RuntimeError, 'did not stop after cancellation'):
-                    call(env, 'run_code', code='gate.wait()\ntry:\n    robot.hold(3)\nfinally:\n    exited.set()')
+            with self.assertRaisesRegex(RuntimeError, 'did not stop after cancellation'):
+                call(env, 'run_code', code='gate.wait()\ntry:\n    robot.hold(3)\nfinally:\n    exited.set()')
             self.assertTrue(env.episode_done)
             with self.assertRaisesRegex(RuntimeError, 'finished episode'):
                 call(env, 'run_code', code='robot.hold(1)')

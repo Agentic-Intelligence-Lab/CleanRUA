@@ -12,7 +12,7 @@ file.
    a word, for example `direct_memory_robodojo.py`.
 3. **Copy, do not import.** Start from the closest existing file and change what differs. Algorithm files do not
    import from each other, so each can be read on its own.
-4. **Keep the environment generic.** Tools are `@Tool` methods on the agent's `gym.Wrapper`. The environment in
+4. **Keep the environment generic.** Tools are methods registered on the agent's `gym.Wrapper`. The environment in
    `cleanrua_utils/` contains only simulation, with no tools, prompts or models.
 5. **Cite the source.** The first lines of the file name the method it follows.
 6. **Test it.** Add CPU tests in `tests/` using `FakeRoboDojo` from `tests/test_direct_robodojo.py`, then run

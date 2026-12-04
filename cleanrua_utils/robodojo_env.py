@@ -26,6 +26,8 @@ from gymnasium import spaces
 from scipy.spatial.transform import Rotation
 
 ARMS = ('left', 'right')
+# Per-task clarifications of the native instruction, from uni-robot-agent's instruction supplements.
+REQUIREMENTS = json.loads(Path(__file__).with_name('robodojo_task_requirements.json').read_text())['tasks']
 
 
 class RoboDojoEnv(gym.Env):
@@ -88,10 +90,8 @@ class RoboDojoEnv(gym.Env):
             self.sim.get_score()  # ... and its partial-credit score, which not every task has.
         self._started, self._gripper_command = True, dict.fromkeys(ARMS, 1.)  # Native reset opens both grippers.
         observation = self._observe()
-        # The task's clarifications of the native instruction, from uni-robot-agent's instruction supplements.
-        requirements = json.loads((Path(__file__).parent / 'robodojo_task_requirements.json').read_text())['tasks']
         return observation, {'instruction': self.sim.obs_manager.instruction[0], 'step_limit': int(self.sim.step_lim),
-                             'requirements': requirements.get(self.task, [])}
+                             'requirements': REQUIREMENTS.get(self.task, [])}
 
     def step(self, action):
         self.sim.take_action({  # Interpolates natively, advances physics and checks success and failure.
@@ -122,16 +122,9 @@ class RoboDojoEnv(gym.Env):
         """
         if camera not in self.cameras:
             raise ValueError(f'Unknown camera {camera!r}; choose from {self.cameras}')
-        manager = self.sim.camera_manager
-        sensor = manager.cameras[0][manager.camera_names[0].index(f'cam_{camera}')]
-        initialized = getattr(self, '_sensor_products', set())
+        sensor = None
         try:
-            if camera in initialized:
-                sensor.resume()
-            else:
-                sensor.initialize()
-                initialized.add(camera)
-                self._sensor_products = initialized
+            sensor = self._open_sensor(camera)
             sensor.add_distance_to_image_plane_to_frame()
             for _ in range(8):
                 self.sim.obs_manager.render_for_capture()
@@ -149,10 +142,11 @@ class RoboDojoEnv(gym.Env):
         except RuntimeError:
             raise ValueError(f'Isaac depth capture failed for camera {camera!r}; check the simulator renderer') from None
         finally:
-            try:
-                sensor.remove_distance_to_image_plane_from_frame()
-            finally:
-                sensor.pause()
+            if sensor is not None:
+                try:
+                    sensor.remove_distance_to_image_plane_from_frame()
+                finally:
+                    sensor.pause()
 
     def evaluate(self) -> dict:
         """Official verdict for the current state, including end-of-episode checks. As in native evaluation,
@@ -172,6 +166,21 @@ class RoboDojoEnv(gym.Env):
             self.sim.close()
             self._videos.cleanup()
             self._started = False
+
+    def _camera(self, name: str):
+        manager = self.sim.camera_manager
+        return manager.cameras[0][manager.camera_names[0].index(f'cam_{name}')]
+
+    def _open_sensor(self, name: str):
+        sensor = self._camera(name)
+        initialized = getattr(self, '_sensor_products', set())
+        if name in initialized:
+            sensor.resume()
+        else:
+            sensor.initialize()
+            initialized.add(name)
+            self._sensor_products = initialized
+        return sensor
 
     @staticmethod
     def _render_intrinsics(parameters: dict, shape: tuple) -> np.ndarray:
@@ -198,16 +207,10 @@ class RoboDojoEnv(gym.Env):
         use CameraParams on the same separate Camera product that supplies calibrated RGB and sim depth.
         """
         import omni.replicator.core as rep
-        manager, sensors, parameters = self.sim.camera_manager, {}, {}
+        sensors, parameters = {}, {}
         try:
             for name in self.cameras:
-                sensor = manager.cameras[0][manager.camera_names[0].index(f'cam_{name}')]
-                sensors[name] = sensor
-                if name in self._sensor_products:
-                    sensor.resume()
-                else:
-                    sensor.initialize()
-                    self._sensor_products.add(name)
+                sensors[name] = sensor = self._open_sensor(name)
                 parameters[name] = rep.annotators.get('CameraParams')
                 parameters[name].attach(sensor.get_render_product_path())
             captures = {}
@@ -251,9 +254,9 @@ class RoboDojoEnv(gym.Env):
                          'gripper': np.array(np.clip(opening if robot.gripper_move['sign'] == 1 else 1 - opening, 0, 1)),
                          'gripper_command': np.array(self._gripper_command[arm])}
         calibrated = self._calibrated_rgb() if self.render_calibration else {}
-        cameras, manager = {}, self.sim.camera_manager
+        cameras = {}
         for name in self.cameras:  # Calibration from the rendering cameras themselves.
-            camera = manager.cameras[0][manager.camera_names[0].index(f'cam_{name}')]
+            camera = self._camera(name)
             position, quaternion = camera.get_world_pose(camera_axes='ros')
             pose = np.eye(4)
             pose[:3, :3], pose[:3, 3] = Rotation.from_quat(quaternion, scalar_first=True).as_matrix(), position

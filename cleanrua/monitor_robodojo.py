@@ -107,7 +107,7 @@ class RoboDojoWrapper(gym.Wrapper):
         arm: Literal['left', 'right']
         pose: Annotated[list[float], Field(min_length=6, max_length=6, description=(
             'Absolute world grasp-site [x,y,z,roll,pitch,yaw]; metres and fixed-axis XYZ radians, R=Rz(yaw)@Ry(pitch)@Rx(roll).'))]
-        gripper: Annotated[float, Field(ge=0, le=1, description='Normalized opening: 0=closed, 1=open.')] = None
+        gripper: Annotated[float, Field(ge=0, le=1, description='Normalized opening: 0=closed, 1=open.')] | None = None
 
     def __init__(self, env: gym.Env, policy, actions_per_chunk: int = 25):
         super().__init__(env)
@@ -144,7 +144,7 @@ class RoboDojoWrapper(gym.Wrapper):
     def reset(self, *, seed=None, options=None):
         observation, info = self.env.reset(seed=seed, options=options)
         self.observation = self._with_poses(observation)
-        self.finished, self.instruction = False, info['instruction']  # The policy always gets the task instruction.
+        self.finished, self.episode_done, self.instruction = False, False, info['instruction']  # The policy always gets the task instruction.
         self.policy.call('reset')
         return {**self.observation, 'feedback': ''}, info
 
@@ -157,10 +157,13 @@ class RoboDojoWrapper(gym.Wrapper):
         return partial(method, self, **dict(arguments))
 
     def step(self, action: dict):
+        if self.episode_done:
+            raise RuntimeError('Reset before stepping a finished episode')
         self.feedback = {'tool': action['name'], 'ok': True, 'steps': 0}
-        reward, terminated, truncated, info = 0., False, False, {}
+        reward, terminated, truncated, info, motions = 0., False, False, {}, None
         try:
-            for motion in self.parse_action(action)() or ():
+            motions = self.parse_action(action)()
+            for motion in motions or ():
                 observation, r, terminated, truncated, info = self.env.step(motion)
                 self.observation = self._with_poses(observation)
                 reward += r
@@ -169,7 +172,11 @@ class RoboDojoWrapper(gym.Wrapper):
                     break
         except ValueError as exc:
             self.feedback.update(ok=False, error=str(exc))
+        finally:
+            if motions is not None:
+                motions.close()
         terminated = terminated or self.finished
+        self.episode_done = terminated or truncated
         return ({**self.observation, 'feedback': json.dumps(self.feedback)},
                 reward, terminated, truncated, info)
 
@@ -189,14 +196,12 @@ class RoboDojoWrapper(gym.Wrapper):
 
     def move(self, targets: Annotated[list[Target], Field(min_length=1, max_length=2)],
              profile: Literal['standard', 'approach', 'precision'] = 'standard',
-             max_steps: Annotated[int, Field(ge=1, le=24)] = 24,
-             position_tolerance_m: Annotated[float, Field(ge=.001, le=.1)] = None,
-             orientation_tolerance_rad: Annotated[float, Field(ge=.02, le=.5)] = None):
+             max_steps: Annotated[int, Field(ge=1, le=24)] = 24):
         """Move coordinated arms to absolute world grasp-site poses [x,y,z,roll,pitch,yaw], in metres and fixed-axis
         XYZ radians (R=Rz(yaw)@Ry(pitch)@Rx(roll)). All six values are required; both position and orientation are
-        checked against the goal and its tolerances. Copy the measured orientation to translate without reorienting,
-        or the measured position to rotate in place. Omitted gripper preserves the previous command; a supplied
-        opening (0 closed, 1 open) applies during motion, not after arrival.
+        checked against the goal and the profile's tolerances. Copy the measured orientation to translate without
+        reorienting, or the measured position to rotate in place. Omitted gripper preserves the previous command; a
+        supplied opening (0 closed, 1 open) applies during motion, not after arrival.
         Profiles: standard: 0.04m increments/0.03m position/0.1rad orientation tolerance; approach: 0.04m/0.02m/0.05rad;
         precision: 0.01m/0.005m/0.05rad. Rotation consumes displacement budget. Position and orientation interpolate
         together; one goal does not express 'move then rotate'. Use separate calls for ordered stages such as
@@ -208,8 +213,6 @@ class RoboDojoWrapper(gym.Wrapper):
         target bounds, not collision guarantees; pose arrival is not object contact."""
         step_m, position_tolerance, orientation_tolerance = {
             'standard': (.04, .03, .1), 'approach': (.04, .02, .05), 'precision': (.01, .005, .05)}[profile]
-        position_tolerance = position_tolerance_m or position_tolerance
-        orientation_tolerance = orientation_tolerance_rad or orientation_tolerance
         if len({target.arm for target in targets}) != len(targets):
             raise ValueError('Each arm may appear in only one target')
         goals = {target.arm: (np.array(target.pose[:3]), Rotation.from_euler('xyz', target.pose[3:])) for target in targets}
@@ -242,12 +245,14 @@ class RoboDojoWrapper(gym.Wrapper):
                 motion['joints'][target.arm] = joints
                 if target.gripper is not None:
                     motion['grippers'][target.arm] = np.array(target.gripper)
-            yield motion  # step() executes this and updates self.observation before we continue.
-            arms = self.observation['arms']
-            errors.append({arm: (float(np.linalg.norm(arms[arm]['pose'][:3] - goal_position)),
-                                 float((Rotation.from_euler('xyz', arms[arm]['pose'][3:]).inv() * goal_rotation).magnitude()))
-                           for arm, (goal_position, goal_rotation) in goals.items()})
-            self.feedback['errors'] = {arm: [round(p, 4), round(o, 4)] for arm, (p, o) in errors[-1].items()}
+            try:
+                yield motion  # step() executes this and updates self.observation before we continue.
+            finally:
+                arms = self.observation['arms']
+                errors.append({arm: (float(np.linalg.norm(arms[arm]['pose'][:3] - goal_position)),
+                                     float((Rotation.from_euler('xyz', arms[arm]['pose'][3:]).inv() * goal_rotation).magnitude()))
+                               for arm, (goal_position, goal_rotation) in goals.items()})
+                self.feedback['errors'] = {arm: [round(p, 4), round(o, 4)] for arm, (p, o) in errors[-1].items()}
             reached = {arm: p <= position_tolerance and o <= orientation_tolerance for arm, (p, o) in errors[-1].items()}
             if all(reached.values()) and all(abs(arms[target.arm]['gripper'] - before[target.arm]['gripper']) <= .01
                                              for target in targets if target.gripper is not None):
@@ -388,10 +393,11 @@ arm stuck against something, or a finished task left unreturned.
         if self.args.reasoning_effort:
             body['reasoning_effort'] = self.args.reasoning_effort
         self.last_usage = Counter()  # Of this decision, over every request it took.
+        self.usage.update(images=len(observation['cameras']))
         for _ in range(3):  # With tool_choice 'auto' the model may answer in text alone: ask again.
-            start = time.time()
             for attempt in range(self.args.request_retries + 1):  # A transient failure is retried with backoff.
                 try:
+                    start = time.time()
                     response = self.client.post('chat/completions', json=body)
                     response.raise_for_status()
                     break
@@ -404,13 +410,14 @@ arm stuck against something, or a finished task left unreturned.
                     self.usage.update(retries=1, retry_waits_s=round(min(30., 5. * 2 ** attempt), 1))
                     time.sleep(min(30., 5. * 2 ** attempt))
             reply = response.json()
-            usage = reply['usage']
-            self.last_usage.update({
+            usage = reply.get('usage') or {}
+            tokens = {
                 'total_tokens': usage.get('total_tokens') or 0, 'prompt_tokens': usage.get('prompt_tokens') or 0,
                 'completion_tokens': usage.get('completion_tokens') or 0,
                 'cached_tokens': (usage.get('prompt_tokens_details') or {}).get('cached_tokens') or 0,
-                'reasoning_tokens': (usage.get('completion_tokens_details') or {}).get('reasoning_tokens') or 0})
-            self.usage.update(requests=1, model_s=time.time() - start)
+                'reasoning_tokens': (usage.get('completion_tokens_details') or {}).get('reasoning_tokens') or 0}
+            self.last_usage.update(tokens)
+            self.usage.update(requests=1, model_s=time.time() - start, **tokens)
             self.message = reply['choices'][0]['message']
             if self.message.get('tool_calls'):
                 break
@@ -419,7 +426,6 @@ arm stuck against something, or a finished task left unreturned.
         else:
             raise RuntimeError(f'The model replied without a tool call: {self.message.get("content")!r}')
         self.last_usage = dict(self.last_usage)
-        self.usage.update(images=len(observation['cameras']), **self.last_usage)
         call = self.message['tool_calls'][0]  # Only the first call is executed and kept in history.
         self.pending = {'role': 'assistant', 'content': self.message.get('content'), 'tool_calls': [call]}
         return {'name': call['function']['name'], 'arguments': call['function']['arguments']}
@@ -459,7 +465,7 @@ if __name__ == '__main__':
         agent.reset(task, info['step_limit'])
         commit = subprocess.run(['git', 'describe', '--always', '--dirty'], capture_output=True, text=True).stdout.strip()
         log('reset', task=task, info=info, model=agent.model, commit=commit, args=asdict(args))
-        start_time, stop_reason, total_reward, env_s = time.time(), 'max_decisions', 0., 0.
+        start_time, stop_reason, total_reward, env_s, decision = time.time(), 'max_decisions', 0., 0., 0
         tools, tool_errors, tool_steps, stops = Counter(), Counter(), Counter(), Counter()
         model_error_detail = None
 
@@ -504,15 +510,16 @@ if __name__ == '__main__':
             else:
                 stop_reason = f'model_error: {type(exc).__name__}'
                 model_error_detail = str(exc)[:300]
-        except RuntimeError as exc:  # The model kept answering without a tool call: the episode ends, recorded.
-            stop_reason, model_error_detail = 'model_error: no tool call', str(exc)[:300]
+        except RuntimeError as exc:  # No tool call from the model, or a runtime failure in the policy or wrapper.
+            stop_reason = 'model_error: no tool call' if 'without a tool call' in str(exc) else 'runtime_error'
+            model_error_detail = str(exc)[:300]
 
         verdict = env.unwrapped.evaluate()  # Official outcome; never shown to the agent.
         result = {'algorithm': args.exp_name, 'task': args.task, 'model': agent.model, 'commit': commit,
                   'stop_reason': stop_reason, 'model_error_detail': model_error_detail,
                   **verdict, 'agent_finished': env.finished,
                   'finish_correct': env.finished and verdict['success'], 'decisions': decision,
-                  'native_steps': observation['native_steps'], 'step_limit': agent.step_limit,
+                  'native_steps': env.observation['native_steps'], 'step_limit': agent.step_limit,
                   **{key: round(value, 1) if key.endswith('_s') else value for key, value in agent.usage.items()},
                   'env_s': round(env_s, 1), 'elapsed_s': round(time.time() - start_time, 1),
                   'tool_calls': dict(tools), 'tool_steps': dict(tool_steps), 'tool_errors': dict(+tool_errors),

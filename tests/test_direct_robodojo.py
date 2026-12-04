@@ -121,7 +121,9 @@ class WrapperTest(unittest.TestCase):
         np.testing.assert_allclose(left['ee_pose'][:3], np.array(pose[:3]) - direct.RoboDojoWrapper.grasp_site, atol=1e-9)  # IK on link6.
         self.assertEqual((left['gripper_command'], left['gripper']), (0., .2))
         self.assertEqual(right['gripper_command'], 1.)  # The other arm holds.
-        np.testing.assert_allclose(right['joints'], 0.)
+        # Explicit JSON null for an optional field is accepted as omitted.
+        obs, feedback, _ = self.step(call('move', targets=[{'arm': 'left', 'pose': pose, 'gripper': None}], profile='precision'))
+        self.assertEqual((feedback['ok'], feedback['stop_reason']), (True, 'targets_reached'))
 
     def test_move_coordinates_both_arms(self):
         arms = self.env.observation['arms']

@@ -71,10 +71,11 @@ class DexJoCoEnv(gym.Env):
             random.seed(seed)
         native, _ = self.native.reset()
         if self.task == 'click_mouse':  # As in the official evaluation: first move to the recorded start pose.
-            start = [-.44294, 1.3729e-06, 1.517, *Rotation.from_rotvec([-3.14156462, -6.91584035e-05, -1.40317984e-03])
-                     .as_quat(scalar_first=True), *np.eye(16)[12] * .263]
+            start = np.array([-.44294, 1.3729e-06, 1.517,
+                              *Rotation.from_rotvec([-3.14156462, -6.91584035e-05, -1.40317984e-03]).as_quat(scalar_first=True),
+                              *np.eye(16)[12] * .263])
             for _ in range(30):
-                native, *_ = self.native.step(np.array(start))
+                native, *_ = self.native.step(start)
         self.steps, self.success = 0, False
         state = native['state']
         self._hand_command = {arm: state[self.hand_slices[arm]].copy() for arm in self.arms}
@@ -125,11 +126,10 @@ class DexJoCoEnv(gym.Env):
 
     def _observe(self, native: dict) -> dict:
         self._native, state = native, native['state']
-        arms = {}
-        for i, arm in enumerate(self.arms):
-            arms[arm] = {'pose': np.asarray(state[7 * i:7 * i + 7], np.float64),
-                         'hand': np.asarray(state[self.hand_slices[arm]], np.float64),
-                         'hand_command': self._hand_command[arm].copy()}
+        arms = {arm: {'pose': np.asarray(state[7 * i:7 * i + 7], np.float64),
+                      'hand': np.asarray(state[self.hand_slices[arm]], np.float64),
+                      'hand_command': self._hand_command[arm].copy()}
+                for i, arm in enumerate(self.arms)}
         model, data, cameras = self.native.unwrapped.model, self.native.unwrapped.data, {}
         height, width = model.vis.global_.offheight, model.vis.global_.offwidth
         for name in self.cameras:  # Calibration from the MuJoCo cameras: their frames look along -z with y up.

@@ -106,7 +106,7 @@ class RoboDojoWrapper(gym.Wrapper):
         arm: Literal['left', 'right']
         pose: Annotated[list[float], Field(min_length=6, max_length=6, description=(
             'Absolute world grasp-site [x,y,z,roll,pitch,yaw]; metres and fixed-axis XYZ radians, R=Rz(yaw)@Ry(pitch)@Rx(roll).'))]
-        gripper: Annotated[float, Field(ge=0, le=1, description='Normalized opening: 0=closed, 1=open.')] = None
+        gripper: Annotated[float, Field(ge=0, le=1, description='Normalized opening: 0=closed, 1=open.')] | None = None
 
     class Robot:
         """The `robot` object of a program. It runs in the program's thread and only sends requests: `run_code`
@@ -170,7 +170,7 @@ class RoboDojoWrapper(gym.Wrapper):
     def reset(self, *, seed=None, options=None):
         observation, info = self.env.reset(seed=seed, options=options)
         self.observation = self._with_poses(observation)
-        self.finished, self.namespace = False, {'np': np}  # Program variables persist within an episode.
+        self.finished, self.episode_done, self.namespace = False, False, {'np': np}  # Program variables persist within an episode.
         return {**self.observation, 'feedback': ''}, info
 
     def parse_action(self, action: dict):
@@ -182,10 +182,13 @@ class RoboDojoWrapper(gym.Wrapper):
         return partial(method, self, **dict(arguments))
 
     def step(self, action: dict):
+        if self.episode_done:
+            raise RuntimeError('Reset before stepping a finished episode')
         self.feedback = {'tool': action['name'], 'ok': True, 'steps': 0}
-        reward, terminated, truncated, info = 0., False, False, {}
+        reward, terminated, truncated, info, motions = 0., False, False, {}, None
         try:
-            for motion in self.parse_action(action)() or ():
+            motions = self.parse_action(action)()
+            for motion in motions or ():
                 observation, r, terminated, truncated, info = self.env.step(motion)
                 self.observation = self._with_poses(observation)
                 reward += r
@@ -194,7 +197,11 @@ class RoboDojoWrapper(gym.Wrapper):
                     break
         except ValueError as exc:
             self.feedback.update(ok=False, error=str(exc))
+        finally:
+            if motions is not None:
+                motions.close()
         terminated = terminated or self.finished
+        self.episode_done = terminated or truncated
         return ({**self.observation, 'feedback': json.dumps(self.feedback)},
                 reward, terminated, truncated, info)
 
@@ -290,6 +297,8 @@ class RoboDojoWrapper(gym.Wrapper):
         def program():
             try:
                 exec(compile(code, '<program>', 'exec'), self.namespace)
+            except SystemExit:
+                pass  # Normal cancellation when the episode ends or the call is abandoned.
             except Exception as exc:
                 lines = [frame.lineno for frame in traceback.extract_tb(exc.__traceback__) if frame.filename == '<program>']
                 errors.append(f'{type(exc).__name__}' + (f' at line {lines[-1]}' if lines else '') + f': {exc}')
@@ -314,6 +323,10 @@ class RoboDojoWrapper(gym.Wrapper):
             self.feedback['output'] = output.getvalue()[-4000:]  # The end of the printed output.
             if errors:
                 self.feedback.update(ok=False, error=errors[0])
+            if thread.is_alive():
+                # Python cannot forcibly stop arbitrary user code; never reuse its shared namespace.
+                self.episode_done = True
+                raise RuntimeError('Program did not stop after cancellation; episode ended')
 
     def finish(self, status: Literal['success'], summary: Annotated[str, Field(min_length=1)]):
         """Submit completion only when every task requirement is verified by current observations.
@@ -413,10 +426,11 @@ each arm still is from its goal. Change the pose or the arm; the same call will 
         if self.args.reasoning_effort:
             body['reasoning_effort'] = self.args.reasoning_effort
         self.last_usage = Counter()  # Of this decision, over every request it took.
+        self.usage.update(images=len(observation['cameras']))
         for _ in range(3):  # With tool_choice 'auto' the model may answer in text alone: ask again.
-            start = time.time()
             for attempt in range(self.args.request_retries + 1):  # A transient failure is retried with backoff.
                 try:
+                    start = time.time()
                     response = self.client.post('chat/completions', json=body)
                     response.raise_for_status()
                     break
@@ -429,13 +443,14 @@ each arm still is from its goal. Change the pose or the arm; the same call will 
                     self.usage.update(retries=1, retry_waits_s=round(min(30., 5. * 2 ** attempt), 1))
                     time.sleep(min(30., 5. * 2 ** attempt))
             reply = response.json()
-            usage = reply['usage']
-            self.last_usage.update({
+            usage = reply.get('usage') or {}
+            tokens = {
                 'total_tokens': usage.get('total_tokens') or 0, 'prompt_tokens': usage.get('prompt_tokens') or 0,
                 'completion_tokens': usage.get('completion_tokens') or 0,
                 'cached_tokens': (usage.get('prompt_tokens_details') or {}).get('cached_tokens') or 0,
-                'reasoning_tokens': (usage.get('completion_tokens_details') or {}).get('reasoning_tokens') or 0})
-            self.usage.update(requests=1, model_s=time.time() - start)
+                'reasoning_tokens': (usage.get('completion_tokens_details') or {}).get('reasoning_tokens') or 0}
+            self.last_usage.update(tokens)
+            self.usage.update(requests=1, model_s=time.time() - start, **tokens)
             self.message = reply['choices'][0]['message']
             if self.message.get('tool_calls'):
                 break
@@ -444,7 +459,6 @@ each arm still is from its goal. Change the pose or the arm; the same call will 
         else:
             raise RuntimeError(f'The model replied without a tool call: {self.message.get("content")!r}')
         self.last_usage = dict(self.last_usage)
-        self.usage.update(images=len(observation['cameras']), **self.last_usage)
         call = self.message['tool_calls'][0]  # Only the first call is executed and kept in history.
         self.pending = {'role': 'assistant', 'content': self.message.get('content'), 'tool_calls': [call]}
         return {'name': call['function']['name'], 'arguments': call['function']['arguments']}
@@ -482,7 +496,7 @@ if __name__ == '__main__':
         agent.reset(task, info['step_limit'])
         commit = subprocess.run(['git', 'describe', '--always', '--dirty'], capture_output=True, text=True).stdout.strip()
         log('reset', task=task, info=info, model=agent.model, commit=commit, args=asdict(args))
-        start_time, stop_reason, total_reward, env_s = time.time(), 'max_decisions', 0., 0.
+        start_time, stop_reason, total_reward, env_s, decision = time.time(), 'max_decisions', 0., 0., 0
         tools, tool_errors, tool_steps, stops = Counter(), Counter(), Counter(), Counter()
         model_error_detail = None
 
@@ -527,15 +541,16 @@ if __name__ == '__main__':
             else:
                 stop_reason = f'model_error: {type(exc).__name__}'
                 model_error_detail = str(exc)[:300]
-        except RuntimeError as exc:  # The model kept answering without a tool call: the episode ends, recorded.
-            stop_reason, model_error_detail = 'model_error: no tool call', str(exc)[:300]
+        except RuntimeError as exc:  # No tool call from the model, or an unresponsive program.
+            stop_reason = 'model_error: no tool call' if 'without a tool call' in str(exc) else 'runtime_error'
+            model_error_detail = str(exc)[:300]
 
         verdict = env.unwrapped.evaluate()  # Official outcome; never shown to the agent.
         result = {'algorithm': args.exp_name, 'task': args.task, 'model': agent.model, 'commit': commit,
                   'stop_reason': stop_reason, 'model_error_detail': model_error_detail,
                   **verdict, 'agent_finished': env.finished,
                   'finish_correct': env.finished and verdict['success'], 'decisions': decision,
-                  'native_steps': observation['native_steps'], 'step_limit': agent.step_limit,
+                  'native_steps': env.observation['native_steps'], 'step_limit': agent.step_limit,
                   **{key: round(value, 1) if key.endswith('_s') else value for key, value in agent.usage.items()},
                   'env_s': round(env_s, 1), 'elapsed_s': round(time.time() - start_time, 1),
                   'tool_calls': dict(tools), 'tool_steps': dict(tool_steps), 'tool_errors': dict(+tool_errors),
