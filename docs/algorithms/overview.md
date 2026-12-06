@@ -18,9 +18,10 @@ the agent and the interaction loop. Every agent in one environment shares the sa
 and prompt sections, so a comparison between paradigms changes the paradigm only.
 
 A variant changes one aspect of a paradigm and adds a word to its file name, so each file still implements one
-algorithm: `cap_delegate` lets CaP programs call the VLA, `cap_jev` and `direct_jev` compact the history with
-Jev, and `delegate_memory` and `cap_explore` learn across episodes. Learning across episodes wraps a paradigm
-rather than replacing it, so those files stay experimental until the method settles.
+algorithm: `cap_delegate` lets CaP programs call the VLA, `{direct,cap,delegate,monitor}_memory` carry a per-task
+markdown playbook across episodes on RoboDojo and DexJoCo, `cap_explore` compiles explored behavior into a program,
+and `cap_jev` and `direct_jev` compact the history with Jev. Experimental variants live in `cleanrua/experimental/`
+until their design settles.
 
 ## What every agent shares
 

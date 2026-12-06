@@ -14,7 +14,7 @@ import shutil
 import subprocess
 
 TASKS = ('general_pickup', 'stack_bowls', 'stack_blocks')
-SOURCES = ('cleanrua/experimental/direct_memory_robodojo.py', 'cleanrua/robodojo_task_requirements.json',
+SOURCES = ('cleanrua/direct_memory_robodojo.py', 'cleanrua_utils/robodojo_task_requirements.json',
            'cleanrua_utils/robodojo_env.py', 'scripts/memory/session_bridge.py')
 
 
@@ -130,7 +130,7 @@ def launch(root, job_id, python):
     text = (root / 'frozen' / f'{job["task"]}.md').read_bytes() if job['condition'] == 'memory' else b''
     (memory / f'{job["task"]}.md').write_bytes(text)
     argv = [str(python), '-u', '-m', 'scripts.memory.session_bridge', '--directory', str(folder / 'bridge'),
-            '--module', 'cleanrua.experimental.direct_memory_robodojo', '--', '--native-root', native,
+            '--module', 'cleanrua.direct_memory_robodojo', '--', '--native-root', native,
             '--task', job['task'], '--layout', str(root / 'layouts' / f'{job["task"]}_{job["layout_index"]}.json'),
             '--memory-dir', str(memory), '--no-learn', '--max-decisions', str(manifest['max_decisions']),
             '--episode-timeout', str(manifest['episode_timeout']), '--no-capture-video', '--output-dir', str(folder / 'runs')]

@@ -15,6 +15,8 @@ Based on VLA-led supervision such as [Spotter](https://arxiv.org/abs/2609.36808)
 | [`monitor_robotwin.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor_robotwin.py) | RoboTwin 2.0, local official Pi_05 joint actions and native end-effector corrections; [setup](../installation/robotwin.md) |
 | [`monitor_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor_robodojo.py) | RoboDojo, two ARX X5 arms, Pi0.5 through XPolicyLab |
 | [`monitor_dexjoco.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor_dexjoco.py) | DexJoCo, Panda arms with Allegro hands, DexJoCo's multi-task Pi0.5 |
+| [`monitor_memory_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor_memory_robodojo.py) | Monitor on RoboDojo with one persistent markdown playbook per task (`--memory-dir`, `--learn` / `--no-learn`) |
+| [`monitor_memory_dexjoco.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor_memory_dexjoco.py) | Monitor on DexJoCo with one persistent markdown playbook per task (`--memory-dir`, `--learn` / `--no-learn`) |
 | [`monitor_check_dexjoco.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/experimental/monitor_check_dexjoco.py) | Experimental: every `run_policy` call first judges progress; a negative judgment requires a correction ([below](#monitor_check)) |
 
 ## Usage

@@ -33,10 +33,12 @@ import sys
 import time
 from pathlib import Path
 
-ALGORITHMS = ('direct', 'cap', 'delegate', 'monitor', 'cap_delegate', 'cap_explore')
-EXPERIMENTAL = ('direct_memory', 'cap_geometry', 'cap_delegate_geometry', 'direct_geometry',
+ALGORITHMS = ('direct', 'cap', 'delegate', 'monitor',
+              'direct_memory', 'cap_memory', 'delegate_memory', 'monitor_memory',
+              'cap_delegate', 'cap_explore')
+EXPERIMENTAL = ('cap_geometry', 'cap_delegate_geometry', 'direct_geometry',
                 'cap_adaptive', 'cap_aimd', 'cap_jev', 'cap_jevgate', 'cap_proportional', 'cap_selfpace', 'cap_tools', 'cap_ucb', 'direct_adaptive', 'direct_aimd', 'direct_jev', 'direct_jevgate', 'direct_proportional', 'direct_selfpace', 'direct_stream',
-                'direct_ucb', 'monitor_check', 'monitor_gate', 'delegate_memory')  # In cleanrua/experimental/.
+                'direct_ucb', 'monitor_check', 'monitor_gate')  # In cleanrua/experimental/.
 
 
 def run(args) -> None:

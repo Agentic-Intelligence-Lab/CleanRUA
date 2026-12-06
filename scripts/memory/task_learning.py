@@ -173,7 +173,7 @@ def launch(root, job_id, python):
     (folder/'memory').mkdir()
     (folder/'memory'/f'{TASK}.md').write_bytes(memory_input(root, manifest, job))
     argv = [str(python), '-u', '-m', 'scripts.memory.session_bridge', '--directory', str(folder/'bridge'),
-            '--module', 'cleanrua.experimental.direct_memory_robodojo', '--', '--native-root', manifest['native_root'],
+            '--module', 'cleanrua.direct_memory_robodojo', '--', '--native-root', manifest['native_root'],
             '--task', TASK, '--layout', str(root/'layouts'/str(job['collection'])/f'{TASK}_{job["layout_index"]}.json'),
             '--memory-dir', str(folder/'memory'), '--learn' if job['phase']=='train' else '--no-learn',
             '--max-decisions', str(manifest['max_decisions']), '--episode-timeout', str(manifest['episode_timeout']),
