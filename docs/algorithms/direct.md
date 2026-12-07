@@ -13,6 +13,7 @@ on direct LLM control as evaluated in [GPT-6 Astra on RoboDojo](https://arxiv.or
 |---|---|
 | [`direct_robotwin.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_robotwin.py) | RoboTwin 2.0, native end-effector planning; [setup](../installation/robotwin.md) |
 | [`direct_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_robodojo.py) | RoboDojo, two ARX X5 arms |
+| [`direct_solve_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_solve_robodojo.py) | RoboDojo with sparse ordered keypose sequences (`move_eef`, arrive-then-actuate with slip monitoring) and zero-step multi-view 3D pixel queries (`query_points`) |
 | [`direct_dexjoco.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_dexjoco.py) | DexJoCo, Panda arms with Allegro hands; `move` takes flange poses and 16 finger joint targets per hand ([below](#on-dexjoco)) |
 | [`direct_memory_robodojo.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_memory_robodojo.py) | Direct on RoboDojo with one persistent markdown playbook per task, rewritten after learning episodes (`--memory-dir`, `--learn` / `--no-learn`) |
 | [`direct_memory_dexjoco.py`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_memory_dexjoco.py) | Direct on DexJoCo with one persistent markdown playbook per task (`--memory-dir`, `--learn` / `--no-learn`) |

@@ -18,3 +18,4 @@ CleanRUA builds on the following projects. We thank their authors.
 - [RobotUse](https://github.com/robotuse-team/RobotUse) and [Reflexion](https://arxiv.org/abs/2303.11366): playbooks across episodes in the experimental `delegate_memory`.
 - [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/): the documentation site.
 - [JustRUA](https://github.com/ZefanW/JustRUA): fixed-scale depth previews and explicit invalid-depth visualization in the RoboDojo depth variants.
+- [SOLVE](https://arxiv.org/abs/2611.34750): sparse ordered keyposes and 3D pixel queries behind `direct_solve`.
