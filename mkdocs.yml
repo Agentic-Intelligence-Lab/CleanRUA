@@ -42,6 +42,7 @@ nav:
       - Overview: get-started/overview.md
       - Installation:
           - RoboDojo: installation/robodojo.md
+          - RoboClock: installation/roboclock.md
           - DexJoCo: installation/dexjoco.md
           - RoboTwin: installation/robotwin.md
       - Evaluation: get-started/evaluation.md
