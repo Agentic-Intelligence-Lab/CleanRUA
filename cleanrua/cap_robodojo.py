@@ -52,6 +52,11 @@ class Args:
     cameras: tuple[str, ...] = ('head', 'left_wrist', 'right_wrist')
     """cameras shown to the model"""
 
+    motion_planner: Literal['ik', 'curobo'] = 'ik'
+    """Cartesian waypoint IK, or native CuRobo joint-path planning; no silent fallback"""
+    control_cap: int | None = None
+    """maximum physics steps before a new model observation; truncates and discards a CaP program's suffix"""
+
     # Model
     model_env: str = 'CLEANRUA_MODEL_NAME'
     """name of the environment variable holding a Chat Completions model with vision, tool calling and usage reporting"""
@@ -138,8 +143,11 @@ class RoboDojoWrapper(gym.Wrapper):
         def hold(self, steps: Annotated[int, Field(ge=1)] = 1) -> None:
             self._call('hold', steps)
 
-    def __init__(self, env: gym.Env):
+    def __init__(self, env: gym.Env, *, motion_planner: str = 'ik', control_cap: int | None = None):
         super().__init__(env)
+        if motion_planner not in ('ik', 'curobo') or (control_cap is not None and control_cap < 1):
+            raise ValueError('Choose ik/curobo and a positive control_cap (or None)')
+        self.motion_planner, self.control_cap = motion_planner, control_cap
         # The tools: each method's signature becomes its argument model, its docstring the tool description.
         self.tools = {}
         for name in ('run_code', 'finish'):
@@ -193,6 +201,9 @@ class RoboDojoWrapper(gym.Wrapper):
                 self.observation = self._with_poses(observation)
                 reward += r
                 self.feedback['steps'] += 1
+                if self.control_cap is not None and self.feedback['steps'] >= self.control_cap:
+                    self.feedback.update(control_cap_reached=True, stop_reason='control_cap')
+                    break  # Closing the generator cancels any remaining motion/program; it is never resumed.
                 if terminated or truncated:
                     break
         except ValueError as exc:
@@ -214,6 +225,47 @@ class RoboDojoWrapper(gym.Wrapper):
                                                rotation.as_euler('xyz')]}
         return {**observation, 'arms': arms}
 
+    def _planned_move(self, targets, profile, max_steps):
+        """Execute a fresh CuRobo path; close/release only after measured pose arrival. Never retain a suffix."""
+        if len({target.arm for target in targets}) != len(targets):
+            raise ValueError('Each arm may appear in only one target')
+        position_tolerance, orientation_tolerance = {
+            'standard': (.03, .1), 'approach': (.02, .05), 'precision': (.005, .05)}[profile]
+        goals = {t.arm: (np.asarray(t.pose[:3]), Rotation.from_euler('xyz', t.pose[3:])) for t in targets}
+        paths = {arm: self.unwrapped.plan_joint_path(arm, p - r.apply(self.grasp_site), r.as_quat(scalar_first=True))
+                 for arm, (p, r) in goals.items()}
+        path_steps, dwell = max(len(path) for path in paths.values()), 0
+        needs_gripper = any(t.gripper is not None for t in targets)
+        result = {'planner': 'curobo', 'planned_arm_steps': path_steps, 'executed_steps': 0,
+                  'targets_reached': False, 'stop_reason': 'max_steps'}
+        for index in range(max_steps):
+            arms, motion = self.observation['arms'], self._hold()
+            arrived = all(np.linalg.norm(arms[a]['pose'][:3] - p) <= position_tolerance
+                          and (Rotation.from_euler('xyz', arms[a]['pose'][3:]).inv() * r).magnitude()
+                          <= orientation_tolerance for a, (p, r) in goals.items())
+            actuate = index >= path_steps and arrived and needs_gripper
+            for target in targets:
+                path = paths[target.arm]
+                motion['joints'][target.arm] = path[min(index, len(path) - 1)].copy()
+                if actuate and target.gripper is not None:
+                    motion['grippers'][target.arm] = np.array(target.gripper)
+            try:
+                yield motion
+            finally:
+                result['executed_steps'] += 1
+                arms = self.observation['arms']
+                result['errors'] = {a: [round(float(np.linalg.norm(arms[a]['pose'][:3] - p)), 4),
+                    round(float((Rotation.from_euler('xyz', arms[a]['pose'][3:]).inv() * r).magnitude()), 4)]
+                    for a, (p, r) in goals.items()}
+                self.feedback['motion'] = result.copy()
+            dwell = dwell + 1 if actuate else 0
+            arrived = all(p <= position_tolerance and o <= orientation_tolerance for p, o in result['errors'].values())
+            if index + 1 >= path_steps and arrived and (not needs_gripper or dwell >= 6):
+                result.update(targets_reached=True, stop_reason='targets_reached')
+                self.feedback['motion'] = result.copy()
+                return result
+        return result
+
     def _hold(self) -> dict:
         arms = self.observation['arms']
         return {'joints': {name: arm['joints'] for name, arm in arms.items()},
@@ -222,6 +274,8 @@ class RoboDojoWrapper(gym.Wrapper):
     def _move(self, targets: list[dict], profile: str, max_steps: int):
         """Joint-level motions toward grasp-site goals; returns targets_reached, stop_reason and per-arm errors."""
         targets = [self.Target.model_validate(target) for target in targets]  # A ValidationError is a ValueError.
+        if self.motion_planner == 'curobo':
+            return (yield from self._planned_move(targets, profile, max_steps))
         step_m, position_tolerance, orientation_tolerance = {
             'standard': (.04, .03, .1), 'approach': (.04, .02, .05), 'precision': (.01, .005, .05)}[profile]
         if len({target.arm for target in targets}) != len(targets):
@@ -385,6 +439,17 @@ each arm still is from its goal. Change the pose or the arm; the same call will 
 
     def __init__(self, args: Args, tools: list[dict]):
         self.args, self.tools = args, tools
+        if args.motion_planner == 'curobo':
+            self.system_prompt += ('\n\n# Selected motion planner\n'
+                'CuRobo plans a whole joint path to each grasp-site goal. Profiles select arrival tolerances;\n'
+                'Cartesian increment and waypoint-IK descriptions do not apply in this mode. Gripper changes\n'
+                'run only after measured pose arrival, with six control steps of dwell. A failed plan moves\n'
+                'neither arm. A truncated path is discarded; inspect arrival errors before trying again.\n'
+                'The native collision model includes the table and self-collision, not all scene objects.')
+        if args.control_cap is not None:
+            self.system_prompt += (f'\nEach tool call executes at most {args.control_cap} control steps. '
+                'Any remaining motion or program is cancelled, not resumed. Read the next observation before '
+                'issuing a new call; do not rely on statements after a cancelled robot API call executing.')
         self.model = os.environ[args.model_env]
         self.client = httpx.Client(base_url=os.environ[args.base_url_env].rstrip('/') + '/', timeout=args.request_timeout,
                                    headers={'Authorization': f'Bearer {os.environ[args.api_key_env]}'},
@@ -484,7 +549,7 @@ if __name__ == '__main__':
     env = RoboDojoEnv(args.native_root, args.task, args.cameras, args.layout, render_mode='rgb_array' if args.capture_video else None)
     if args.capture_video:
         env = gym.wrappers.RecordVideo(env, str(run_dir / 'videos'), episode_trigger=lambda _: True, disable_logger=True)
-    env = RoboDojoWrapper(env)
+    env = RoboDojoWrapper(env, motion_planner=args.motion_planner, control_cap=args.control_cap)
     agent = RUAgent(args, env.schemas())
     try:
         observation, info = env.reset(seed=args.seed)
@@ -548,6 +613,7 @@ if __name__ == '__main__':
         verdict = env.unwrapped.evaluate()  # Official outcome; never shown to the agent.
         result = {'algorithm': args.exp_name, 'task': args.task, 'model': agent.model, 'commit': commit,
                   'stop_reason': stop_reason, 'model_error_detail': model_error_detail,
+                  'motion_planner': args.motion_planner, 'control_cap': args.control_cap,
                   **verdict, 'agent_finished': env.finished,
                   'finish_correct': env.finished and verdict['success'], 'decisions': decision,
                   'native_steps': env.observation['native_steps'], 'step_limit': agent.step_limit,

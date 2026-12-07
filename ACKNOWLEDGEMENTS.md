@@ -6,6 +6,7 @@ CleanRUA builds on the following projects. We thank their authors.
 - [RoboSimStudio](https://github.com/robosimstudio/robosimstudio): an inspiration for this project.
 - [uni-robot-agent](https://github.com/Open-RUA/uni-robot-agent): the clean and hybrid modes behind Direct and Delegate.
 - [RoboDojo](https://github.com/RoboDojo-Benchmark/RoboDojo): simulation tasks with two ARX X5 arms, and their official evaluator.
+- [RoboClock](https://github.com/roboclockai/roboclock): time-critical simulation tasks, native latency replay, scoring and ARX X5 kinematics.
 - [DexJoCo](https://github.com/brave-eai/dexjoco): dexterous manipulation tasks with Allegro hands, and the multi-task Pi0.5 checkpoint.
 - [RoboTwin 2.0](https://github.com/RoboTwin-Platform/RoboTwin): native SAPIEN tasks, planning, evaluation and the official cotrain Pi_05 checkpoint.
 - [XPolicyLab](https://github.com/XPolicyLab/XPolicyLab): the Pi0.5 policy server for RoboDojo and the upstream RoboTwin observation/policy adapters.
@@ -16,3 +17,4 @@ CleanRUA builds on the following projects. We thank their authors.
 - [Jev](https://typesafe.ai/blog/introducing-system-one-models-and-jev): history compaction in the experimental `cap_jev` and `direct_jev`.
 - [RobotUse](https://github.com/robotuse-team/RobotUse) and [Reflexion](https://arxiv.org/abs/2303.11366): playbooks across episodes in the experimental `delegate_memory`.
 - [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/): the documentation site.
+- [JustRUA](https://github.com/ZefanW/JustRUA): fixed-scale depth previews and explicit invalid-depth visualization in the RoboDojo depth variants.

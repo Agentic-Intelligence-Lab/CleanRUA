@@ -14,6 +14,7 @@ Poses are in the environment-local world frame, in metres; camera optical frames
 y down, z forward. Reward is 1 on task success.
 """
 import atexit
+from copy import deepcopy
 import json
 import sys
 import tempfile
@@ -109,6 +110,42 @@ class RoboDojoEnv(gym.Env):
         robot = self.sim.robot_manager.get_robot_by_arm_name(f'{arm}_arm')
         result = self.sim.robot_manager.solve_ik([*position, *quaternion], 0, robot, trans='world')
         return np.asarray(result['joint_value'], np.float64) if result['status'] == 'Success' else None
+
+    def plan_joint_path(self, arm: str, position, quaternion) -> np.ndarray:
+        """Native CuRobo path to a world-frame link6 pose, sampled at the environment control rate.
+
+        Uses the native scene model (table and self-collision), not an inferred object collision map.
+        Retimes along the planned polyline using measured joint velocity limits. No IK fallback.
+        Returns future joint targets only; planning advances no physics and never actuates a gripper.
+        """
+        manager = self.sim.robot_manager
+        robot = manager.get_robot_by_arm_name(f'{arm}_arm')
+        planner = manager.planner.get(robot.robot_name)
+        if planner is None:
+            raise ValueError(f'Native CuRobo planner unavailable for {arm}')
+        current = np.asarray(manager.get_joint(robot, env_idx_list=[0])[0], np.float64)
+        result = planner.plan_path(current, [*position, *quaternion],
+                                   real_robot_pose=deepcopy(robot.entity_origin_pose))
+        if result.get('status') != 'Success':
+            raise ValueError(f'CuRobo planning failed for {arm}: {result.get("status", "unknown")}')
+        path = np.asarray(result.get('position'), np.float64)
+        if path.ndim != 2 or path.shape[1:] != (6,) or not len(path) or not np.isfinite(path).all():
+            raise ValueError('CuRobo returned an invalid joint path')
+        asset = manager.robot_key[next(i for i, entry in enumerate(manager.robot_list) if entry is robot)]
+        limits = asset.data.joint_vel_limits[0, robot.arm_joint_indices].detach().cpu().numpy()
+        rate = float(self.sim.obs_manager.collect_freq)
+        if rate <= 0 or not np.isfinite(rate) or not np.isfinite(limits).all() or (limits <= 0).any():
+            raise ValueError('CuRobo retiming requires finite positive control rate and joint velocity limits')
+        # Parameterize by per-segment travel in control-step units; this preserves detours and reversals.
+        path = np.vstack([current, path])
+        travel = np.max(np.abs(np.diff(path, axis=0)) / (limits / rate), axis=1)
+        keep = np.r_[True, travel > 1e-10]
+        times, path = np.r_[0., np.cumsum(travel)][keep], path[keep]
+        steps = max(1, int(np.ceil(times[-1])))
+        if steps > int(10 * rate):
+            raise ValueError('CuRobo path exceeds 10 seconds at joint velocity limits; split the target')
+        return np.stack([np.interp(np.linspace(0., times[-1], steps + 1)[1:], times, path[:, j])
+                         for j in range(6)], axis=1)
 
     def native_observation(self) -> dict:
         """The latest observation in RoboDojo's own format, as consumed by policies trained on RoboDojo data."""

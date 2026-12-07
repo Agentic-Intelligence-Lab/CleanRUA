@@ -7,6 +7,7 @@ It takes two steps to run CleanRUA:
     | Environment | Type | Robot | Installation |
     |---|---|---|---|
     | RoboDojo | Simulation | Two ARX X5 arms | [Guide](../installation/robodojo.md) |
+    | RoboClock | Simulation | Two ARX X5 arms, time-critical tasks | [Guide](https://github.com/Agentic-Intelligence-Lab/CleanRUA#roboclock) |
     | DexJoCo | Simulation | Panda arms with Allegro hands | [Guide](../installation/dexjoco.md) |
     | RoboTwin | Simulation | Dual arms (native embodiment) | [Guide](../installation/robotwin.md) |
     | Franka | Real world | Franka arms, your own drivers | [Guide](../environments/franka.md) |
