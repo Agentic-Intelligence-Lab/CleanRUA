@@ -11,15 +11,15 @@ Following the *CleanRL* design philosophy, CleanRUA provides single-file, high-q
 > [!NOTE]
 > It takes two steps to run CleanRUA:
 >
-> - **Install an environment.** Each one is a plain Gymnasium environment, simulated or real, with its own concise setup and VLA policy mounting guide:
+> - **Install an environment.** Each one is a plain Gymnasium environment, simulated or real.
 >
->   | Environment | Type | Robot | VLA Mounting (`Delegate` / `Monitor`) | Installation |
->   |---|---|---|---|---|
->   | RoboDojo | Simulation | Two ARX X5 arms | [`scripts/pi05/serve.sh`](scripts/pi05/serve.sh) (`ws://localhost:6000`) + [`tunnel.sh`](scripts/pi05/tunnel.sh) | [Guide](docs/installation/robodojo.md) |
->   | RoboClock | Simulation | Two ARX X5 arms, time-critical tasks | — (Model-only `Direct` / `CaP`) | [Guide](docs/installation/roboclock.md) |
->   | DexJoCo | Simulation | Panda arms with Allegro hands | [`scripts/pi05/serve_dexjoco.sh`](scripts/pi05/serve_dexjoco.sh) (`ws://localhost:6001`) + [`tunnel.sh`](scripts/pi05/tunnel.sh) | [Guide](docs/installation/dexjoco.md) |
->   | RoboTwin | Simulation | Dual arms (native embodiment) | [`cleanrua_utils/robotwin_policy.py`](cleanrua_utils/robotwin_policy.py) (`--policy-checkpoint`) or `--policy-url` | [Guide](docs/installation/robotwin.md) |
->   | Franka | Real world | Franka arms, your own drivers | — (`station.json` hardware drivers) | [Guide](docs/installation/franka.md) |
+>   | Environment | Type | Robot | Installation |
+>   |---|---|---|---|
+>   | RoboDojo | Simulation | Two ARX X5 arms | [Guide](docs/installation/robodojo.md) |
+>   | RoboClock | Simulation | Two ARX X5 arms, time-critical tasks | [Guide](docs/installation/roboclock.md) |
+>   | DexJoCo | Simulation | Panda arms with Allegro hands | [Guide](docs/installation/dexjoco.md) |
+>   | RoboTwin | Simulation | Dual arms (native embodiment) | [Guide](docs/installation/robotwin.md) |
+>   | Franka | Real world | Franka arms, your own drivers | [Guide](docs/installation/franka.md) |
 >
 > - **Run an agent.** Each agent file pairs one algorithm with one environment; configure your MLLM and start the agent.
 >   ```sh

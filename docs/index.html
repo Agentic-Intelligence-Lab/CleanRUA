@@ -247,10 +247,9 @@
               <tr>
                 <th>Environment</th>
                 <th>Type</th>
-                <th>Robot Embodiment</th>
+                <th>Robot</th>
                 <th>Supported Modes</th>
-                <th>VLA Mounting (<code>Delegate</code> / <code>Monitor</code>)</th>
-                <th>Setup</th>
+                <th>Installation</th>
               </tr>
             </thead>
             <tbody>
@@ -259,39 +258,34 @@
                 <td>Simulation</td>
                 <td>Two ARX X5 arms</td>
                 <td>Direct, CaP, Delegate, Monitor (+Memory, Depth)</td>
-                <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/scripts/pi05/serve.sh" target="_blank" rel="noopener"><code>scripts/pi05/serve.sh</code></a> (<code>ws://localhost:6000</code>) + <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/scripts/pi05/tunnel.sh" target="_blank" rel="noopener"><code>tunnel.sh</code></a></td>
                 <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/docs/installation/robodojo.md" target="_blank" rel="noopener">Guide</a></td>
+              </tr>
+              <tr>
+                <td><strong>RoboClock</strong></td>
+                <td>Simulation</td>
+                <td>Two ARX X5 arms, time-critical tasks</td>
+                <td>Direct, CaP</td>
+                <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/docs/installation/roboclock.md" target="_blank" rel="noopener">Guide</a></td>
               </tr>
               <tr>
                 <td><strong>DexJoCo</strong></td>
                 <td>Simulation</td>
-                <td>Panda + 16-DoF Allegro hand</td>
+                <td>Panda arms with Allegro hands</td>
                 <td>Direct, CaP, Delegate, Monitor (+Memory, Explore)</td>
-                <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/scripts/pi05/serve_dexjoco.sh" target="_blank" rel="noopener"><code>scripts/pi05/serve_dexjoco.sh</code></a> (<code>ws://localhost:6001</code>) + <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/scripts/pi05/tunnel.sh" target="_blank" rel="noopener"><code>tunnel.sh</code></a></td>
                 <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/docs/installation/dexjoco.md" target="_blank" rel="noopener">Guide</a></td>
               </tr>
               <tr>
                 <td><strong>RoboTwin 2.0</strong></td>
                 <td>Simulation</td>
-                <td>Dual arms (Aloha AgileX / native)</td>
+                <td>Dual arms (native embodiment)</td>
                 <td>Direct, CaP, Delegate, Monitor</td>
-                <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua_utils/robotwin_policy.py" target="_blank" rel="noopener"><code>cleanrua_utils/robotwin_policy.py</code></a> (<code>--policy-checkpoint</code>) or <code>--policy-url</code></td>
                 <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/docs/installation/robotwin.md" target="_blank" rel="noopener">Guide</a></td>
-              </tr>
-              <tr>
-                <td><strong>RoboClock</strong></td>
-                <td>Simulation</td>
-                <td>Two ARX X5 arms (time-critical)</td>
-                <td>Direct, CaP</td>
-                <td>— (Model-only latency-aligned evaluation)</td>
-                <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/docs/installation/roboclock.md" target="_blank" rel="noopener">Guide</a></td>
               </tr>
               <tr>
                 <td><strong>Franka</strong></td>
                 <td>Real world</td>
-                <td>1–2 Franka arms + RGB cameras</td>
+                <td>Franka arms, your own drivers</td>
                 <td>Direct</td>
-                <td>— (<code>station.json</code> hardware drivers &amp; workspace limits)</td>
                 <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/docs/installation/franka.md" target="_blank" rel="noopener">Guide</a></td>
               </tr>
             </tbody>
