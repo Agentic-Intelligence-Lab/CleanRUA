@@ -35,19 +35,23 @@ Following the *CleanRL* design philosophy, CleanRUA provides single-file, high-q
 
 ## Algorithms implemented
 
-| Type | Environment | 🕹️ Direct | 💻 CaP | 🤝 Delegate | 👀 Monitor |
+| Type | Environment | 🕹️ Direct | 💻 Code as Policies | 🤝 Delegate | 👀 Monitor |
 |---|---|---|---|---|---|
-| **Simulation** | RoboDojo | [`base`](cleanrua/direct_robodojo.py)<br>[`depth`](cleanrua/direct_depth_robodojo.py)<br>[`solve`](cleanrua/direct_solve_robodojo.py)<br>[`memory`](cleanrua/direct_memory_robodojo.py) | [`base`](cleanrua/cap_robodojo.py)<br>[`depth`](cleanrua/cap_depth_robodojo.py)<br>[`memory`](cleanrua/cap_memory_robodojo.py) | [`base`](cleanrua/delegate_robodojo.py)<br>[`depth`](cleanrua/delegate_depth_robodojo.py)<br>[`memory`](cleanrua/delegate_memory_robodojo.py) | [`base`](cleanrua/monitor_robodojo.py)<br>[`depth`](cleanrua/monitor_depth_robodojo.py)<br>[`memory`](cleanrua/monitor_memory_robodojo.py) |
+| **Simulation** | RoboDojo | [`base`](cleanrua/direct_robodojo.py) · [`depth`](cleanrua/direct_depth_robodojo.py)<br>[`solve`](cleanrua/direct_solve_robodojo.py) · [`memory`](cleanrua/direct_memory_robodojo.py) | [`base`](cleanrua/cap_robodojo.py) · [`depth`](cleanrua/cap_depth_robodojo.py)<br>[`memory`](cleanrua/cap_memory_robodojo.py) | [`base`](cleanrua/delegate_robodojo.py) · [`depth`](cleanrua/delegate_depth_robodojo.py)<br>[`memory`](cleanrua/delegate_memory_robodojo.py) | [`base`](cleanrua/monitor_robodojo.py) · [`depth`](cleanrua/monitor_depth_robodojo.py)<br>[`memory`](cleanrua/monitor_memory_robodojo.py) |
 |  | RoboClock | [`base`](cleanrua/direct_roboclock.py) | [`base`](cleanrua/cap_roboclock.py) | — | — |
-|  | DexJoCo | [`base`](cleanrua/direct_dexjoco.py)<br>[`memory`](cleanrua/direct_memory_dexjoco.py) | [`base`](cleanrua/cap_dexjoco.py)<br>[`explore`](cleanrua/cap_explore_dexjoco.py)<br>[`memory`](cleanrua/cap_memory_dexjoco.py) | [`base`](cleanrua/delegate_dexjoco.py)<br>[`memory`](cleanrua/delegate_memory_dexjoco.py) | [`base`](cleanrua/monitor_dexjoco.py)<br>[`memory`](cleanrua/monitor_memory_dexjoco.py) |
+|  | DexJoCo | [`base`](cleanrua/direct_dexjoco.py) · [`memory`](cleanrua/direct_memory_dexjoco.py) | [`base`](cleanrua/cap_dexjoco.py) · [`explore`](cleanrua/cap_explore_dexjoco.py)<br>[`memory`](cleanrua/cap_memory_dexjoco.py) | [`base`](cleanrua/delegate_dexjoco.py) · [`memory`](cleanrua/delegate_memory_dexjoco.py) | [`base`](cleanrua/monitor_dexjoco.py) · [`memory`](cleanrua/monitor_memory_dexjoco.py) |
 | **Real world** | Franka | [`base`](cleanrua/direct_franka.py) | — | — | — |
 
 - `Direct`: An MLLM moves the arms itself with motion tools, sending target poses to inverse kinematics.
 - `CaP`: An MLLM writes Python programs that move the arms through a robot API.
 - `Delegate`: An MLLM breaks the task into sub-task instructions for a VLA, and can also move the arms itself.
 - `Monitor`: A VLA does the task while an MLLM watches it, letting it go on or correcting failures with motion tools.
-
-Variants: `base` is the plain paradigm, `depth` adds metric-depth queries, `solve` plans sparse ordered keyposes following SOLVE, `explore` compiles its exploration into a Python policy, and `memory` keeps a per-task playbook across episodes.
+- `Variants`:
+  - `base`: The plain paradigm.
+  - `depth`: Adds metric-depth queries.
+  - `solve`: Plans sparse ordered keyposes, following SOLVE.
+  - `explore`: Compiles its exploration into a Python policy.
+  - `memory`: Keeps a per-task playbook across episodes.
 
 ## Cite us
 
