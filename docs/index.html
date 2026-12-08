@@ -44,57 +44,76 @@
     <i class="fas fa-chevron-up"></i>
   </button>
 
+  <!-- Side Navigation -->
+  <nav class="side-nav" aria-label="Page sections">
+    <a class="side-nav-brand" href="#top">CleanRUA</a>
+    <ul>
+      <li><a href="#top"><span class="icon-fixed"><i class="fas fa-home"></i></span>Home</a></li>
+      <li><a href="#overview"><span class="icon-fixed"><i class="fas fa-book-open"></i></span>Overview</a></li>
+      <li><a href="#algorithms"><span class="icon-fixed"><i class="fas fa-project-diagram"></i></span>Algorithms</a></li>
+      <li><a href="#environments"><span class="icon-fixed"><i class="fas fa-cubes"></i></span>Environments</a></li>
+      <li><a href="#evaluation"><span class="icon-fixed"><i class="fas fa-chart-bar"></i></span>Evaluation</a></li>
+      <li><a href="#BibTeX"><span class="icon-fixed"><i class="fas fa-quote-right"></i></span>BibTeX</a></li>
+    </ul>
+    <div class="side-nav-links">
+      <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA" target="_blank" rel="noopener" title="Code" aria-label="Code"><i class="fab fa-github"></i></a>
+      <a href="https://arxiv.org/" target="_blank" rel="noopener" title="Paper" aria-label="Paper"><i class="ai ai-arxiv"></i></a>
+    </div>
+  </nav>
+
   <main id="main-content">
     <!-- Title, Authors & Links -->
-    <section class="hero">
+    <section class="hero" id="top">
       <div class="hero-body">
-        <div class="container is-max-desktop">
+        <div class="container is-max-widescreen">
           <div class="columns is-centered">
             <div class="column has-text-centered">
-              <h1 class="title is-1 publication-title">CleanRUA: Clean Implementations of Robot-Use Agents</h1>
+              <h1 class="title is-1 publication-title">CleanRUA: Clean Implementations of Robot&#8209;Use Agents</h1>
 
               <div class="is-size-5 publication-authors">
-                <span class="author-block">Mingqi Yuan,</span>
+                <span class="author-block"><a href="https://friedrichyuan.github.io/" target="_blank" rel="noopener">Mingqi Yuan</a>,</span>
                 <span class="author-block">Xudong Wu,</span>
                 <span class="author-block">Dongchen Zheng,</span>
                 <span class="author-block">Jiayu Chen</span>
               </div>
 
-              <div class="publication-affiliation">
-                <span>Agentic Intelligence Lab</span>
+              <div class="is-size-5 publication-affiliations">
+                <span class="author-block">HKU</span>
+                <span class="author-block">INFIFORCE</span>
               </div>
 
-              <div class="publication-links">
-                <span class="link-block">
-                  <a href="https://arxiv.org/" target="_blank" rel="noopener"
-                     class="external-link button is-normal is-rounded is-dark">
-                    <span class="icon"><i class="ai ai-arxiv"></i></span>
-                    <span>Paper</span>
-                  </a>
-                </span>
-                <span class="link-block">
-                  <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA" target="_blank" rel="noopener"
-                     class="external-link button is-normal is-rounded is-dark">
-                    <span class="icon"><i class="fab fa-github"></i></span>
-                    <span>Code</span>
-                  </a>
-                </span>
-                <span class="link-block">
-                  <a href="#environments"
-                     class="external-link button is-normal is-rounded is-dark">
-                    <span class="icon"><i class="fas fa-terminal"></i></span>
-                    <span>Installation</span>
-                  </a>
-                </span>
-                <span class="link-block">
-                  <a href="#evaluation"
-                     class="external-link button is-normal is-rounded is-dark">
-                    <span class="icon"><i class="fas fa-table"></i></span>
-                    <span>Evaluation</span>
-                  </a>
-                </span>
+              <div class="column has-text-centered">
+                <div class="publication-links">
+                  <span class="link-block">
+                    <a href="https://arxiv.org/" target="_blank" rel="noopener"
+                       class="external-link button is-normal is-rounded is-dark">
+                      <span class="icon"><i class="ai ai-arxiv"></i></span>
+                      <span>Paper</span>
+                    </a>
+                  </span>
+                  <span class="link-block">
+                    <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA" target="_blank" rel="noopener"
+                       class="external-link button is-normal is-rounded is-dark">
+                      <span class="icon"><i class="fab fa-github"></i></span>
+                      <span>Code</span>
+                    </a>
+                  </span>
+                  <span class="link-block">
+                    <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/docs/installation.md" target="_blank" rel="noopener"
+                       class="external-link button is-normal is-rounded is-dark">
+                      <span class="icon"><i class="fas fa-terminal"></i></span>
+                      <span>Installation</span>
+                    </a>
+                  </span>
+                  <span class="link-block">
+                    <a href="#evaluation"
+                       class="external-link button is-normal is-rounded is-dark">
+                      <span class="icon"><i class="fas fa-table"></i></span>
+                      <span>Evaluation</span>
+                    </a>
+                  </span>
+                </div>
               </div>
-
             </div>
           </div>
         </div>
@@ -103,7 +122,7 @@
 
     <!-- Teaser Demonstration -->
     <section class="hero teaser">
-      <div class="container is-max-desktop">
+      <div class="container is-max-widescreen">
         <div class="hero-body">
           <img class="teaser-image" src="assets/demo.gif"
                alt="Successful episodes across RoboDojo, DexJoCo, RoboTwin, and real-world Franka">
@@ -117,128 +136,129 @@
       </div>
     </section>
 
-    <!-- Abstract / Overview -->
-    <section class="section hero is-light">
-      <div class="container is-max-desktop">
+    <!-- Overview -->
+    <section class="section hero is-light" id="overview">
+      <div class="container is-max-widescreen">
         <div class="columns is-centered has-text-centered">
           <div class="column is-four-fifths">
             <h2 class="title is-3">Overview</h2>
             <div class="content has-text-justified">
               <p>
                 Following the <em>CleanRL</em> design philosophy, <strong>CleanRUA</strong> provides single-file,
-                self-contained implementations of robot-use agents for reproducible embodied AI research. Rather than
-                hiding control logic behind deep framework abstractions, each Python file contains an entire agent—its
-                system prompt, tool schemas, action-model client, and closed-loop interaction cycle—readable from top
-                to bottom with zero cross-agent inheritance.
+                high-quality implementations of robot-use agents for reproducible research. The highlighted features are:
               </p>
-              <p>
-                Every simulator and physical workstation is exposed as a plain <code>gymnasium.Env</code> without
-                embedded language-model prompts or hidden recovery heuristics. All paradigms run against identical
-                physics, native step budgets, and official environment evaluation checks, enabling controlled
-                comparisons across model-only control (<strong>Direct</strong>, <strong>CaP</strong>), hierarchical
-                VLA delegation and supervision (<strong>Delegate</strong>, <strong>Monitor</strong>), RGB-D metric-depth
-                perception, and cross-episode short-text memory.
-              </p>
+              <ul>
+                <li><strong>Each code file contains a whole agent</strong>, including the prompt, tools, and the interaction loop.</li>
+                <li><strong>The environments are plain Gymnasium environments</strong>, from simulation benchmarks to real Franka arms.</li>
+                <li><strong>CleanRUA aims to reveal the lower bound of a model's embodied capability</strong> through the most minimal harness.</li>
+              </ul>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Four Paradigms -->
-    <section class="section" id="paradigms">
-      <div class="container is-max-desktop">
-        <h2 class="title is-3 has-text-centered">Control Paradigms</h2>
+    <!-- Algorithms -->
+    <section class="section" id="algorithms">
+      <div class="container is-max-widescreen">
+        <h2 class="title is-3 has-text-centered">Algorithms</h2>
         <div class="columns is-multiline">
-
           <div class="column is-half">
             <div class="paradigm-card">
-              <div>
-                <h3>Direct</h3>
-                <img src="assets/paradigms/direct.svg" alt="Direct paradigm diagram">
-                <p>
-                  An MLLM inspects multi-view RGB cameras and measured robot state at each decision, issuing target
-                  end-effector poses or dexterous hand commands directly to inverse kinematics or motion planners.
-                </p>
-              </div>
-              <div class="paradigm-files">
-                <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_robodojo.py" target="_blank" rel="noopener">direct_robodojo.py</a> ·
-                <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_roboclock.py" target="_blank" rel="noopener">direct_roboclock.py</a> ·
-                <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_dexjoco.py" target="_blank" rel="noopener">direct_dexjoco.py</a> ·
-                <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_robotwin.py" target="_blank" rel="noopener">direct_robotwin.py</a> ·
-                <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_franka.py" target="_blank" rel="noopener">direct_franka.py</a> ·
-                <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_memory_robodojo.py" target="_blank" rel="noopener">+memory / depth</a>
-              </div>
+              <h3>🕹️ Direct</h3>
+              <img src="assets/paradigms/direct.svg" alt="Direct: the MLLM sends a target pose to inverse kinematics, which moves the robot.">
+              <p>An MLLM moves the arms itself with motion tools, sending target poses to inverse kinematics.</p>
             </div>
           </div>
-
           <div class="column is-half">
             <div class="paradigm-card">
-              <div>
-                <h3>CaP (Code as Policies)</h3>
-                <img src="assets/paradigms/cap.svg" alt="CaP paradigm diagram">
-                <p>
-                  An MLLM writes executable Python programs that query robot state, compute multi-view geometry, and
-                  sequence motions through a documented <code>robot</code> API with persistent variables across turns.
-                </p>
-              </div>
-              <div class="paradigm-files">
-                <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap_robodojo.py" target="_blank" rel="noopener">cap_robodojo.py</a> ·
-                <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap_roboclock.py" target="_blank" rel="noopener">cap_roboclock.py</a> ·
-                <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap_dexjoco.py" target="_blank" rel="noopener">cap_dexjoco.py</a> ·
-                <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap_robotwin.py" target="_blank" rel="noopener">cap_robotwin.py</a> ·
-                <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap_explore_dexjoco.py" target="_blank" rel="noopener">cap_explore_dexjoco.py</a> ·
-                <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap_memory_robodojo.py" target="_blank" rel="noopener">+memory / depth</a>
-              </div>
+              <h3>💻 Code as Policies (CaP)</h3>
+              <img src="assets/paradigms/cap.svg" alt="CaP: the MLLM sends a program to a Python robot API, which moves the robot.">
+              <p>An MLLM writes Python programs that move the arms through a robot API.</p>
             </div>
           </div>
-
           <div class="column is-half">
             <div class="paradigm-card">
-              <div>
-                <h3>Delegate</h3>
-                <img src="assets/paradigms/delegate.svg" alt="Delegate paradigm diagram">
-                <p>
-                  An MLLM decomposes long-horizon tasks into phase-level language sub-instructions executed by a
-                  Pi0.5 VLA policy, while retaining direct motion tools for precision alignment and recovery.
-                </p>
-              </div>
-              <div class="paradigm-files">
-                <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/delegate_robodojo.py" target="_blank" rel="noopener">delegate_robodojo.py</a> ·
-                <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/delegate_dexjoco.py" target="_blank" rel="noopener">delegate_dexjoco.py</a> ·
-                <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/delegate_robotwin.py" target="_blank" rel="noopener">delegate_robotwin.py</a> ·
-                <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap_delegate_dexjoco.py" target="_blank" rel="noopener">cap_delegate_*.py</a> ·
-                <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/delegate_memory_dexjoco.py" target="_blank" rel="noopener">+memory / depth</a>
-              </div>
+              <h3>🤝 Delegate</h3>
+              <img src="assets/paradigms/delegate.svg" alt="Delegate: the MLLM sends an instruction to a VLA, Pi0.5, which moves the robot.">
+              <p>An MLLM breaks the task into sub-task instructions for a VLA, and can also move the arms itself.</p>
             </div>
           </div>
-
           <div class="column is-half">
             <div class="paradigm-card">
-              <div>
-                <h3>Monitor</h3>
-                <img src="assets/paradigms/monitor.svg" alt="Monitor paradigm diagram">
-                <p>
-                  A Pi0.5 VLA executes the task instruction in closed-loop chunks; an MLLM periodically observes the
-                  rollout to let the policy continue at minimal token cost or intervene with corrective motions.
-                </p>
-              </div>
-              <div class="paradigm-files">
-                <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor_robodojo.py" target="_blank" rel="noopener">monitor_robodojo.py</a> ·
-                <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor_dexjoco.py" target="_blank" rel="noopener">monitor_dexjoco.py</a> ·
-                <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor_robotwin.py" target="_blank" rel="noopener">monitor_robotwin.py</a> ·
-                <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor_memory_robodojo.py" target="_blank" rel="noopener">+memory / depth</a>
-              </div>
+              <h3>👀 Monitor</h3>
+              <img src="assets/paradigms/monitor.svg" alt="Monitor: a VLA works on the task instruction while the MLLM lets it go on or corrects the robot.">
+              <p>A VLA does the task while an MLLM watches it, letting it go on or correcting failures with motion tools.</p>
             </div>
           </div>
+        </div>
 
+        <p class="table-caption" style="margin-top: 1.5rem;">
+          <strong>Implemented agents.</strong> Each link opens one self-contained agent file.
+        </p>
+        <div class="table-container">
+          <table class="table is-fullwidth is-hoverable academic-table is-matrix">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Environment</th>
+                <th>🕹️ Direct</th>
+                <th>💻 Code as Policies</th>
+                <th>🤝 Delegate</th>
+                <th>👀 Monitor</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="type-cell">Simulation</td>
+                <td><strong>RoboDojo</strong></td>
+                <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_robodojo.py" target="_blank" rel="noopener"><code>base</code></a> · <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_depth_robodojo.py" target="_blank" rel="noopener"><code>depth</code></a><br><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_solve_robodojo.py" target="_blank" rel="noopener"><code>solve</code></a> · <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_memory_robodojo.py" target="_blank" rel="noopener"><code>memory</code></a></td>
+                <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap_robodojo.py" target="_blank" rel="noopener"><code>base</code></a> · <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap_depth_robodojo.py" target="_blank" rel="noopener"><code>depth</code></a><br><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap_memory_robodojo.py" target="_blank" rel="noopener"><code>memory</code></a></td>
+                <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/delegate_robodojo.py" target="_blank" rel="noopener"><code>base</code></a> · <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/delegate_depth_robodojo.py" target="_blank" rel="noopener"><code>depth</code></a><br><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/delegate_memory_robodojo.py" target="_blank" rel="noopener"><code>memory</code></a></td>
+                <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor_robodojo.py" target="_blank" rel="noopener"><code>base</code></a> · <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor_depth_robodojo.py" target="_blank" rel="noopener"><code>depth</code></a><br><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor_memory_robodojo.py" target="_blank" rel="noopener"><code>memory</code></a></td>
+              </tr>
+              <tr>
+                <td class="type-cell"></td>
+                <td><strong>RoboClock</strong></td>
+                <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_roboclock.py" target="_blank" rel="noopener"><code>base</code></a></td>
+                <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap_roboclock.py" target="_blank" rel="noopener"><code>base</code></a></td>
+                <td>—</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td class="type-cell"></td>
+                <td><strong>DexJoCo</strong></td>
+                <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_dexjoco.py" target="_blank" rel="noopener"><code>base</code></a> · <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_memory_dexjoco.py" target="_blank" rel="noopener"><code>memory</code></a></td>
+                <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap_dexjoco.py" target="_blank" rel="noopener"><code>base</code></a> · <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap_explore_dexjoco.py" target="_blank" rel="noopener"><code>explore</code></a><br><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap_memory_dexjoco.py" target="_blank" rel="noopener"><code>memory</code></a></td>
+                <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/delegate_dexjoco.py" target="_blank" rel="noopener"><code>base</code></a> · <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/delegate_memory_dexjoco.py" target="_blank" rel="noopener"><code>memory</code></a></td>
+                <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor_dexjoco.py" target="_blank" rel="noopener"><code>base</code></a> · <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor_memory_dexjoco.py" target="_blank" rel="noopener"><code>memory</code></a></td>
+              </tr>
+              <tr>
+                <td class="type-cell">Real world</td>
+                <td><strong>Franka</strong></td>
+                <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_franka.py" target="_blank" rel="noopener"><code>base</code></a></td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="content notes">
+          <ul>
+            <li><code>base</code>: the plain paradigm.</li>
+            <li><code>depth</code>: adds metric-depth queries.</li>
+            <li><code>solve</code>: plans sparse ordered keyposes, following SOLVE.</li>
+            <li><code>explore</code>: compiles its exploration into a Python policy.</li>
+            <li><code>memory</code>: keeps a per-task playbook across episodes.</li>
+          </ul>
         </div>
       </div>
     </section>
 
     <!-- Environments & Quickstart -->
     <section class="section hero is-light" id="environments">
-      <div class="container is-max-desktop">
+      <div class="container is-max-widescreen">
         <h2 class="title is-3 has-text-centered">Environments &amp; Quickstart</h2>
 
         <div class="table-container">
@@ -248,7 +268,6 @@
                 <th>Environment</th>
                 <th>Type</th>
                 <th>Robot</th>
-                <th>Supported Modes</th>
                 <th>Installation</th>
               </tr>
             </thead>
@@ -257,54 +276,45 @@
                 <td><strong>RoboDojo</strong></td>
                 <td>Simulation</td>
                 <td>Two ARX X5 arms</td>
-                <td>Direct, CaP, Delegate, Monitor (+Memory, Depth)</td>
                 <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/docs/installation/robodojo.md" target="_blank" rel="noopener">Guide</a></td>
               </tr>
               <tr>
                 <td><strong>RoboClock</strong></td>
                 <td>Simulation</td>
                 <td>Two ARX X5 arms, time-critical tasks</td>
-                <td>Direct, CaP</td>
                 <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/docs/installation/roboclock.md" target="_blank" rel="noopener">Guide</a></td>
               </tr>
               <tr>
                 <td><strong>DexJoCo</strong></td>
                 <td>Simulation</td>
                 <td>Panda arms with Allegro hands</td>
-                <td>Direct, CaP, Delegate, Monitor (+Memory, Explore)</td>
                 <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/docs/installation/dexjoco.md" target="_blank" rel="noopener">Guide</a></td>
-              </tr>
-              <tr>
-                <td><strong>RoboTwin 2.0</strong></td>
-                <td>Simulation</td>
-                <td>Dual arms (native embodiment)</td>
-                <td>Direct, CaP, Delegate, Monitor</td>
-                <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/docs/installation/robotwin.md" target="_blank" rel="noopener">Guide</a></td>
               </tr>
               <tr>
                 <td><strong>Franka</strong></td>
                 <td>Real world</td>
                 <td>Franka arms, your own drivers</td>
-                <td>Direct</td>
                 <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/docs/installation/franka.md" target="_blank" rel="noopener">Guide</a></td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <pre><code>export CLEANRUA_MODEL_NAME=YOUR_VISION_MODEL
-export CLEANRUA_BASE_URL=https://YOUR_PROVIDER/v1
+        <pre><code>export CLEANRUA_MODEL_NAME=YOUR_MODEL
+export CLEANRUA_BASE_URL=YOUR_PROVIDER
 export CLEANRUA_API_KEY=YOUR_API_KEY
-
-# Run any single-file agent directly (for Delegate/Monitor, start or tunnel Pi0.5 per the Guide above)
-python -m cleanrua.direct_robodojo   --native-root /path/to/RoboDojo --task stack_bowls
-python -m cleanrua.delegate_dexjoco  --native-root /path/to/dexjoco  --task pick_bucket --seed 0</code></pre>
+# Solve RoboDojo tasks with the `direct` mode.
+python -m cleanrua.direct_robodojo --native-root /path/to/RoboDojo --task stack_bowls</code></pre>
+        <p class="notes">
+          See the <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/docs/installation.md" target="_blank" rel="noopener">installation guide</a>
+          for model providers, VLA servers, run outputs and batch evaluation.
+        </p>
       </div>
     </section>
 
     <!-- Evaluation Summary -->
     <section class="section" id="evaluation">
-      <div class="container is-max-desktop">
+      <div class="container is-max-widescreen">
         <h2 class="title is-3 has-text-centered">Evaluation Summary</h2>
 
         <p class="table-caption">
@@ -428,7 +438,7 @@ python -m cleanrua.delegate_dexjoco  --native-root /path/to/dexjoco  --task pick
           <ul>
             <li><strong>VLA supervision &amp; delegation:</strong> <code>Delegate</code> with GPT-6 Astra improves standalone DexJoCo Pi0.5 from 56% to 72% via phase-level sub-instructions, while <code>Monitor</code> achieves the lowest token cost across both benchmarks (15k–103k tokens/episode, 5–15× cheaper than <code>Direct</code>).</li>
             <li><strong>Cross-episode playbook memory:</strong> Short-text playbooks enriched with proprioceptive contact feedback break zero-prior dexterous bottlenecks (<code>pick_bucket</code> without VLA) and reduce held-out exploration cost by <strong>39.6% native steps</strong> on <code>click_mouse</code> and <strong>29.4% code decisions</strong> on <code>stack_blocks</code>.</li>
-            <li><strong>Policy compilation &amp; additional platforms:</strong> <code>cap_explore_dexjoco.py</code> compiles exploration into one Python policy achieving 10/10 on <code>click_mouse</code> with zero test-time MLLM calls. Detailed protocols and RoboTwin 2.0 / RoboClock / Franka results are documented in <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/docs/evaluation.md" target="_blank" rel="noopener"><code>docs/evaluation.md</code></a>.</li>
+            <li><strong>Policy compilation &amp; additional platforms:</strong> <code>cap_explore_dexjoco.py</code> compiles exploration into one Python policy achieving 10/10 on <code>click_mouse</code> with zero test-time MLLM calls. Detailed protocols and RoboClock / Franka results are documented in <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/docs/evaluation.md" target="_blank" rel="noopener"><code>docs/evaluation.md</code></a>.</li>
           </ul>
         </div>
       </div>
@@ -436,7 +446,7 @@ python -m cleanrua.delegate_dexjoco  --native-root /path/to/dexjoco  --task pick
 
     <!-- BibTeX -->
     <section class="section hero is-light" id="BibTeX">
-      <div class="container is-max-desktop content">
+      <div class="container is-max-widescreen content">
         <div class="bibtex-header">
           <h2 class="title is-3">BibTeX</h2>
           <button class="copy-bibtex-btn" onclick="copyBibTeX()" title="Copy BibTeX to clipboard">

@@ -51,3 +51,23 @@ window.addEventListener('scroll', function () {
     scrollButton.classList.remove('visible');
   }
 });
+
+// Side navigation: highlight the section being read
+function updateActiveNav() {
+  const links = Array.from(document.querySelectorAll('.side-nav li a[href^="#"]'));
+  if (!links.length) return;
+  const marker = window.innerHeight * 0.3;
+  let active = links[0];
+  links.forEach(function (link) {
+    const section = document.querySelector(link.getAttribute('href'));
+    if (section && section.getBoundingClientRect().top <= marker) active = link;
+  });
+  if (window.innerHeight + window.pageYOffset >= document.body.scrollHeight - 2) active = links[links.length - 1];
+  links.forEach(function (link) {
+    link.classList.toggle('is-active', link === active);
+  });
+}
+
+window.addEventListener('scroll', updateActiveNav, { passive: true });
+window.addEventListener('resize', updateActiveNav);
+document.addEventListener('DOMContentLoaded', updateActiveNav);
