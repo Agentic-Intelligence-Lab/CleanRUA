@@ -1,20 +1,30 @@
-# Installation: DexJoCo
+# DexJoCo Installation
 
-## 1. DexJoCo
+Dexterous manipulation benchmark on **MuJoCo** with **Franka Panda arms and 16-DoF Allegro hands** (single-arm and bimanual tasks).
 
-Install [DexJoCo](https://github.com/brave-eai/dexjoco#installation) and its `dexjoco` conda environment, then add
-CleanRUA's requirements:
+| Mode | Single-File Entry Points | VLA Policy Server Required |
+|---|---|---|
+| **Direct** | `cleanrua.direct_dexjoco` · `direct_memory_dexjoco` | No |
+| **CaP** | `cleanrua.cap_dexjoco` · `cap_memory_dexjoco` · `cap_explore_dexjoco` | No |
+| **Delegate** | `cleanrua.delegate_dexjoco` · `delegate_memory_dexjoco` · `cap_delegate_dexjoco` | **Yes (`ws://localhost:6001`)** |
+| **Monitor** | `cleanrua.monitor_dexjoco` · `monitor_memory_dexjoco` | **Yes (`ws://localhost:6001`)** |
+
+---
+
+## 1. Install Simulator & Agent Dependencies
+
+Install [DexJoCo](https://github.com/brave-eai/dexjoco#installation) (`dexjoco` conda environment), then install CleanRUA's client packages:
 
 ```sh
 conda activate dexjoco
-pip install 'httpx>=0.28,<1' 'pydantic>=2.11,<3' 'tyro>=0.9,<1' 'tensorboardX>=2.6' moviepy
+pip install 'httpx>=0.28,<1' 'pydantic>=2.11,<3' 'tyro>=0.9,<1' 'tensorboardX>=2.6' moviepy websockets
 ```
 
-Images render with EGL unless `MUJOCO_GL` is set.
+*(MuJoCo renders via headless EGL automatically unless `MUJOCO_GL` is overridden.)*
 
-## 2. Model API
+---
 
-A Chat Completions model with vision, tool calling and usage reporting (add `--provider aliyun` for Alibaba Cloud):
+## 2. Configure MLLM API
 
 ```sh
 export CLEANRUA_MODEL_NAME=YOUR_VISION_MODEL
@@ -22,37 +32,47 @@ export CLEANRUA_BASE_URL=https://YOUR_PROVIDER/v1
 export CLEANRUA_API_KEY=YOUR_API_KEY
 ```
 
-## 3. Pi0.5
+---
 
-Direct and CaP need no action model; skip this step if you run only them. Delegate, Monitor and CaP with delegation
-need the multi-task Pi0.5 checkpoint from [DexJoCo-Pi05](https://huggingface.co/DexJoCo/DexJoCo-Pi05),
-served by OpenPI in DexJoCo's `openpi` environment. One checkpoint serves every task:
+## 3. Mount Pi0.5 Inference (`Delegate` & `Monitor`)
+
+Skip this step if running **Direct** or **CaP** only. `Delegate`, `Monitor`, and `cap_delegate` connect to DexJoCo's multi-task **OpenPI Pi0.5** WebSocket server on port `6001` via [`scripts/pi05/serve_dexjoco.sh`](../../scripts/pi05/serve_dexjoco.sh) (and [`scripts/pi05/tunnel.sh`](../../scripts/pi05/tunnel.sh) for remote GPU mounting).
+
+### Step 3.1 One-Time Environment & Checkpoint Setup
+
+1. Install DexJoCo's `openpi` environment:
+   ```sh
+   cd /path/to/dexjoco/openpi && bash install.bash
+   ```
+2. Download the official multi-task Pi0.5 checkpoint from [`DexJoCo/DexJoCo-Pi05`](https://huggingface.co/DexJoCo/DexJoCo-Pi05) to `/path/to/pi05_dexjoco_multi_task`.
+
+### Step 3.2 Start & Mount the Policy Server
+
+- **Option A — Local GPU machine**: Run [`scripts/pi05/serve_dexjoco.sh`](../../scripts/pi05/serve_dexjoco.sh) (~8.6 GB VRAM; keep port `6001` firewalled from public interfaces):
+  ```sh
+  GPU=0 PORT=6001 bash scripts/pi05/serve_dexjoco.sh \
+    /path/to/dexjoco \
+    /path/to/pi05_dexjoco_multi_task
+  ```
+- **Option B — Remote GPU server + SSH tunnel**: Start [`scripts/pi05/serve_dexjoco.sh`](../../scripts/pi05/serve_dexjoco.sh) on the remote GPU host as above, then forward port `6001` locally with [`scripts/pi05/tunnel.sh`](../../scripts/pi05/tunnel.sh):
+  ```sh
+  PORT=6001 LOCAL_PORT=6001 bash scripts/pi05/tunnel.sh user@gpu-host 22
+  ```
+
+---
+
+## 4. Run Agents & Verify
 
 ```sh
-cd /path/to/dexjoco/openpi && bash install.bash && conda activate openpi
-XLA_PYTHON_CLIENT_PREALLOCATE=false python scripts/serve_policy.py --port=6001 policy:checkpoint \
-  --policy.config=multi_task --policy.dir=/path/to/pi05_dexjoco_multi_task
-```
+# Model-only paradigms (no VLA server needed)
+python -m cleanrua.direct_dexjoco --native-root /path/to/dexjoco --task click_mouse --seed 0
+python -m cleanrua.cap_dexjoco    --native-root /path/to/dexjoco --task pick_bucket --seed 0
 
-It uses about 8.6 GB of GPU memory and listens on all interfaces, so keep port 6001 closed to other machines. To
-serve it from another GPU host, run [`scripts/pi05/serve_dexjoco.sh`](https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/scripts/pi05/serve_dexjoco.sh)
-there and forward the port with `PORT=6001 LOCAL_PORT=6001 scripts/pi05/tunnel.sh` here.
+# VLA-backed paradigms (connects to --policy-url ws://localhost:6001 by default)
+python -m cleanrua.delegate_dexjoco     --native-root /path/to/dexjoco --task pick_bucket --seed 0
+python -m cleanrua.monitor_dexjoco      --native-root /path/to/dexjoco --task pick_bucket --seed 0
+python -m cleanrua.cap_delegate_dexjoco --native-root /path/to/dexjoco --task pick_bucket --seed 0
 
-## 4. Run
-
-```sh
-python -m cleanrua.direct_dexjoco --native-root /path/to/dexjoco --task pick_bucket
-python -m cleanrua.cap_dexjoco --native-root /path/to/dexjoco --task pick_bucket
-python -m cleanrua.delegate_dexjoco --native-root /path/to/dexjoco --task pick_bucket
-python -m cleanrua.monitor_dexjoco --native-root /path/to/dexjoco --task pick_bucket
-python -m cleanrua.cap_delegate_dexjoco --native-root /path/to/dexjoco --task pick_bucket
-```
-
-`--task` takes any task in `dexjoco/configs/multi_task`, `--seed` picks the scene, and for agents with Pi0.5
-`--policy-url` defaults to `ws://localhost:6001`. Runs are written as for RoboDojo, to `runs/<task>__<exp_name>__<seed>__<time>/`.
-
-## 5. Tests
-
-```sh
-python -m unittest discover -s tests -q   # CPU: no simulator or model
+# Cross-episode playbook memory (--memory DIR --learn)
+python -m cleanrua.direct_memory_dexjoco --native-root /path/to/dexjoco --task click_mouse --memory runs/mem --learn
 ```

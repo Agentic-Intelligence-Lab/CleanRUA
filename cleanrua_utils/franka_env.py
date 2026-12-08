@@ -3,7 +3,7 @@
 Nothing here knows about tools or language models. Site drivers talk to the hardware; this layer checks every
 target against the station's limits before anything moves, and stops every device on a fault.
 
-Configuration, a JSON file (see docs/environments/franka.md):
+Configuration, a JSON file (see docs/installation/franka.md):
     {'arms': {arm: {'driver': 'module:Class', 'args': {...}, 'tool': optional gripper driver spec,
                     'station_T_base': [x, y, z, roll, pitch, yaw] of the arm base in the station frame (default zeros),
                     'workspace_m': [[xmin, ymin, zmin], [xmax, ymax, zmax]] for the TCP, in the arm's base frame,

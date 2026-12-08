@@ -1,5 +1,5 @@
 # Direct on a real Franka workstation: an MLLM moves the arms one motion at a time, through three tools.
-# Setup and usage: docs/environments/franka.md
+# Setup and usage: docs/installation/franka.md
 import base64
 import inspect
 import io
@@ -40,7 +40,7 @@ class Args:
 
     # Environment
     config: Path = Path('station.json')
-    """station configuration: drivers, cameras and limits (docs/environments/franka.md)"""
+    """station configuration: drivers, cameras and limits (docs/installation/franka.md)"""
     task: str = 'Stack the red cube on the blue cube.'
     """task instruction given to the model"""
     step_limit: int = 100
