@@ -5,7 +5,7 @@
 Following the *CleanRL* design philosophy, CleanRUA provides single-file, high-quality implementations of robot-use agents for reproducible research. The highlighted features are:
 
 - Each code file contains a whole agent, including the prompt, tools, and the interaction loop.
-- The environments are plain Gymnasium environments, from simulation benchmarks to real Franka arms.
+- The environments are plain Gymnasium environments, from simulation benchmarks to real robots.
 - CleanRUA aims to reveal the lower bound of a model's embodied capability through the most minimal harness.
 
 <img alt="Successful episodes, from left to right: Direct stacking blocks on RoboDojo, Monitor lifting the bucket with the boxed food inside on DexJoCo, Direct stacking two blocks on RoboTwin, and a real Franka arm stacking the red cube on the blue cube with Qwen4-Max" src="docs/assets/demo.gif" width="100%" />
@@ -24,7 +24,7 @@ Following the *CleanRL* design philosophy, CleanRUA provides single-file, high-q
 >   | DexJoCo | Simulation | Panda arms with Allegro hands | [Guide](docs/installation/dexjoco.md) |
 >   | Franka | Real world | Franka arms, your own drivers | [Guide](docs/installation/franka.md) |
 >
-> - **Run an agent.** Each agent file pairs one algorithm with one environment; configure your MLLM and start the agent.
+> - **Run an agent.** Each agent file pairs one algorithm with one environment, configure your MLLM and start the agent.
 >   ```sh
 >   export CLEANRUA_MODEL_NAME=YOUR_MODEL
 >   export CLEANRUA_BASE_URL=YOUR_PROVIDER
