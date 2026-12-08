@@ -26,7 +26,7 @@ html {
   scroll-padding-top: 4rem;
 }
 
-@media screen and (min-width: 1280px) {
+@media screen and (min-width: 1200px) {
   html {
     scroll-padding-top: 1.5rem;
   }
@@ -109,10 +109,17 @@ body {
   line-height: 1.1 !important;
 }
 
-@media screen and (min-width: 1024px) {
+/* Keep the title on one line except on phones */
+@media screen and (min-width: 769px) {
   .publication-title {
     white-space: nowrap;
-    font-size: clamp(1.9rem, 2.55vw, 2.6rem) !important;
+    font-size: 3.2vw !important;
+  }
+}
+
+@media screen and (min-width: 1200px) {
+  .publication-title {
+    font-size: clamp(1.75rem, 2.35vw, 2.6rem) !important;
   }
 }
 
@@ -416,7 +423,7 @@ pre code {
   visibility: visible;
 }
 
-/* Navigation: a floating timeline card on wide screens, a sticky top bar otherwise */
+/* Navigation: a table of contents beside the content on wide screens, a sticky top bar otherwise */
 .side-nav {
   position: sticky;
   top: 0;
@@ -444,6 +451,10 @@ pre code {
 
 .side-nav-brand:hover {
   color: var(--text-primary);
+}
+
+.side-nav-brand .toc-title {
+  display: none;
 }
 
 .side-nav-brand img {
@@ -506,128 +517,75 @@ pre code {
   transform: scaleX(1);
 }
 
-.nav-dot {
-  display: none;
-}
+@media screen and (min-width: 1200px) {
+  :root {
+    /* Leave the same margin on both sides so the content stays centered next to the nav */
+    --nav-space: 200px;
+    --content-width: min(1120px, calc(100vw - 2 * var(--nav-space)));
+  }
 
-.side-nav-links {
-  display: none;
-}
+  .container.is-max-widescreen {
+    max-width: var(--content-width);
+  }
 
-@media screen and (min-width: 1280px) {
   .side-nav {
     position: fixed;
-    top: 50%;
-    left: 1.5rem;
-    transform: translateY(-50%);
-    width: 196px;
+    top: 6rem;
+    left: max(1rem, calc((100vw - var(--content-width)) / 2 - var(--nav-space) + 1.5rem));
+    width: calc(var(--nav-space) - 2.5rem);
     flex-direction: column;
     align-items: stretch;
     gap: 0;
-    padding: 1.4rem 0.9rem 1.1rem;
-    border: 1px solid var(--border-color);
-    border-radius: var(--border-radius-lg);
-    box-shadow: var(--shadow-lg);
-  }
-
-  /* Shift the content, not the section backgrounds, which still span the full width */
-  #main-content > section {
-    padding-left: 236px;
-  }
-
-  #main-content > section.section, .footer {
-    padding-left: calc(236px + 1.5rem);
+    padding: 0;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: none;
   }
 
   .side-nav-brand {
-    padding: 0 0.45rem 1.1rem;
-    margin-bottom: 0.9rem;
-    border-bottom: 1px solid var(--border-color);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    padding: 0 0 0.75rem 0.9rem;
+  }
+
+  .side-nav-brand img, .side-nav-brand .brand-name {
+    display: none;
+  }
+
+  .side-nav-brand .toc-title {
+    display: inline;
   }
 
   .side-nav-list {
-    position: relative;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: 0;
     overflow: visible;
-  }
-
-  /* The timeline track behind the dots */
-  .side-nav-list::before {
-    content: '';
-    position: absolute;
-    top: 1.1rem;
-    bottom: 1.1rem;
-    left: 1.05rem;
-    width: 2px;
-    border-radius: 2px;
-    background: var(--border-color);
+    border-left: 2px solid var(--border-color);
   }
 
   .side-nav-list a {
-    gap: 0.85rem;
-    padding: 0.55rem 0.7rem;
-    font-size: 0.95rem;
+    margin-left: -2px;
+    padding: 0.4rem 0.9rem;
+    border-radius: 0;
+    border-left: 2px solid transparent;
+    font-size: 0.92rem;
+  }
+
+  .side-nav-list a:hover {
+    background: transparent;
+    border-left-color: var(--text-light);
+  }
+
+  .side-nav-list a.is-active {
+    border-left-color: var(--primary-color);
   }
 
   .side-nav-list a::after {
     display: none;
-  }
-
-  .side-nav-list a.is-active {
-    background: #eff6ff;
-  }
-
-  .nav-dot {
-    display: block;
-    position: relative;
-    z-index: 1;
-    flex-shrink: 0;
-    width: 10px;
-    height: 10px;
-    margin-left: 0.15rem;
-    border-radius: 50%;
-    background: var(--background-primary);
-    border: 2px solid var(--text-light);
-    transition: var(--transition);
-  }
-
-  .side-nav-list a:hover .nav-dot {
-    border-color: var(--primary-color);
-  }
-
-  .side-nav-list a.is-active .nav-dot {
-    border-color: transparent;
-    background: var(--gradient-accent);
-    box-shadow: 0 0 0 4px rgb(245 87 108 / 0.15);
-    transform: scale(1.2);
-  }
-
-  .side-nav-links {
-    display: flex;
-    gap: 0.5rem;
-    margin-top: 0.9rem;
-    padding: 0.9rem 0.45rem 0;
-    border-top: 1px solid var(--border-color);
-  }
-
-  .side-nav-links a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    color: var(--text-secondary);
-    background: var(--background-accent);
-    font-size: 1.05rem;
-    transition: var(--transition);
-  }
-
-  .side-nav-links a:hover {
-    color: white;
-    background: var(--primary-color);
-    transform: translateY(-2px);
   }
 }
 
@@ -731,9 +689,6 @@ a:focus-visible {
     display: none !important;
   }
 
-  #main-content > section, .footer {
-    padding-left: 1.5rem !important;
-  }
 
   .hero, .section {
     animation: none;
