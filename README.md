@@ -38,18 +38,15 @@ Following the *CleanRL* design philosophy, CleanRUA provides single-file, high-q
 
 | Algorithm | Variants implemented |
 |---|---|
-| **🕹️ Direct**<br><img src="docs/assets/paradigms/direct.svg" width="360" alt="Direct: the MLLM sends a target pose to inverse kinematics, which moves the robot." /> | [`direct_robodojo.py`](cleanrua/direct_robodojo.py)<br>[`direct_roboclock.py`](cleanrua/direct_roboclock.py)<br>[`direct_robotwin.py`](cleanrua/direct_robotwin.py)<br>[`direct_dexjoco.py`](cleanrua/direct_dexjoco.py)<br>[`direct_franka.py`](cleanrua/direct_franka.py)<br>[`direct_depth_robodojo.py`](cleanrua/direct_depth_robodojo.py)<br>[`direct_solve_robodojo.py`](cleanrua/direct_solve_robodojo.py)<br>[`direct_memory_robodojo.py`](cleanrua/direct_memory_robodojo.py)<br>[`direct_memory_dexjoco.py`](cleanrua/direct_memory_dexjoco.py) |
-| **💻 CaP**<br><img src="docs/assets/paradigms/cap.svg" width="360" alt="CaP: the MLLM sends a program to a Python robot API, which moves the robot." /> | [`cap_robodojo.py`](cleanrua/cap_robodojo.py)<br>[`cap_roboclock.py`](cleanrua/cap_roboclock.py)<br>[`cap_robotwin.py`](cleanrua/cap_robotwin.py)<br>[`cap_dexjoco.py`](cleanrua/cap_dexjoco.py)<br>[`cap_depth_robodojo.py`](cleanrua/cap_depth_robodojo.py)<br>[`cap_explore_dexjoco.py`](cleanrua/cap_explore_dexjoco.py)<br>[`cap_memory_robodojo.py`](cleanrua/cap_memory_robodojo.py)<br>[`cap_memory_dexjoco.py`](cleanrua/cap_memory_dexjoco.py) |
-| **🤝 Delegate**<br><img src="docs/assets/paradigms/delegate.svg" width="360" alt="Delegate: the MLLM sends an instruction to a VLA, Pi0.5, which moves the robot." /> | [`delegate_robodojo.py`](cleanrua/delegate_robodojo.py)<br>[`delegate_robotwin.py`](cleanrua/delegate_robotwin.py)<br>[`delegate_dexjoco.py`](cleanrua/delegate_dexjoco.py)<br>[`delegate_depth_robodojo.py`](cleanrua/delegate_depth_robodojo.py)<br>[`delegate_memory_robodojo.py`](cleanrua/delegate_memory_robodojo.py)<br>[`delegate_memory_dexjoco.py`](cleanrua/delegate_memory_dexjoco.py) |
-| **👀 Monitor**<br><img src="docs/assets/paradigms/monitor.svg" width="360" alt="Monitor: a VLA works on the task instruction while the MLLM lets it go on or corrects the robot." /> | [`monitor_robodojo.py`](cleanrua/monitor_robodojo.py)<br>[`monitor_robotwin.py`](cleanrua/monitor_robotwin.py)<br>[`monitor_dexjoco.py`](cleanrua/monitor_dexjoco.py)<br>[`monitor_depth_robodojo.py`](cleanrua/monitor_depth_robodojo.py)<br>[`monitor_memory_robodojo.py`](cleanrua/monitor_memory_robodojo.py)<br>[`monitor_memory_dexjoco.py`](cleanrua/monitor_memory_dexjoco.py) |
+| **🕹️ Direct** | [`direct_robodojo.py`](cleanrua/direct_robodojo.py) · [`direct_roboclock.py`](cleanrua/direct_roboclock.py) · [`direct_robotwin.py`](cleanrua/direct_robotwin.py) · [`direct_dexjoco.py`](cleanrua/direct_dexjoco.py) · [`direct_franka.py`](cleanrua/direct_franka.py) · [`direct_depth_robodojo.py`](cleanrua/direct_depth_robodojo.py) · [`direct_solve_robodojo.py`](cleanrua/direct_solve_robodojo.py) · [`direct_memory_robodojo.py`](cleanrua/direct_memory_robodojo.py) · [`direct_memory_dexjoco.py`](cleanrua/direct_memory_dexjoco.py) |
+| **💻 CaP** | [`cap_robodojo.py`](cleanrua/cap_robodojo.py) · [`cap_roboclock.py`](cleanrua/cap_roboclock.py) · [`cap_robotwin.py`](cleanrua/cap_robotwin.py) · [`cap_dexjoco.py`](cleanrua/cap_dexjoco.py) · [`cap_depth_robodojo.py`](cleanrua/cap_depth_robodojo.py) · [`cap_explore_dexjoco.py`](cleanrua/cap_explore_dexjoco.py) · [`cap_memory_robodojo.py`](cleanrua/cap_memory_robodojo.py) · [`cap_memory_dexjoco.py`](cleanrua/cap_memory_dexjoco.py) |
+| **🤝 Delegate** | [`delegate_robodojo.py`](cleanrua/delegate_robodojo.py) · [`delegate_robotwin.py`](cleanrua/delegate_robotwin.py) · [`delegate_dexjoco.py`](cleanrua/delegate_dexjoco.py) · [`delegate_depth_robodojo.py`](cleanrua/delegate_depth_robodojo.py) · [`delegate_memory_robodojo.py`](cleanrua/delegate_memory_robodojo.py) · [`delegate_memory_dexjoco.py`](cleanrua/delegate_memory_dexjoco.py) |
+| **👀 Monitor** | [`monitor_robodojo.py`](cleanrua/monitor_robodojo.py) · [`monitor_robotwin.py`](cleanrua/monitor_robotwin.py) · [`monitor_dexjoco.py`](cleanrua/monitor_dexjoco.py) · [`monitor_depth_robodojo.py`](cleanrua/monitor_depth_robodojo.py) · [`monitor_memory_robodojo.py`](cleanrua/monitor_memory_robodojo.py) · [`monitor_memory_dexjoco.py`](cleanrua/monitor_memory_dexjoco.py) |
 
-> **🕹️ Direct**: an MLLM moves the arms itself with motion tools, sending target poses to inverse kinematics.
->
-> **💻 CaP**: an MLLM writes Python programs that move the arms through a robot API.
->
-> **🤝 Delegate**: an MLLM breaks the task into sub-task instructions for a VLA, and can also move the arms itself.
->
-> **👀 Monitor**: a VLA does the task while an MLLM watches it, letting it go on or correcting failures with motion tools.
+- `Direct`: an MLLM moves the arms itself with motion tools, sending target poses to inverse kinematics.
+- `CaP`: an MLLM writes Python programs that move the arms through a robot API.
+- `Delegate`: an MLLM breaks the task into sub-task instructions for a VLA, and can also move the arms itself.
+- `Monitor`: a VLA does the task while an MLLM watches it, letting it go on or correcting failures with motion tools.
 
 ## Cite us
 
