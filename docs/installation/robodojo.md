@@ -77,9 +77,9 @@ python -m cleanrua.cap_robodojo    --native-root /path/to/RoboDojo --task stack_
 python -m cleanrua.delegate_robodojo --native-root /path/to/RoboDojo --task stack_bowls
 python -m cleanrua.monitor_robodojo  --native-root /path/to/RoboDojo --task stack_bowls
 
-# Optional: RGB-D metric depth (--depth-images) or cross-episode playbook memory (--memory DIR --learn)
+# Optional: RGB-D metric depth (--depth-images) or cross-episode playbook memory (--memory-dir DIR --learn)
 python -m cleanrua.direct_depth_robodojo  --native-root /path/to/RoboDojo --task stack_blocks --depth-images
-python -m cleanrua.cap_memory_robodojo    --native-root /path/to/RoboDojo --task stack_blocks --memory runs/mem --learn
+python -m cleanrua.cap_memory_robodojo    --native-root /path/to/RoboDojo --task stack_blocks --memory-dir runs/mem --learn
 
 # Quick smoke check (no model API required)
 python tests/smoke_robodojo.py --native-root /path/to/RoboDojo

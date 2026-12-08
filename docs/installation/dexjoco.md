@@ -73,6 +73,6 @@ python -m cleanrua.delegate_dexjoco     --native-root /path/to/dexjoco --task pi
 python -m cleanrua.monitor_dexjoco      --native-root /path/to/dexjoco --task pick_bucket --seed 0
 python -m cleanrua.cap_delegate_dexjoco --native-root /path/to/dexjoco --task pick_bucket --seed 0
 
-# Cross-episode playbook memory (--memory DIR --learn)
-python -m cleanrua.direct_memory_dexjoco --native-root /path/to/dexjoco --task click_mouse --memory runs/mem --learn
+# Cross-episode playbook memory (--memory-dir DIR --learn)
+python -m cleanrua.direct_memory_dexjoco --native-root /path/to/dexjoco --task click_mouse --memory-dir runs/mem --learn
 ```
