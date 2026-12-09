@@ -57,7 +57,7 @@ function updateActiveNav() {
   const links = Array.from(document.querySelectorAll('.side-nav li a[href^="#"]'));
   if (!links.length) return;
   const marker = window.innerHeight * 0.3;
-  let active = links[0];
+  let active = null;
   links.forEach(function (link) {
     const section = document.querySelector(link.getAttribute('href'));
     if (section && section.getBoundingClientRect().top <= marker) active = link;
