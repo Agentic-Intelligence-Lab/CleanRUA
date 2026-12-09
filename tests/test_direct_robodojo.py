@@ -19,7 +19,7 @@ class FakeRoboDojo(gym.Env):
     """Same spaces as RoboDojoEnv; solve_ik remembers the requested pose and step() reaches it.
     Like the real X5, a closed empty gripper measures above 0 (here 0.2)."""
 
-    def __init__(self, ik_fails_after: int | None = None, stuck: bool = False):
+    def __init__(self, ik_fails_after: int | None = None, stuck: bool = False, step_limit: int = 800):
         box = lambda shape, low=-np.inf, high=np.inf, dtype=np.float64: gym.spaces.Box(low, high, shape, dtype)
         arm = gym.spaces.Dict({'joints': box((6,)), 'ee_pose': box((7,)), 'gripper': box((), 0, 1),
                                'gripper_command': box((), 0, 1)})
@@ -30,7 +30,7 @@ class FakeRoboDojo(gym.Env):
             'cameras': gym.spaces.Dict({'head': gym.spaces.Dict({
                 'rgb': box((4, 4, 3), 0, 255, np.uint8), 'intrinsic_K': box((3, 3)), 'T_world_from_optical': box((4, 4))})}),
             'native_steps': gym.spaces.Discrete(801)})
-        self.ik_fails_after, self.ik_calls, self.stuck = ik_fails_after, 0, stuck
+        self.ik_fails_after, self.ik_calls, self.stuck, self.step_limit = ik_fails_after, 0, stuck, step_limit
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
@@ -59,7 +59,7 @@ class FakeRoboDojo(gym.Env):
             if a in self.pending and not self.stuck:  # A stuck arm never reaches the requested link6 pose.
                 self.arms[a]['ee_pose'] = self.pending.pop(a)
         self.steps += 1
-        return self._obs(), 0., False, False, {'success': False}
+        return self._obs(), 0., False, self.steps >= self.step_limit, {'success': False}
 
     def native_observation(self):
         return {'state': {f'{a}_arm_joint_state': self.arms[a]['joints'].tolist() for a in ARMS}, 'instruction': 'native'}

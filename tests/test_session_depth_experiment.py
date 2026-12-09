@@ -33,7 +33,7 @@ class ExperimentTest(unittest.TestCase):
             groups = Counter((j['task'], j['family'], j['condition']) for j in plan['jobs'])
             self.assertEqual(set(groups.values()), {5})
             self.assertFalse(plan['http_model_equivalent'])
-            source = root / 'source/cleanrua/direct_depth_robodojo.py'
+            source = root / 'source/cleanrua/experimental/direct_depth_robodojo.py'
             source.write_text(source.read_text() + '\n# changed')
             with self.assertRaisesRegex(ValueError, 'Frozen source changed'):
                 experiment.verify(root)

@@ -55,11 +55,6 @@ class Args:
     depth_queries: bool = True
     """enable numeric visible-surface queries; disable for RGB-only or depth-image-only ablations"""
 
-    motion_planner: Literal['ik', 'curobo'] = 'ik'
-    """Cartesian waypoint IK, or native CuRobo joint-path planning; no silent fallback"""
-    control_cap: int | None = None
-    """maximum physics steps before a new model observation; truncates and discards a CaP program's suffix"""
-
     # Model
     model_env: str = 'CLEANRUA_MODEL_NAME'
     """name of the environment variable holding a Chat Completions model with vision, tool calling and usage reporting"""
@@ -76,7 +71,7 @@ class Args:
     again, at most twice"""
     history_size: int | None = 4
     """number of past tool call/result pairs kept in context (text only, no old images); None keeps all"""
-    max_output_tokens: int = 1024
+    max_output_tokens: int = 32768
     """output-token limit per model response"""
     request_timeout: float = 300.
     """HTTP timeout per model request, in seconds"""
@@ -114,12 +109,8 @@ class RoboDojoWrapper(gym.Wrapper):
             'Absolute world grasp-site [x,y,z,roll,pitch,yaw]; metres and fixed-axis XYZ radians, R=Rz(yaw)@Ry(pitch)@Rx(roll).'))]
         gripper: Annotated[float, Field(ge=0, le=1, description='Normalized opening: 0=closed, 1=open.')] | None = None
 
-    def __init__(self, env: gym.Env, *, depth_queries: bool = True,
-                 motion_planner: str = 'ik', control_cap: int | None = None):
+    def __init__(self, env: gym.Env, *, depth_queries: bool = True):
         super().__init__(env)
-        if motion_planner not in ('ik', 'curobo') or (control_cap is not None and control_cap < 1):
-            raise ValueError('Choose ik/curobo and a positive control_cap (or None)')
-        self.motion_planner, self.control_cap = motion_planner, control_cap
         self.enable_depth_queries = depth_queries
         # The tools: each method's signature becomes its argument model, its docstring the tool description.
         self.tools = {}
@@ -144,8 +135,11 @@ class RoboDojoWrapper(gym.Wrapper):
         for name, (method, arguments) in self.tools.items():
             schema = arguments.model_json_schema()
             definitions = schema.pop('$defs', {})  # Inline nested models: not every provider resolves `$ref`.
-            schema = json.loads(json.dumps(schema), object_hook=lambda node: definitions.get(
-                node.get('$ref', '').split('/')[-1], node))
+            text = json.dumps(schema)
+            while '$ref' in text:  # An inlined definition may itself refer to another.
+                text = json.dumps(json.loads(text, object_hook=lambda node: definitions.get(
+                    node.get('$ref', '').split('/')[-1], node)))
+            schema = json.loads(text)
             tools.append({'type': 'function', 'function': {
                 'name': name, 'description': inspect.getdoc(method), 'parameters': schema}})
         return tools
@@ -177,9 +171,6 @@ class RoboDojoWrapper(gym.Wrapper):
                 self.observation = self._with_poses(observation)
                 reward += r
                 self.feedback['steps'] += 1
-                if self.control_cap is not None and self.feedback['steps'] >= self.control_cap:
-                    self.feedback.update(control_cap_reached=True, stop_reason='control_cap')
-                    break  # Closing the generator cancels any remaining motion/program; it is never resumed.
                 if terminated or truncated:
                     break
         except ValueError as exc:
@@ -280,47 +271,6 @@ class RoboDojoWrapper(gym.Wrapper):
         only selected visible surfaces, not hidden object extent. All-invalid depth returns an error."""
         self.feedback['geometry'] = self._depth_points(camera, pixels)
 
-    def _planned_move(self, targets, profile, max_steps):
-        """Execute a fresh CuRobo path; close/release only after measured pose arrival. Never retain a suffix."""
-        if len({target.arm for target in targets}) != len(targets):
-            raise ValueError('Each arm may appear in only one target')
-        position_tolerance, orientation_tolerance = {
-            'standard': (.03, .1), 'approach': (.02, .05), 'precision': (.005, .05)}[profile]
-        goals = {t.arm: (np.asarray(t.pose[:3]), Rotation.from_euler('xyz', t.pose[3:])) for t in targets}
-        paths = {arm: self.unwrapped.plan_joint_path(arm, p - r.apply(self.grasp_site), r.as_quat(scalar_first=True))
-                 for arm, (p, r) in goals.items()}
-        path_steps, dwell = max(len(path) for path in paths.values()), 0
-        needs_gripper = any(t.gripper is not None for t in targets)
-        result = {'planner': 'curobo', 'planned_arm_steps': path_steps, 'executed_steps': 0,
-                  'targets_reached': False, 'stop_reason': 'max_steps'}
-        for index in range(max_steps):
-            arms, motion = self.observation['arms'], self._hold()
-            arrived = all(np.linalg.norm(arms[a]['pose'][:3] - p) <= position_tolerance
-                          and (Rotation.from_euler('xyz', arms[a]['pose'][3:]).inv() * r).magnitude()
-                          <= orientation_tolerance for a, (p, r) in goals.items())
-            actuate = index >= path_steps and arrived and needs_gripper
-            for target in targets:
-                path = paths[target.arm]
-                motion['joints'][target.arm] = path[min(index, len(path) - 1)].copy()
-                if actuate and target.gripper is not None:
-                    motion['grippers'][target.arm] = np.array(target.gripper)
-            try:
-                yield motion
-            finally:
-                result['executed_steps'] += 1
-                arms = self.observation['arms']
-                result['errors'] = {a: [round(float(np.linalg.norm(arms[a]['pose'][:3] - p)), 4),
-                    round(float((Rotation.from_euler('xyz', arms[a]['pose'][3:]).inv() * r).magnitude()), 4)]
-                    for a, (p, r) in goals.items()}
-                self.feedback['motion'] = result.copy()
-            dwell = dwell + 1 if actuate else 0
-            arrived = all(p <= position_tolerance and o <= orientation_tolerance for p, o in result['errors'].values())
-            if index + 1 >= path_steps and arrived and (not needs_gripper or dwell >= 6):
-                result.update(targets_reached=True, stop_reason='targets_reached')
-                self.feedback['motion'] = result.copy()
-                return result
-        return result
-
     def _hold(self) -> dict:
         arms = self.observation['arms']
         return {'joints': {name: arm['joints'] for name, arm in arms.items()},
@@ -336,16 +286,12 @@ class RoboDojoWrapper(gym.Wrapper):
         supplied opening (0 closed, 1 open) applies during motion, not after arrival.
         Profiles: standard: 0.04m increments/0.03m position/0.1rad orientation tolerance; approach: 0.04m/0.02m/0.05rad;
         precision: 0.01m/0.005m/0.05rad. Rotation consumes displacement budget. Position and orientation interpolate
-        together; one goal does not express 'move then rotate'. Use separate calls for ordered stages such as
-        close-then-lift, and inspect feedback before dependent actions. Unlisted arms hold.
+        together; one goal does not express 'move then rotate'. Unlisted arms hold.
         The call stops once every pose is within tolerance and requested fingers stopped moving (targets_reached),
         when an arm stops making progress (stalled), when the next waypoint has no inverse-kinematics solution
         without a joint jump over 1 rad (ik_failed), or after max_steps control steps; read stop_reason and the
         per-arm [position, orientation] errors. Fingers stopping early can mean they closed on an object. These are
         target bounds, not collision guarantees; pose arrival is not object contact."""
-        if self.motion_planner == 'curobo':
-            self.feedback.update((yield from self._planned_move(targets, profile, max_steps)))
-            return
         step_m, position_tolerance, orientation_tolerance = {
             'standard': (.04, .03, .1), 'approach': (.04, .02, .05), 'precision': (.01, .005, .05)}[profile]
         if len({target.arm for target in targets}) != len(targets):
@@ -404,7 +350,7 @@ class RoboDojoWrapper(gym.Wrapper):
 
     def hold(self, steps: Annotated[int, Field(ge=1, le=40)] = 1):
         """Advance physics holding measured arm joints and existing gripper commands for `steps` control steps.
-        Native termination stops early. Inspect the returned images and state; this consumes action steps."""
+        Native termination stops early; this consumes control steps."""
         for _ in range(steps):
             yield self._hold()
 
@@ -441,6 +387,7 @@ contact sensor.
 - Camera calibration: `intrinsic_K` maps optical coordinates to pixels and `T_world_from_optical` maps them to world \
 metres. The optical frame has x right, y down and z forward.
 - Earlier turns keep their tool calls and results as text; only the current observation has images.
+- A tool result without an error means the call ran, not that it had the intended effect.
 
 # Scene depth
 - Use `depth_points(camera, pixels)` to ground target positions in measured visible surfaces before contact.
@@ -455,15 +402,6 @@ metres. The optical frame has x right, y down and z forward.
 # Time
 - A control step advances 10 physics ticks at 250 Hz.
 - Every motion spends control steps in proportion to its length. The episode ends when `steps_remaining` reaches 0.
-
-# How to work
-- Ground every target in the images and the measured state. Do not invent object coordinates.
-- Work in small stages, and check the measured result of a stage before any stage that depends on it.
-- A tool call that ran without error did not necessarily have the intended effect or advance the task.
-- If an action fails, stalls or has no effect, change the target, orientation, arm or approach instead of repeating \
-it unchanged.
-- `ik_failed` means the arm cannot reach the next waypoint toward its goal without a large joint jump; `errors` \
-gives how far each arm still is from its goal. Change the pose or the arm; the same call will fail again.
 
 # Finishing
 - Call `finish` only when every task requirement is visibly satisfied in the current observation.
@@ -491,17 +429,6 @@ moving, or `finish`.
                          '  blue=0m, cyan=0.5m, green=1m, yellow=1.5m, red=2m, white>2m, magenta=invalid.\n'
                          '- Missing views are reported in depth_errors. Depth shows visible surfaces only.')
         self.system_prompt = before + ('# Scene depth\n' + '\n'.join(depth) + '\n\n' if depth else '') + '# Time\n' + after
-        if args.motion_planner == 'curobo':
-            self.system_prompt += ('\n\n# Selected motion planner\n'
-                'CuRobo plans a whole joint path to each grasp-site goal. Profiles select arrival tolerances;\n'
-                'Cartesian increment and waypoint-IK descriptions do not apply in this mode. Gripper changes\n'
-                'run only after measured pose arrival, with six control steps of dwell. A failed plan moves\n'
-                'neither arm. A truncated path is discarded; inspect arrival errors before trying again.\n'
-                'The native collision model includes the table and self-collision, not all scene objects.')
-        if args.control_cap is not None:
-            self.system_prompt += (f'\nEach tool call executes at most {args.control_cap} control steps. '
-                'Any remaining motion or program is cancelled, not resumed. Read the next observation before '
-                'issuing a new call; do not rely on statements after a cancelled robot API call executing.')
         self.model = os.environ[args.model_env]
         self.client = httpx.Client(base_url=os.environ[args.base_url_env].rstrip('/') + '/', timeout=args.request_timeout,
                                    headers={'Authorization': f'Bearer {os.environ[args.api_key_env]}'},
@@ -561,6 +488,7 @@ moving, or `finish`.
                     response.raise_for_status()
                     break
                 except httpx.HTTPError as exc:
+                    self.usage.update(model_s=time.time() - start)  # Failed attempts count too.
                     retryable = isinstance(exc, httpx.TransportError) or (
                         isinstance(exc, httpx.HTTPStatusError) and
                         (exc.response.status_code == 429 or exc.response.status_code >= 500))
@@ -611,8 +539,7 @@ if __name__ == '__main__':
                      render_mode='rgb_array' if args.capture_video else None, render_calibration=True)
     if args.capture_video:
         env = gym.wrappers.RecordVideo(env, str(run_dir / 'videos'), episode_trigger=lambda _: True, disable_logger=True)
-    env = RoboDojoWrapper(env, depth_queries=args.depth_queries,
-                          motion_planner=args.motion_planner, control_cap=args.control_cap)
+    env = RoboDojoWrapper(env, depth_queries=args.depth_queries)
     agent = RUAgent(args, env.schemas())
     try:
         observation, info = env.reset(seed=args.seed)
@@ -682,7 +609,6 @@ if __name__ == '__main__':
         verdict = env.unwrapped.evaluate()  # Official outcome; never shown to the agent.
         result = {'algorithm': args.exp_name, 'task': args.task, 'model': agent.model, 'commit': commit,
                   'stop_reason': stop_reason, 'model_error_detail': model_error_detail,
-                  'motion_planner': args.motion_planner, 'control_cap': args.control_cap,
                   **verdict, 'agent_finished': env.finished,
                   'finish_correct': env.finished and verdict['success'], 'decisions': decision,
                   'native_steps': env.observation['native_steps'], 'step_limit': agent.step_limit,

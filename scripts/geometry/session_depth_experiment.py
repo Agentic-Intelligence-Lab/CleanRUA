@@ -15,7 +15,7 @@ import shutil
 import subprocess
 import sys
 
-SOURCES = ('cleanrua/direct_depth_robodojo.py', 'cleanrua/cap_depth_robodojo.py',
+SOURCES = ('cleanrua/experimental/direct_depth_robodojo.py', 'cleanrua/experimental/cap_depth_robodojo.py',
            'cleanrua_utils/__init__.py', 'cleanrua_utils/robodojo_env.py',
            'cleanrua_utils/robodojo_task_requirements.json', 'scripts/memory/session_bridge.py',
            'scripts/geometry/session_depth_experiment.py')
@@ -84,7 +84,7 @@ def run(root, job_id):
     folder.mkdir(parents=True, exist_ok=False)  # Never silently rerun or replace a failed trial.
     command = [sys.executable, '-u', '-m', 'scripts.memory.session_bridge',
                '--directory', str(folder / 'bridge'), '--context-mode', 'isolated',
-               '--module', f'cleanrua.{job["family"]}_depth_robodojo', '--',
+               '--module', f'cleanrua.experimental.{job["family"]}_depth_robodojo', '--',
                '--native-root', plan['native_root'], '--task', job['task'],
                '--layout', str(root / 'layouts' / job['layout']), '--output-dir', str(folder / 'runs'),
                '--motion-planner', plan['motion_planner'], '--control-cap', str(plan['control_cap']),

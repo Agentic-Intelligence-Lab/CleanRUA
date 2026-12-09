@@ -53,7 +53,7 @@ The model must accept images and tool calls. A few flags cover provider differen
 | `--provider aliyun` | Alibaba Cloud Bailian with thinking turned off (`enable_thinking=False`). |
 | `--reasoning-effort high` | Send a reasoning effort with every request; the default leaves it to the provider. |
 | `--tool-choice auto` | For providers that refuse `tool_choice="required"` while reasoning. |
-| `--max-output-tokens 32768` | Give reasoning models room to think; replies cut off before the tool call fail as `no tool call`. |
+| `--max-output-tokens 32768` | The default. A reply cut off before its tool call fails as `no tool call`; lower it only for providers that cap `max_tokens`. |
 
 ## 4. (Optional) Start a VLA policy server
 
@@ -69,14 +69,14 @@ Agent files are named `<paradigm>[_<variant>]_<environment>.py`. The paradigm is
 | Variant | Ability | Example flags |
 |---|---|---|
 | none | The base paradigm. | |
-| `depth` | Metric-depth queries, optionally depth images (RoboDojo). | `--depth-images` |
-| `solve` | Sparse ordered keyposes and metric 3D point queries, following SOLVE (RoboDojo). | `--max-output-tokens 32768` |
-| `memory` | A per-task playbook rewritten after each episode. | `--memory-dir runs/memory`, `--no-learn` to freeze it |
-| `explore` | Explores, then compiles a Python policy that needs no MLLM at test time (DexJoCo). | |
+| `depth` | Direct with metric scene depth: a `depth_points` tool, optionally depth images (RoboDojo, DexJoCo). | `--depth-images`, `--no-depth-queries` |
+| `solve` | Direct through sparse ordered keyposes and cross-view 3D point queries, following SOLVE (RoboDojo, DexJoCo). | `--max-point-queries` |
+| `memory` | A per-task playbook rewritten after each episode, kept in `runs/memory/<agent>/<task>.md` by default (Direct, CaP). | `--memory-dir DIR`, `--no-learn` to freeze it |
+| `rax` | CaP that explores over a few attempts, compiles a program, and once verified runs it without the MLLM, following RAX (RoboDojo, DexJoCo). | `--memory-dir DIR`, `--attempts`, `--verify-runs`, `--no-learn` to only run the program |
 
 ```sh
 python -m cleanrua.direct_robodojo --native-root /path/to/RoboDojo --task stack_bowls
-python -m cleanrua.direct_solve_robodojo --native-root /path/to/RoboDojo --task stack_bowls --max-output-tokens 32768
+python -m cleanrua.direct_solve_robodojo --native-root /path/to/RoboDojo --task stack_bowls
 python -m cleanrua.direct_robodojo --help  # every option, with its default
 ```
 
@@ -95,7 +95,7 @@ Each episode stops on success, `finish`, or a budget: `--max-decisions`, `--max-
 
 ```sh
 python -m cleanrua_utils.benchmark run --native-root /path/to/RoboDojo \
-  --algorithms direct cap --tasks stack_bowls stack_blocks --repeats 3 -- --max-output-tokens 32768
+  --algorithms direct cap --tasks stack_bowls stack_blocks --repeats 3
 python -m cleanrua_utils.benchmark summary runs/benchmark
 ```
 
@@ -104,6 +104,6 @@ Arguments after `--` go to every agent. Use `--benchmark dexjoco` or `--benchmar
 ## Troubleshooting
 
 - **Isaac Sim waits for input or hangs at exit.** Set `OMNI_KIT_ACCEPT_EULA=YES`, and run headless with an empty `DISPLAY` (`env -u DISPLAY ...`) so Kit does not open a dialog.
-- **`model_error: no tool call`.** The reply ran out of output tokens, usually inside reasoning. Raise `--max-output-tokens`.
+- **`model_error: no tool call`.** The reply ran out of output tokens, usually inside reasoning, or the provider capped `max_tokens` below the 32768 default.
 - **CUDA out of memory.** Run one Isaac Sim process per 8 GB of GPU memory, and keep Pi0.5 off the simulator's GPU when memory is tight.
 - **Unit tests.** They run on the CPU without a simulator or model: `python -m unittest discover -s tests -p "test_*.py"`.

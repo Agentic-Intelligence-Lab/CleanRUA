@@ -1,4 +1,4 @@
-"""Run CleanRUA agents on RoboDojo, DexJoCo or RoboTwin tasks, one process per episode, and summarize their result.json files.
+"""Run CleanRUA agents on RoboDojo, DexJoCo, RoboTwin or RoboClock tasks, one process per episode, and summarize their result.json files.
 
     python -m cleanrua_utils.benchmark run --algorithms direct cap --tasks stack_bowls stack_blocks --repeats 3 \
         --native-root /path/to/RoboDojo
@@ -7,9 +7,11 @@
     python -m cleanrua_utils.benchmark summary runs/benchmark
 
 Each episode runs `python -m cleanrua.<algorithm>_<benchmark>`, or `cleanrua.experimental.` for an experimental
-variant, with the given task and writes to
-`<output-dir>/<task>__<algorithm>_<benchmark>__<seed>__<time>/`. RoboDojo has one evaluation scene, seed 0; DexJoCo
-runs every seed in `--seeds`, such as `0-9` or `10,12`; RoboTwin uses exact scene seeds, e.g. `100000-100009`.
+variant (RoboTwin agents all live there), with the given task and writes to
+`<output-dir>/<task>__<algorithm>_<benchmark>__<seed>__<time>/`. RoboDojo has one evaluation scene, seed 0, but
+`--layouts DIR` makes seed `i` run the layout `DIR/<task>_i.json` (a RoboDojo `Assets/Eval_Layout/.../arx_x5/<n>`
+collection) and records it in the run folder's `layout.json`; DexJoCo runs every seed in `--seeds`, such as `0-9` or
+`10,12`; RoboTwin uses exact scene seeds, e.g. `100000-100009`; RoboClock takes `--domain` and task ids such as `B1`.
 Episodes run seed by seed, `--repeats` times each. An episode
 that exceeds `--episode-timeout` or reports GPU out-of-memory is killed and recorded as such, so one stuck simulator
 does not stop the batch. Delegate and Monitor need a matching VLA; RoboTwin can load its checkpoint locally.
@@ -34,9 +36,11 @@ import time
 from pathlib import Path
 
 ALGORITHMS = ('direct', 'cap', 'delegate', 'monitor',
-              'direct_memory', 'cap_memory', 'delegate_memory', 'monitor_memory',
-              'direct_solve', 'cap_delegate', 'cap_explore')
-EXPERIMENTAL = ('cap_geometry', 'cap_delegate_geometry', 'direct_geometry',
+              'direct_memory', 'cap_memory',
+              'direct_depth', 'direct_solve',
+              'cap_delegate', 'cap_rax')
+EXPERIMENTAL = ('delegate_memory', 'monitor_memory', 'delegate_depth', 'monitor_depth', 'cap_depth',
+                'cap_geometry', 'cap_delegate_geometry', 'direct_geometry',
                 'cap_adaptive', 'cap_aimd', 'cap_jev', 'cap_jevgate', 'cap_proportional', 'cap_selfpace', 'cap_tools', 'cap_ucb', 'direct_adaptive', 'direct_aimd', 'direct_jev', 'direct_jevgate', 'direct_proportional', 'direct_selfpace', 'direct_stream',
                 'direct_ucb', 'monitor_check', 'monitor_gate')  # In cleanrua/experimental/.
 
@@ -44,10 +48,19 @@ EXPERIMENTAL = ('cap_geometry', 'cap_delegate_geometry', 'direct_geometry',
 def run(args) -> None:
     if args.benchmark == 'robotwin' and set(args.algorithms) - {'direct', 'cap', 'delegate', 'monitor'}:
         raise ValueError('RoboTwin currently implements direct, cap, delegate and monitor')
+    layouts, domain = getattr(args, 'layouts', None), getattr(args, 'domain', 'lab')
     seeds = sorted({seed for part in args.seeds.split(',')
                     for seed in range(int(part.split('-')[0]), int(part.split('-')[-1]) + 1)})
-    if args.benchmark == 'robodojo' and seeds != [0]:
-        raise ValueError('RoboDojo has one evaluation scene, seed 0')
+    if args.benchmark == 'robodojo' and seeds != [0] and not layouts:
+        raise ValueError('RoboDojo has one evaluation scene, seed 0; give --layouts to index a layout collection')
+    if layouts:
+        if args.benchmark != 'robodojo':
+            raise ValueError('--layouts applies to RoboDojo only')
+        if missing := [f'{task}_{seed}.json' for task in args.tasks for seed in seeds
+                       if not (layouts / f'{task}_{seed}.json').is_file()]:
+            raise ValueError(f'Missing layouts in {layouts}: {missing}')
+    if args.benchmark == 'roboclock' and set(args.algorithms) - {'direct', 'cap'}:
+        raise ValueError('RoboClock currently implements direct and cap')
     logs = args.output_dir / 'logs'
     logs.mkdir(parents=True, exist_ok=True)
     memory_args, snapshot = [], None
@@ -75,12 +88,16 @@ def run(args) -> None:
                 for task in args.tasks for algorithm in args.algorithms]
     for number, (task, algorithm, seed, repeat) in enumerate(episodes, 1):
         log = logs / f'{task}__{algorithm}__{seed}__{int(time.time())}.log'
-        package = 'cleanrua.experimental' if algorithm in EXPERIMENTAL else 'cleanrua'
+        package = 'cleanrua.experimental' if algorithm in EXPERIMENTAL or args.benchmark == 'robotwin' else 'cleanrua'
         command = [sys.executable, '-m', f'{package}.{algorithm}_{args.benchmark}',
                    '--native-root', str(args.native_root), '--task', task, '--output-dir', str(args.output_dir),
                    *memory_args, *args.extra]
         if args.benchmark in ('dexjoco', 'robotwin'):
             command += ['--seed', str(seed)]
+        elif args.benchmark == 'roboclock':
+            command += ['--seed', str(seed), '--domain', domain]
+        elif layouts:  # RoboDojo: seed `i` means layout `<task>_i.json`; the agent itself always runs seed 0.
+            command += ['--layout', str(layouts / f'{task}_{seed}.json')]
         print(f'[{number}/{len(episodes)}] {algorithm} {task} seed {seed} repeat {repeat}', flush=True)
         start, outcome = time.time(), None
         with log.open('w') as output:
@@ -94,9 +111,13 @@ def run(args) -> None:
                 if outcome:
                     process.kill()
                     process.wait()
-        new = [path for path in args.output_dir.glob(f'{task}__{algorithm}_{args.benchmark}__*/result.json')
+        prefix = f'{domain}_{task}' if args.benchmark == 'roboclock' else task
+        new = [path for path in args.output_dir.glob(f'{prefix}__{algorithm}_{args.benchmark}__*/result.json')
                if path.stat().st_mtime >= start]
         result = json.loads(new[0].read_text()) if new else {}
+        if new and layouts:  # Record which layout this run folder used; the folder name only shows seed 0.
+            (new[0].parent / 'layout.json').write_text(json.dumps(
+                {'index': seed, 'layout': str(layouts / f'{task}_{seed}.json')}, indent=1))
         print(f'    {outcome or f"exit {process.returncode}"} after {time.time() - start:.0f} s:',
               {key: result.get(key) for key in ('stop_reason', 'success', 'score', 'decisions', 'total_tokens')},
               flush=True)
@@ -133,6 +154,8 @@ def summary(args) -> None:
             continue
         path = directory / 'result.json'
         result = json.loads(path.read_text()) if path.is_file() else {'stop_reason': 'incomplete'}
+        if isinstance(result.get('usage'), dict):  # RoboClock nests the provider usage.
+            result = {**result['usage'], **result}
         result.setdefault('task', parts[0])
         result.setdefault('algorithm', parts[1])
         groups.setdefault((result['task'], result['algorithm']), []).append((result, path.is_file()))
@@ -209,10 +232,14 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest='command', required=True)
     runner = commands.add_parser('run', help='run episodes')
-    runner.add_argument('--benchmark', choices=('robodojo', 'dexjoco', 'robotwin'), default='robodojo')
+    runner.add_argument('--benchmark', choices=('robodojo', 'dexjoco', 'robotwin', 'roboclock'), default='robodojo')
     runner.add_argument('--algorithms', nargs='+', choices=ALGORITHMS + EXPERIMENTAL, required=True)
     runner.add_argument('--tasks', nargs='+', required=True)
-    runner.add_argument('--seeds', default='0', help='seeds such as 0-9 or 10,12; RoboDojo has only seed 0')
+    runner.add_argument('--seeds', default='0', help='seeds such as 0-9 or 10,12; RoboDojo has only seed 0 unless '
+                        '--layouts is given, when they index layouts')
+    runner.add_argument('--layouts', type=Path, help='RoboDojo layout collection, e.g. '
+                        'RoboDojo/Assets/Eval_Layout/RoboDojo/arx_x5/1; seed i runs <task>_i.json')
+    runner.add_argument('--domain', default='lab', help='RoboClock domain')
     runner.add_argument('--repeats', type=int, default=1, help='episodes per task, algorithm and seed')
     runner.add_argument('--memory', type=Path, help='memory directory of agents that learn across episodes')
     runner.add_argument('--learn', action='store_true', help='let agents update --memory instead of freezing it')

@@ -1,12 +1,9 @@
-"""CPU tests for Direct-SOLVE on RoboDojo: keypose sequences, arrive-then-actuate, slip, 3D queries, and visual history."""
+"""CPU tests for Direct-SOLVE on RoboDojo: sparse ordered keyposes, arrive-then-actuate, cross-view point queries."""
 import json
-import os
 import unittest
 import warnings
-from unittest import mock
 
 import gymnasium as gym
-import httpx
 import numpy as np
 from gymnasium.utils.env_checker import check_env
 from scipy.spatial.transform import Rotation
@@ -16,35 +13,25 @@ from test_direct_robodojo import FakeRoboDojo
 
 
 class RecordingFakeRoboDojo(FakeRoboDojo):
-    """Records every joint-level action step and supports configurable gripper contact / slip."""
+    """Records every joint-level action step and lets the fingers stop on a grasped object."""
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.action_log = []
-        self.object_width = {'left': .2, 'right': .2}  # 0.2 = empty closed; >0.25 = holding object.
-        self.slip_at_step: int | None = None
+        self.object_width = .2  # 0.2 = empty closed; 0.42 = a grasped block holds the fingers at 0.42.
 
     def reset(self, *, seed=None, options=None):
         self.action_log.clear()
         return super().reset(seed=seed, options=options)
 
-    def plan_joint_path(self, arm, position, quaternion):
-        self.pending[arm] = np.concatenate([position, quaternion])
-        return np.tile(self.arms[arm]['joints'] + .02, (2, 1))
-
     def step(self, action):
-        self.action_log.append({
-            'joints': {a: action['joints'][a].copy() for a in ('left', 'right')},
-            'grippers': {a: float(action['grippers'][a]) for a in ('left', 'right')},
-        })
-        if self.slip_at_step is not None and self.steps + 1 >= self.slip_at_step:
-            self.object_width['left'] = .2
+        self.action_log.append({'joints': {a: action['joints'][a].copy() for a in ('left', 'right')},
+                                'grippers': {a: float(action['grippers'][a]) for a in ('left', 'right')}})
         assert self.action_space.contains(action), 'wrapper must emit joint-level actions'
         for a in ('left', 'right'):
             command = np.array(action['grippers'][a], np.float64)
-            floor = self.object_width[a]
             self.arms[a].update(joints=action['joints'][a].copy(),
-                                gripper=np.clip(command, floor, 1.), gripper_command=command)
+                                gripper=np.clip(command, self.object_width, 1.), gripper_command=command)
             if a in self.pending and not self.stuck:
                 self.arms[a]['ee_pose'] = self.pending.pop(a)
         self.steps += 1
@@ -76,7 +63,6 @@ class StereoFakeRoboDojo(FakeRoboDojo):
         rays_w = t_world_from_opt[:3, :3] @ rays_opt
         origin = t_world_from_opt[:3, 3]
         img = np.full((h * w, 3), 180, dtype=np.uint8)  # Uniform untextured gray table background.
-        # Render a distinctive textured object top face at z = 0.86 over x in [-0.04, 0.08], y in [-0.18, -0.06].
         t_obj = (.86 - origin[2]) / rays_w[2]
         xw = origin[0] + t_obj * rays_w[0]
         yw = origin[1] + t_obj * rays_w[1]
@@ -115,10 +101,6 @@ class SolveWrapperTest(unittest.TestCase):
         self.env = solve.RoboDojoWrapper(self.raw)
         self.env.reset(seed=0)
 
-    def plan_joint_path(self, arm, position, quaternion):
-        self.pending[arm] = np.concatenate([position, quaternion])
-        return np.tile(self.arms[arm]['joints'] + .02, (2, 1))
-
     def step(self, action):
         obs, reward, terminated, truncated, info = self.env.step(action)
         return obs, json.loads(obs['feedback']), terminated
@@ -128,154 +110,102 @@ class SolveWrapperTest(unittest.TestCase):
             warnings.simplefilter('ignore')
             check_env(solve.RoboDojoWrapper(FakeRoboDojo()), skip_render_check=True)
         schemas = {t['function']['name']: t['function'] for t in self.env.schemas()}
-        self.assertEqual(set(schemas), {'query_points', 'move_eef', 'hold', 'finish'})
+        self.assertEqual(set(schemas), {'query_points', 'move_eef', 'hold', 'capture_scene', 'finish'})
         self.assertNotIn('$ref', json.dumps(schemas))
         self.assertTrue(all(schema['description'] for schema in schemas.values()))
+        keypose = schemas['move_eef']['parameters']['properties']['keyposes']
+        self.assertEqual((keypose['minItems'], keypose['maxItems']), (1, 5))
 
     def test_arrive_then_actuate_and_partial_dimension_inheritance(self):
-        self.raw.object_width['left'] = .42  # Simulate grasping a block of width 0.42.
+        self.raw.object_width = .42  # Simulate grasping a block that holds the fingers at 0.42.
         start = self.env.observation['arms']['left']['pose'].copy()
-        grasp_pos = (start[:3] + [0., 0., -.06]).tolist()
-        lift_pos = (start[:3] + [0., .04, .03]).tolist()
+        grasp = (start[:3] + [0., 0., -.06]).tolist()
+        lift = (start[:3] + [0., .04, .03]).tolist()
         obs, feedback, _ = self.step(call('move_eef', note='Descend, grasp block, then lift.', keyposes=[
-            {'left': {'position': grasp_pos, 'gripper': 0., 'ramp': 0}},
-            {'left': {'position': lift_pos, 'ramp': 0}},  # Orientation & gripper=0 inherited automatically.
+            {'left': {'position': grasp, 'gripper': 0.}},
+            {'left': {'position': lift}},  # Orientation and gripper stay at their previous commands.
         ]))
         self.assertTrue(feedback['ok'], feedback)
-        self.assertEqual((feedback['completed_keyposes'], feedback['stop_reason']), (2, 'completed'))
-        self.assertEqual(feedback['grippers']['left']['status'], 'holding_object')
-        np.testing.assert_allclose(obs['arms']['left']['pose'][:3], lift_pos, atol=.01)
+        self.assertEqual((feedback['total_keyposes'], feedback['completed_keyposes'], feedback['stop_reason']),
+                         (2, 2, 'completed'))
+        np.testing.assert_allclose(obs['arms']['left']['pose'][:3], lift, atol=.01)
         np.testing.assert_allclose(obs['arms']['left']['pose'][3:], start[3:], atol=1e-6)
-        self.assertEqual(obs['arms']['left']['gripper_command'], 0.)
+        self.assertEqual(float(obs['arms']['left']['gripper_command']), 0.)
+        # The gripper closes only after the arm has arrived: the descent takes >=2 steps with the gripper open.
+        trace = [entry['grippers']['left'] for entry in self.raw.action_log]
+        first_close = trace.index(0.)
+        self.assertGreaterEqual(first_close, 2)
+        self.assertTrue(all(g == 1. for g in trace[:first_close]))
 
-        # Verify arrive-then-actuate: during the pose descent steps, gripper stayed at 1.0 before switching to 0.0.
-        gripper_trace = [entry['grippers']['left'] for entry in self.raw.action_log]
-        first_close = gripper_trace.index(0.)
-        self.assertGreaterEqual(first_close, 2)  # 6 cm at <=4.5 cm/step takes >=2 pose steps before closing.
-        self.assertTrue(all(g == 1. for g in gripper_trace[:first_close]))
-        self.assertTrue(all(g == 0. for g in gripper_trace[first_close:]))
-
-    def test_bimanual_keypose_and_explicit_nulls(self):
+    def test_bimanual_keypose_and_null_fields_hold(self):
         arms = self.env.observation['arms']
         obs, feedback, _ = self.step(call('move_eef', keyposes=[{
-            'left': {'position': (arms['left']['pose'][:3] + [0., .03, 0.]).tolist(), 'orientation': None, 'gripper': None},
+            'left': {'position': (arms['left']['pose'][:3] + [0., .03, 0.]).tolist(), 'orientation': None,
+                     'gripper': None},
             'right': {'position': (arms['right']['pose'][:3] + [0., .03, 0.]).tolist(), 'orientation': None},
         }]))
-        self.assertEqual((feedback['ok'], feedback['completed_keyposes'], feedback['stop_reason']), (True, 1, 'completed'))
+        self.assertEqual((feedback['ok'], feedback['completed_keyposes'], feedback['stop_reason']),
+                         (True, 1, 'completed'))
         self.assertEqual(set(feedback['errors']), {'left', 'right'})
 
-    def test_slip_detection_aborts_remaining_keyposes(self):
-        self.raw.object_width['left'] = .5
-        start = self.env.observation['arms']['left']['pose'][:3]
-        # Keypose 0 closes on object (0.5); Keypose 1 lifts 12 cm, object slips out on step 5; Keypose 2 should be skipped.
-        self.raw.slip_at_step = 5
-        obs, feedback, _ = self.step(call('move_eef', keyposes=[
-            {'left': {'gripper': 0.}},
-            {'left': {'position': (start + [0., 0., .12]).tolist(), 'ramp': 0}},
-            {'left': {'position': (start + [.15, 0., .12]).tolist(), 'ramp': 0}},
-        ]))
-        self.assertEqual((feedback['ok'], feedback['stop_reason'], feedback['slipped_arm']), (True, 'slip', 'left'))
-        self.assertEqual((feedback['completed_keyposes'], feedback['failed_keypose']), (1, 1))
-        self.assertEqual(feedback['grippers']['left']['status'], 'closed_empty')
-
-    def test_ik_failure_reports_exact_failed_keypose(self):
+    def test_ik_failure_reports_the_exact_failed_keypose(self):
         env = solve.RoboDojoWrapper(RecordingFakeRoboDojo(ik_fails_after=2))
         obs, _ = env.reset()
         p0 = (obs['arms']['left']['pose'][:3] + [0., 0., .03]).tolist()
         p1 = (obs['arms']['left']['pose'][:3] + [0., 0., .15]).tolist()
-        obs, *_ = env.step(call('move_eef', keyposes=[
-            {'left': {'position': p0, 'ramp': 0}},
-            {'left': {'position': p1, 'ramp': 0}},
-        ]))
+        obs, *_ = env.step(call('move_eef', keyposes=[{'left': {'position': p0}}, {'left': {'position': p1}}]))
         feedback = json.loads(obs['feedback'])
         self.assertEqual((feedback['ok'], feedback['completed_keyposes'], feedback['failed_keypose'],
                           feedback['stop_reason']), (False, 1, 1, 'ik_failed'))
-        self.assertIn('Keypose 1', feedback['error'])
+        self.assertIn('inverse-kinematics', feedback['error'])
 
-    def test_query_points_rgb_triangulation_and_table_fallback(self):
+    def test_query_points_triangulate_across_views_and_hold_physics(self):
         env = solve.RoboDojoWrapper(StereoFakeRoboDojo())
         obs, _ = env.reset()
-        # Project world point [0.02, -0.12, 0.86] into `head` camera:
         head = obs['cameras']['head']
         p_opt = np.linalg.inv(head['T_world_from_optical'])[:3] @ np.array([.02, -.12, .86, 1.])
         uv = head['intrinsic_K'] @ (p_opt / p_opt[2])
         u, v = int(round(uv[0])), int(round(uv[1]))
-
-        obs, *_ = env.step(call('query_points', note='Measure object top and background table.', points=[
-            {'camera': 'head', 'u': u, 'v': v, 'label': 'obj_top'},
-            {'camera': 'head', 'u': 12, 'v': 12, 'label': 'table_bg'},
-        ]))
+        obs, *_ = env.step(call('query_points', points=[{'camera': 'head', 'u': u, 'v': v, 'label': 'obj_top'}]))
         feedback = json.loads(obs['feedback'])
         self.assertEqual((feedback['ok'], feedback['steps'], obs['native_steps']), (True, 0, 0))
-        top, bg = feedback['points']
+        top = feedback['points'][0]
         self.assertEqual((top['label'], top['source'], top['matched_camera']), ('obj_top', 'triangulated', 'left_wrist'))
         self.assertGreater(top['confidence'], .9)
         np.testing.assert_allclose(top['xyz'], [.02, -.12, .86], atol=.004)
-        self.assertEqual((bg['label'], bg['source']), ('table_bg', 'table_plane'))
-        self.assertAlmostEqual(bg['xyz'][2], .765, places=4)
+        self.assertEqual(env.point_queries, 1)
 
-    def test_control_cap_and_curobo_planner(self):
-        capped = solve.RoboDojoWrapper(RecordingFakeRoboDojo(), solve.Args(control_cap=2))
-        obs, _ = capped.reset()
-        goal = (obs['arms']['left']['pose'][:3] + [0., 0., .15]).tolist()
-        obs, *_ = capped.step(call('move_eef', keyposes=[{'left': {'position': goal, 'ramp': 0}}]))
+    def test_query_points_fallback_height_and_no_match(self):
+        env = solve.RoboDojoWrapper(StereoFakeRoboDojo())
+        obs, _ = env.reset()
+        obs, *_ = env.step(call('query_points', points=[
+            {'camera': 'head', 'u': 8, 'v': 8, 'label': 'table', 'fallback_z': .765},
+            {'camera': 'head', 'u': 90, 'v': 8, 'label': 'corner'}]))
         feedback = json.loads(obs['feedback'])
-        self.assertEqual((feedback['steps'], feedback['control_cap_reached'], feedback['stop_reason']),
-                         (2, True, 'control_cap'))
+        self.assertTrue(feedback['ok'], feedback)
+        table, corner = feedback['points']
+        self.assertEqual((table['source'], table['confidence']), ('fallback_z', 0.))
+        self.assertAlmostEqual(table['xyz'][2], .765, places=4)
+        self.assertEqual((corner['source'], corner['xyz']), ('no_match', None))
 
-        planned = solve.RoboDojoWrapper(RecordingFakeRoboDojo(), solve.Args(motion_planner='curobo'))
-        obs, _ = planned.reset()
-        p0 = (obs['arms']['left']['pose'][:3] + [0., 0., .04]).tolist()
-        obs, *_ = planned.step(call('move_eef', keyposes=[{'left': {'position': p0, 'gripper': 0.}}]))
+    def test_point_query_budget_becomes_feedback(self):
+        env = solve.RoboDojoWrapper(StereoFakeRoboDojo(), max_point_queries=2)
+        env.reset()
+        obs, *_ = env.step(call('query_points', points=[{'camera': 'head', 'u': 8, 'v': 8, 'fallback_z': .765}] * 3))
         feedback = json.loads(obs['feedback'])
-        self.assertEqual((feedback['ok'], feedback['completed_keyposes'], feedback['stop_reason']),
-                         (True, 1, 'completed'))
+        self.assertFalse(feedback['ok'])
+        self.assertIn('budget exhausted', feedback['error'])
+        self.assertEqual((feedback['steps'], env.point_queries), (0, 0))
 
     def test_invalid_calls_become_feedback_without_motion(self):
         for action in [call('fly'), {'name': 'hold', 'arguments': '{bad'}, call('move_eef', keyposes=[]),
                        call('move_eef', keyposes=[{}]), call('move_eef', keyposes=[{'left': {}}]),
+                       call('move_eef', keyposes=[{'left': {'position': [0., 0., .9]}}] * 6),
                        call('query_points', points=[]), call('query_points', points=[{'camera': 'head', 'u': 99, 'v': 0}]),
                        call('finish', status='success', summary='')]:
             obs, feedback, terminated = self.step(action)
             self.assertFalse(feedback['ok'], action)
             self.assertEqual((feedback['steps'], obs['native_steps'], terminated), (0, 0, False))
-
-
-class SolveAgentTest(unittest.TestCase):
-    def test_two_frame_visual_history_and_session_bridge_transport(self):
-        requests = []
-
-        def handler(request):
-            requests.append(json.loads(request.content))
-            n = len(requests)
-            return httpx.Response(200, json={'usage': {'total_tokens': 10}, 'choices': [{'message': {
-                'role': 'assistant', 'content': None, 'tool_calls': [{'id': f'call-{n}', 'type': 'function',
-                    'function': {'name': 'hold', 'arguments': '{"steps": 1, "note": "wait"}'}}]}}]})
-
-        env_vars = {'CLEANRUA_API_KEY': 'k', 'CLEANRUA_BASE_URL': 'http://bridge.invalid/v1',
-                    'CLEANRUA_MODEL_NAME': 'session'}
-        env = solve.RoboDojoWrapper(FakeRoboDojo())
-        obs, _ = env.reset()
-        with mock.patch.dict(os.environ, env_vars), mock.patch.object(
-                httpx, 'HTTPTransport', return_value=httpx.MockTransport(handler)):
-            agent = solve.RUAgent(solve.Args(image_history=2), env.schemas())
-            try:
-                agent.reset('Task: test.', step_limit=800)
-                for _ in range(3):
-                    action = agent.get_action(obs)
-                    obs, *_ = env.step(action)
-            finally:
-                agent.close()
-
-        count_imgs = lambda req: sum(
-            part.get('type') == 'image_url'
-            for msg in req['messages'] if isinstance(msg['content'], list)
-            for part in msg['content'])
-        # FakeRoboDojo has 1 camera ('head'): turn 1 sends 1 image, turn 2 sends 2, turn 3 still sends 2 (turn 1 evicted).
-        self.assertEqual([count_imgs(r) for r in requests], [1, 2, 2])
-        # Turn 3's oldest turn keeps compact text without images.
-        self.assertTrue(isinstance(requests[2]['messages'][2]['content'], str))
-        self.assertTrue(requests[2]['messages'][2]['content'].startswith('Past observation: '))
 
 
 if __name__ == '__main__':

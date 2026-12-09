@@ -8,11 +8,12 @@ from unittest import mock
 import httpx
 import numpy as np
 
-from cleanrua import direct_robodojo, cap_robodojo, direct_depth_robodojo, cap_depth_robodojo
+from cleanrua import direct_depth_robodojo
+from cleanrua.experimental import cap_depth_robodojo
 from cleanrua_utils.robodojo_env import RoboDojoEnv
 from test_depth_robodojo import DepthEnvironment, call
 
-MODULES = (direct_robodojo, cap_robodojo, direct_depth_robodojo, cap_depth_robodojo)
+MODULES = (cap_depth_robodojo,)  # CuRobo planning survives only in this experimental CaP-depth agent.
 
 
 class PlannedEnvironment(DepthEnvironment):
@@ -38,8 +39,7 @@ class PlanningTest(unittest.TestCase):
             return call(env, 'run_code', code=f'print(robot.move({targets!r}, max_steps=24))\nprint("AFTER_MOVE")')
         return call(env, 'move', targets=targets, max_steps=24)
 
-    def test_all_four_entry_points_use_planner_and_delay_gripper(self):
-        outputs = []
+    def test_cap_entry_point_uses_planner_and_delays_gripper(self):
         for module in MODULES:
             with self.subTest(module=module.__name__):
                 native = PlannedEnvironment()
@@ -54,9 +54,6 @@ class PlanningTest(unittest.TestCase):
                 self.assertEqual(feedback['steps'], 10)  # Four path steps, six gripper dwell steps.
                 self.assertEqual([float(a['grippers']['left']) for a in native.actions], [1.] * 4 + [0.] * 6)
                 self.assertTrue(feedback['motion']['targets_reached'])
-                outputs.append(np.stack([a['joints']['left'] for a in native.actions]))
-        for output in outputs[1:]:
-            np.testing.assert_array_equal(output, outputs[0])
 
     def test_prefix_discards_gripper_suffix_and_cap_program_statements(self):
         for module in MODULES:
@@ -89,7 +86,7 @@ class PlanningTest(unittest.TestCase):
             self.assertEqual(native.actions, [])
 
     def test_cap_limit_covers_multiple_robot_calls_with_ik_too(self):
-        for module in (cap_robodojo, cap_depth_robodojo):
+        for module in (cap_depth_robodojo,):
             env = module.RoboDojoWrapper(PlannedEnvironment(), control_cap=3)
             env.reset()
             feedback = call(env, 'run_code', code='robot.hold(2)\nrobot.hold(2)\nprint("AFTER_MOVE")')

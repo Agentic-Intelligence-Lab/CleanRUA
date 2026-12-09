@@ -81,7 +81,7 @@ class Args:
     again, at most twice"""
     history_size: int | None = 4
     """number of past tool call/result pairs kept in context (text only, no old images); None keeps all"""
-    max_output_tokens: int = 2048
+    max_output_tokens: int = 32768
     """output-token limit per model response"""
     request_timeout: float = 300.
     """HTTP timeout per model request, in seconds"""
@@ -125,8 +125,11 @@ class RoboDojoWrapper(gym.Wrapper):
         """The `robot` object of a program. It runs in the program's thread and only sends requests: `run_code`
         executes each motion in the main thread, where the simulator lives, and replies when it is done."""
 
-        def __init__(self, wrapper, requests: queue.Queue, replies: queue.Queue):
-            self.wrapper, self.requests, self.replies = wrapper, requests, replies
+        # Only the two queues: the program must not reach the wrapper, the simulator or the official verdict.
+        __slots__ = ('requests', 'replies')
+
+        def __init__(self, requests: queue.Queue, replies: queue.Queue):
+            self.requests, self.replies = requests, replies
 
         def _call(self, *request):
             self.requests.put(request)
@@ -138,8 +141,7 @@ class RoboDojoWrapper(gym.Wrapper):
             return value
 
         def state(self) -> dict:
-            return {name: {key: arm[key].copy() for key in ('pose', 'joints', 'gripper', 'gripper_command')}
-                    for name, arm in self.wrapper.observation['arms'].items()}
+            return self._call('state')
 
         @validate_call
         def move(self, targets: Annotated[list[dict], Field(min_length=1, max_length=2)],
@@ -184,8 +186,11 @@ class RoboDojoWrapper(gym.Wrapper):
         for name, (method, arguments) in self.tools.items():
             schema = arguments.model_json_schema()
             definitions = schema.pop('$defs', {})  # Inline nested models: not every provider resolves `$ref`.
-            schema = json.loads(json.dumps(schema), object_hook=lambda node: definitions.get(
-                node.get('$ref', '').split('/')[-1], node))
+            text = json.dumps(schema)
+            while '$ref' in text:  # An inlined definition may itself refer to another.
+                text = json.dumps(json.loads(text, object_hook=lambda node: definitions.get(
+                    node.get('$ref', '').split('/')[-1], node)))
+            schema = json.loads(text)
             description = inspect.getdoc(method)
             if not self.enable_depth_queries and name == 'run_code':
                 before, after = description.split('- robot.depth_points', 1)
@@ -440,7 +445,7 @@ class RoboDojoWrapper(gym.Wrapper):
         with its line; earlier motions remain executed. A program making no robot API call for 60 s is abandoned.
         Fingers stopping early can mean they closed on an object; pose arrival is not object contact."""
         requests, replies, output, errors = queue.Queue(), queue.Queue(), io.StringIO(), []
-        self.namespace.update(robot=self.Robot(self, requests, replies), print=partial(print, file=output))
+        self.namespace.update(robot=self.Robot(requests, replies), print=partial(print, file=output))
 
         def program():
             try:
@@ -456,21 +461,36 @@ class RoboDojoWrapper(gym.Wrapper):
         thread = threading.Thread(target=program, daemon=True)
         thread.start()
         try:
-            while (request := requests.get(timeout=self.program_timeout)) is not None:
+            queries = {'state': self._state, 'depth_points': self._depth_points}  # Answered in the main thread without advancing physics.
+            deadline = time.monotonic() + self.program_timeout  # Only motions, not queries, renew it.
+            while (request := requests.get(timeout=max(0., deadline - time.monotonic()))) is not None:
                 name, *arguments = request
+                if name in queries:
+                    try:
+                        replies.put(('done', queries[name](*arguments)))
+                    except ValueError as exc:
+                        replies.put(('error', exc))
+                    continue
+                motions = self._move(*arguments) if name == 'move' else (self._hold() for _ in range(*arguments))
                 try:
-                    if name == 'depth_points':
-                        replies.put(('done', self._depth_points(*arguments)))
-                        continue
-                    motions = self._move(*arguments) if name == 'move' else (self._hold() for _ in range(*arguments))
                     replies.put(('done', (yield from motions)))  # step() executes each motion.
                 except ValueError as exc:  # For example no inverse-kinematics solution; the program may catch it.
                     replies.put(('error', exc))
+                deadline = time.monotonic() + self.program_timeout
         except queue.Empty:
             raise ValueError(f'The program made no robot API call for {self.program_timeout:.0f} s and was abandoned') from None
         finally:
-            replies.put(('stop', None))  # Ends a program still waiting, e.g. after the native episode ended.
-            thread.join(1.)
+            # Answer every further request with `stop` until the program exits; Python cannot kill its thread.
+            replies.put(('stop', None))
+            grace = time.monotonic() + 1.
+            while thread.is_alive() and time.monotonic() < grace:
+                try:
+                    if requests.get(timeout=.05) is None:
+                        break
+                except queue.Empty:
+                    continue
+                replies.put(('stop', None))
+            thread.join(.1)
             self.feedback['output'] = output.getvalue()[-4000:]  # The end of the printed output.
             if errors:
                 self.feedback.update(ok=False, error=errors[0])
@@ -478,6 +498,11 @@ class RoboDojoWrapper(gym.Wrapper):
                 # Python cannot forcibly stop arbitrary user code; never reuse its shared namespace.
                 self.episode_done = True
                 raise RuntimeError('Program did not stop after cancellation; episode ended')
+
+    def _state(self) -> dict:
+        """What `robot.state()` returns: the measured arm state, copied in the main thread."""
+        return {name: {key: arm[key].copy() for key in ('pose', 'joints', 'gripper', 'gripper_command')}
+                for name, arm in self.observation['arms'].items()}
 
     def finish(self, status: Literal['success'], summary: Annotated[str, Field(min_length=1)]):
         """Submit completion only when every task requirement is verified by current observations.
@@ -630,6 +655,7 @@ each arm still is from its goal. Change the pose or the arm; the same call will 
                     response.raise_for_status()
                     break
                 except httpx.HTTPError as exc:
+                    self.usage.update(model_s=time.time() - start)  # Failed attempts count too.
                     retryable = isinstance(exc, httpx.TransportError) or (
                         isinstance(exc, httpx.HTTPStatusError) and
                         (exc.response.status_code == 429 or exc.response.status_code >= 500))

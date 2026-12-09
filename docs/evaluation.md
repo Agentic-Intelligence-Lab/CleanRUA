@@ -37,7 +37,7 @@ Every CleanRUA paradigm is evaluated under identical environment physics, native
 **Key Findings:**
 - **`Delegate` + GPT-6 Astra lifted standalone Pi0.5 from 56% (`28/50`) to 72% (`36/50`)**, with the largest gain on `click_mouse` (`9/10` vs `5/10`) by decomposing full-task prompts into phase-level sub-instructions (`13` rescues vs `5` regressions, exact two-sided McNemar $p = 0.10$).
 - **`Monitor` delivered the lowest token cost on both MLLMs** (`15k` and `24k` tokens/episode) and reached **66% (`33/50`)** with Qwen4-Max.
-- **Exploration compilation (`cap_explore_dexjoco.py`)**: Compiling multi-turn CaP exploration into a single reusable Python policy achieved **10 / 10 (100%)** on `click_mouse` (`seeds 0–9`) with **zero MLLM calls at test time**.
+- **Exploration compilation (`cap_explore_dexjoco.py`, since rewritten as `cap_rax_dexjoco.py`)**: Compiling multi-turn CaP exploration into a single reusable Python policy achieved **10 / 10 (100%)** on `click_mouse` (`seeds 0–9`) with **zero MLLM calls at test time**.
 
 ---
 
@@ -55,6 +55,6 @@ Single-task sequential learning (`4` training episodes with `--memory DIR --lear
 
 ## 4. Additional Environment Validations
 
-- **RoboTwin 2.0 (`direct`, `cap`, `delegate`, `monitor`)**: Validated end-to-end on SAPIEN + cuRobo with both model-only planners (`14/14` completed development episodes reaching native success) and the local `robotwin_policy.py` Unix-socket Pi0.5 worker (`8/8` completed `Delegate`/`Monitor` episodes reaching native success within `~10.7 GiB` combined VRAM).
+- **RoboTwin 2.0 (`experimental/direct`, `cap`, `delegate`, `monitor`)**: Validated end-to-end on SAPIEN + cuRobo with both model-only planners (`14/14` completed development episodes reaching native success) and the local `robotwin_policy.py` Unix-socket Pi0.5 worker (`8/8` completed `Delegate`/`Monitor` episodes reaching native success within `~10.7 GiB` combined VRAM).
 - **RoboClock (`direct`, `cap`)**: Verified on Isaac Sim 5.1 (`lab/B1` hotplate alarm) across three RGB cameras, native URDF kinematics, and `--inference-latency measured` block-and-replay temporal deadline accounting (`LTSR` vs zero-latency `TSR`).
 - **Franka Real-World Workstation (`direct_franka.py`)**: Verified on physical Franka hardware (`Stack the red cube on the blue cube` driven by Qwen4-Max) with pre-motion workspace bounding-box enforcement, per-step displacement splitting, and hardware fault interlocks.

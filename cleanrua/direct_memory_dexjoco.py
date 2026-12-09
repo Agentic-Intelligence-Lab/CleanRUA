@@ -60,7 +60,7 @@ class Args:
     again, at most twice"""
     history_size: int | None = 4
     """number of past tool call/result pairs kept in context (text only, no old images); None keeps all"""
-    max_output_tokens: int = 1024
+    max_output_tokens: int = 32768
     """output-token limit per model response"""
     request_timeout: float = 300.
     """HTTP timeout per model request, in seconds"""
@@ -68,7 +68,7 @@ class Args:
     """retries of a model request that fails with a dropped connection, a timeout, 429 or 5xx, before the episode ends"""
 
     # Memory
-    memory_dir: Path = Path('runs/memory')
+    memory_dir: Path = Path('runs/memory') / os.path.basename(__file__)[: -len('.py')]
     """memory directory holding one playbook per task, `<task>.md`, read at the start of an episode"""
     learn: bool = True
     """rewrite the task's playbook after the episode; --no-learn evaluates a frozen playbook"""
@@ -135,8 +135,11 @@ class DexJoCoWrapper(gym.Wrapper):
         for name, (method, arguments) in self.tools.items():
             schema = arguments.model_json_schema()
             definitions = schema.pop('$defs', {})  # Inline nested models: not every provider resolves `$ref`.
-            schema = json.loads(json.dumps(schema), object_hook=lambda node: definitions.get(
-                node.get('$ref', '').split('/')[-1], node))
+            text = json.dumps(schema)
+            while '$ref' in text:  # An inlined definition may itself refer to another.
+                text = json.dumps(json.loads(text, object_hook=lambda node: definitions.get(
+                    node.get('$ref', '').split('/')[-1], node)))
+            schema = json.loads(text)
             tools.append({'type': 'function', 'function': {
                 'name': name, 'description': inspect.getdoc(method), 'parameters': schema}})
         return tools
@@ -249,7 +252,7 @@ class DexJoCoWrapper(gym.Wrapper):
 
     def hold(self, steps: Annotated[int, Field(ge=1, le=50)] = 1):
         """Advance physics holding measured arm poses and the last hand commands for `steps` control steps.
-        Native termination stops early. Inspect the returned images and state; this consumes action steps."""
+        Native termination stops early; this consumes control steps."""
         motion = self._hold()
         for _ in range(steps):
             yield motion
@@ -279,25 +282,16 @@ measured joint vector and `hand_command` the last command.
 
 # Observations
 - The first message gives the task and the initial flange poses.
-- If the first message includes lessons from earlier episodes of this task, treat them as hypotheses from past \
-scenes: apply their geometric, control and verification lessons, never reuse raw coordinates blindly, and trust \
-the current images and measured state whenever they disagree.
 - Each turn ends with the current observation: each arm's measured `pose`, `hand` and `hand_command`, each camera's \
 calibration, `steps_remaining`, and one image per camera.
 - Camera calibration: `intrinsic_K` maps optical coordinates to pixels and `T_world_from_optical` maps them to world \
 metres. The optical frame has x right, y down and z forward.
 - Earlier turns keep their tool calls and results as text; only the current observation has images.
+- A tool result without an error means the call ran, not that it had the intended effect.
 
 # Time
 - A control step is 0.02 s (50 Hz).
 - Every motion spends control steps in proportion to its length. The episode ends when `steps_remaining` reaches 0.
-
-# How to work
-- Ground every target in the images and the measured state. Do not invent object coordinates.
-- Work in small stages, and check the measured result of a stage before any stage that depends on it.
-- A tool call that ran without error did not necessarily have the intended effect or advance the task.
-- If an action fails, stalls or has no effect, change the target, orientation, finger posture or approach instead of \
-repeating it unchanged.
 
 # Finishing
 - Call `finish` only when every task requirement is visibly satisfied in the current observation.
@@ -307,9 +301,7 @@ repeating it unchanged.
 # Acting with tools
 - Each tool call is one action: `move` the arms and fingers, `hold` while physics runs, `capture_scene` to look again \
 without moving, or `finish`.
-- Shape the fingers through the 16 `hand` joint targets of `move`: work out grasp postures yourself and close the \
-fingers in stages. Compare measured `hand` with `hand_command`: fingers stopping short of their command may be \
-touching an object.
+- There is no action model: the 16 `hand` joint targets of `move` are the only way to shape the fingers.
 - Each tool's description gives its arguments and when it stops."""
 
     reflection_prompt = """\
@@ -378,6 +370,7 @@ the exact unmet requirement.
                     response.raise_for_status()
                     break
                 except httpx.HTTPError as exc:
+                    self.usage.update(model_s=time.time() - start)  # Failed attempts count too.
                     retryable = isinstance(exc, httpx.TransportError) or (
                         isinstance(exc, httpx.HTTPStatusError) and
                         (exc.response.status_code == 429 or exc.response.status_code >= 500))
@@ -429,6 +422,7 @@ the exact unmet requirement.
                 response.raise_for_status()
                 break
             except httpx.HTTPError as exc:
+                self.usage.update(reflection_s=time.time() - start)  # Failed attempts count too.
                 retryable = isinstance(exc, httpx.TransportError) or (
                     isinstance(exc, httpx.HTTPStatusError) and
                     (exc.response.status_code == 429 or exc.response.status_code >= 500))
@@ -482,10 +476,13 @@ if __name__ == '__main__':
         home = {name: np.round(arm['pose'], 4).tolist() for name, arm in observation['arms'].items()}
         instruction = f'Task: {info["instruction"]}\nInitial flange poses: {json.dumps(home)}'
         playbook_path = args.memory_dir / f'{args.task}.md'
-        playbook = playbook_path.read_text()[:args.playbook_chars] if playbook_path.exists() else ''
-        task = instruction + (f'\nLessons from earlier episodes (use only when consistent with current observations):\n{playbook}'
+        playbook = playbook_path.read_text(encoding='utf-8')[:args.playbook_chars] if playbook_path.exists() else ''
+        # Lessons are hypotheses from past scenes: the header says so, and is absent when there are none.
+        task = instruction + ('\nLessons from earlier episodes of this task, written from past scenes. Apply their geometric, '
+                              'control and verification lessons, never reuse raw coordinates blindly, and trust the current '
+                              f'images and measured state whenever they disagree:\n{playbook}'
                               if playbook else '')
-        (run_dir / 'playbook_before.md').write_text(playbook)
+        (run_dir / 'playbook_before.md').write_text(playbook, encoding='utf-8')
         agent.reset(task, info['step_limit'])
         commit = subprocess.run(['git', 'describe', '--always', '--dirty'], capture_output=True, text=True).stdout.strip()
         log('reset', task=task, info=info, model=agent.model, commit=commit, args=asdict(args))
@@ -558,17 +555,18 @@ if __name__ == '__main__':
                        f'Stop reason: {stop_reason}. '
                        f'{env.observation["native_steps"]} of {agent.step_limit} control steps used. '
                        f'The agent {"called" if env.finished else "did not call"} finish.')
+            temporary = playbook_path.with_suffix(f'.{os.getpid()}.tmp')
             try:
                 updated = agent.reflect(instruction, playbook, '\n'.join(episode) + '\n' + outcome, env.observation)
                 playbook_path.parent.mkdir(parents=True, exist_ok=True)
-                temporary = playbook_path.with_suffix(f'.{os.getpid()}.tmp')
-                temporary.write_text(updated)
+                temporary.write_text(updated, encoding='utf-8')
                 temporary.replace(playbook_path)
                 playbook = updated
                 log('reflection', playbook=playbook)
-            except (httpx.HTTPError, ValueError, OSError) as exc:  # The playbook stays as it was.
+            except (httpx.HTTPError, ValueError, OSError, LookupError, TypeError) as exc:  # The playbook stays as it was.
+                temporary.unlink(missing_ok=True)
                 reflection_error = f'{type(exc).__name__}: {str(exc)[:200]}'
-        (run_dir / 'playbook_after.md').write_text(playbook)
+        (run_dir / 'playbook_after.md').write_text(playbook, encoding='utf-8')
         result = {'algorithm': args.exp_name, 'task': args.task, 'model': agent.model, 'commit': commit,
                   'playbook_chars': len(playbook), 'reflection_error': reflection_error,
                   'stop_reason': stop_reason, 'model_error_detail': model_error_detail,

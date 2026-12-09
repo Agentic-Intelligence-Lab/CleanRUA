@@ -38,7 +38,7 @@ class SummaryTest(unittest.TestCase):
 
     def test_episodes_without_model_calls_count_zero_tokens(self):
         with tempfile.TemporaryDirectory() as directory:
-            run = Path(directory) / 'click_mouse__cap_explore_dexjoco__0__1'
+            run = Path(directory) / 'click_mouse__cap_rax_dexjoco__0__1'
             run.mkdir()
             (run / 'result.json').write_text(json.dumps({  # A frozen program ran alone: no usage fields at all.
                 'stop_reason': 'native_terminated', 'success': True, 'score': 100., 'decisions': 0, 'native_steps': 50}))
@@ -168,8 +168,47 @@ class RunTest(unittest.TestCase):
                     benchmark.run(args)
             commands = [call.args[0] for call in process.call_args_list]
             self.assertEqual([cmd[cmd.index('--seed') + 1] for cmd in commands], ['100003', '100007'])
-            self.assertTrue(all('cleanrua.direct_robotwin' in cmd for cmd in commands))
+            self.assertTrue(all('cleanrua.experimental.direct_robotwin' in cmd for cmd in commands))
             args.algorithms = ['direct_memory']
+            with self.assertRaisesRegex(ValueError, 'currently implements'):
+                benchmark.run(args)
+
+    def test_robodojo_layouts_index_a_collection_and_roboclock_gets_a_domain(self):
+        with tempfile.TemporaryDirectory() as directory:
+            layouts = Path(directory) / 'layouts'
+            layouts.mkdir()
+            for i in (0, 1):
+                (layouts / f'stack_bowls_{i}.json').write_text('{}')
+            args = Namespace(benchmark='robodojo', algorithms=['direct'], tasks=['stack_bowls'], seeds='0-1', repeats=1,
+                             native_root=Path('/RoboDojo'), output_dir=Path(directory), memory=None, learn=False,
+                             extra=[], episode_timeout=30, layouts=layouts)
+            with mock.patch.object(benchmark.subprocess, 'Popen') as process:
+                process.return_value.poll.return_value = 0
+                process.return_value.returncode = 0
+                with contextlib.redirect_stdout(io.StringIO()):
+                    benchmark.run(args)
+            commands = [call.args[0] for call in process.call_args_list]
+            self.assertEqual([cmd[cmd.index('--layout') + 1] for cmd in commands],
+                             [str(layouts / 'stack_bowls_0.json'), str(layouts / 'stack_bowls_1.json')])
+            self.assertTrue(all('--seed' not in cmd for cmd in commands))  # The agent always runs seed 0.
+            args.seeds = '0-2'
+            with self.assertRaisesRegex(ValueError, 'Missing layouts'):
+                benchmark.run(args)
+            args.layouts, args.seeds = None, '0-1'
+            with self.assertRaisesRegex(ValueError, 'seed 0'):
+                benchmark.run(args)
+            args = Namespace(benchmark='roboclock', algorithms=['cap'], tasks=['B1'], seeds='0', repeats=1,
+                             native_root=Path('/roboclock'), output_dir=Path(directory), memory=None, learn=False,
+                             extra=[], episode_timeout=30, domain='lab')
+            with mock.patch.object(benchmark.subprocess, 'Popen') as process:
+                process.return_value.poll.return_value = 0
+                process.return_value.returncode = 0
+                with contextlib.redirect_stdout(io.StringIO()):
+                    benchmark.run(args)
+            command = process.call_args_list[0].args[0]
+            self.assertIn('cleanrua.cap_roboclock', command)
+            self.assertEqual(command[command.index('--domain') + 1], 'lab')
+            args.algorithms = ['monitor']
             with self.assertRaisesRegex(ValueError, 'currently implements'):
                 benchmark.run(args)
 

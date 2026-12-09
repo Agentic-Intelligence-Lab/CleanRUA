@@ -60,7 +60,7 @@ class Args:
     again, at most twice"""
     history_size: int | None = 4
     """number of past tool call/result pairs kept in context (text only, no old images); None keeps all"""
-    max_output_tokens: int = 1024
+    max_output_tokens: int = 32768
     """output-token limit per model response"""
     request_timeout: float = 300.
     """HTTP timeout per model request, in seconds"""
@@ -125,8 +125,11 @@ class DexJoCoWrapper(gym.Wrapper):
         for name, (method, arguments) in self.tools.items():
             schema = arguments.model_json_schema()
             definitions = schema.pop('$defs', {})  # Inline nested models: not every provider resolves `$ref`.
-            schema = json.loads(json.dumps(schema), object_hook=lambda node: definitions.get(
-                node.get('$ref', '').split('/')[-1], node))
+            text = json.dumps(schema)
+            while '$ref' in text:  # An inlined definition may itself refer to another.
+                text = json.dumps(json.loads(text, object_hook=lambda node: definitions.get(
+                    node.get('$ref', '').split('/')[-1], node)))
+            schema = json.loads(text)
             tools.append({'type': 'function', 'function': {
                 'name': name, 'description': inspect.getdoc(method), 'parameters': schema}})
         return tools
@@ -239,7 +242,7 @@ class DexJoCoWrapper(gym.Wrapper):
 
     def hold(self, steps: Annotated[int, Field(ge=1, le=50)] = 1):
         """Advance physics holding measured arm poses and the last hand commands for `steps` control steps.
-        Native termination stops early. Inspect the returned images and state; this consumes action steps."""
+        Native termination stops early; this consumes control steps."""
         motion = self._hold()
         for _ in range(steps):
             yield motion
@@ -274,17 +277,11 @@ calibration, `steps_remaining`, and one image per camera.
 - Camera calibration: `intrinsic_K` maps optical coordinates to pixels and `T_world_from_optical` maps them to world \
 metres. The optical frame has x right, y down and z forward.
 - Earlier turns keep their tool calls and results as text; only the current observation has images.
+- A tool result without an error means the call ran, not that it had the intended effect.
 
 # Time
 - A control step is 0.02 s (50 Hz).
 - Every motion spends control steps in proportion to its length. The episode ends when `steps_remaining` reaches 0.
-
-# How to work
-- Ground every target in the images and the measured state. Do not invent object coordinates.
-- Work in small stages, and check the measured result of a stage before any stage that depends on it.
-- A tool call that ran without error did not necessarily have the intended effect or advance the task.
-- If an action fails, stalls or has no effect, change the target, orientation, finger posture or approach instead of \
-repeating it unchanged.
 
 # Finishing
 - Call `finish` only when every task requirement is visibly satisfied in the current observation.
@@ -294,9 +291,7 @@ repeating it unchanged.
 # Acting with tools
 - Each tool call is one action: `move` the arms and fingers, `hold` while physics runs, `capture_scene` to look again \
 without moving, or `finish`.
-- Shape the fingers through the 16 `hand` joint targets of `move`: work out grasp postures yourself and close the \
-fingers in stages. Compare measured `hand` with `hand_command`: fingers stopping short of their command may be \
-touching an object.
+- There is no action model: the 16 `hand` joint targets of `move` are the only way to shape the fingers.
 - Each tool's description gives its arguments and when it stops."""
 
     def __init__(self, args: Args, tools: list[dict]):
@@ -349,6 +344,7 @@ touching an object.
                     response.raise_for_status()
                     break
                 except httpx.HTTPError as exc:
+                    self.usage.update(model_s=time.time() - start)  # Failed attempts count too.
                     retryable = isinstance(exc, httpx.TransportError) or (
                         isinstance(exc, httpx.HTTPStatusError) and
                         (exc.response.status_code == 429 or exc.response.status_code >= 500))

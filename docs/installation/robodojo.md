@@ -4,10 +4,10 @@ Simulation benchmark on **Isaac Sim** with **two ARX X5 6-DoF arms** (`head`, `l
 
 | Mode | Single-File Entry Points | VLA Policy Server Required |
 |---|---|---|
-| **Direct** | `cleanrua.direct_robodojo` · `direct_memory_robodojo` · `direct_depth_robodojo` | No |
-| **CaP** | `cleanrua.cap_robodojo` · `cap_memory_robodojo` · `cap_depth_robodojo` | No |
-| **Delegate** | `cleanrua.delegate_robodojo` · `delegate_memory_robodojo` · `delegate_depth_robodojo` · `cap_delegate_robodojo` | **Yes (`ws://localhost:6000`)** |
-| **Monitor** | `cleanrua.monitor_robodojo` · `monitor_memory_robodojo` · `monitor_depth_robodojo` | **Yes (`ws://localhost:6000`)** |
+| **Direct** | `cleanrua.direct_robodojo` · `direct_depth_robodojo` · `direct_solve_robodojo` · `direct_memory_robodojo` | No |
+| **CaP** | `cleanrua.cap_robodojo` · `cap_memory_robodojo` · `cap_rax_robodojo` | No |
+| **Delegate** | `cleanrua.delegate_robodojo` · `cap_delegate_robodojo` | **Yes (`ws://localhost:6000`)** |
+| **Monitor** | `cleanrua.monitor_robodojo` | **Yes (`ws://localhost:6000`)** |
 
 ---
 

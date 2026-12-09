@@ -16,10 +16,10 @@ import gymnasium as gym
 import numpy as np
 import yaml
 
-from cleanrua import direct_robotwin as direct, cap_robotwin as cap
-from cleanrua import delegate_robotwin as delegate, monitor_robotwin as monitor
-from cleanrua_utils.robotwin_env import RoboTwinEnv, ARMS, CAMERAS
-from cleanrua_utils.robotwin_policy import encode_observation, RoboTwinPi05, send_message, receive_message
+from cleanrua.experimental import direct_robotwin as direct, cap_robotwin as cap
+from cleanrua.experimental import delegate_robotwin as delegate, monitor_robotwin as monitor
+from cleanrua.experimental.robotwin_env import RoboTwinEnv, ARMS, CAMERAS
+from cleanrua.experimental.robotwin_policy import encode_observation, RoboTwinPi05, send_message, receive_message
 
 
 class NativeTask:
@@ -250,7 +250,7 @@ class AgentTest(unittest.TestCase):
             env, _ = self.wrapper(module)
             self.assertEqual(set(env.tools), names)
             self.assertNotIn('$ref', json.dumps(env.schemas()))
-            self.assertNotIn('from cleanrua.', Path(module.__file__).read_text())
+            self.assertNotIn('from cleanrua.experimental import', Path(module.__file__).read_text())
 
     def test_move_frame_arrival_hold_and_preserve_other_arm(self):
         for module in (direct, delegate, monitor):

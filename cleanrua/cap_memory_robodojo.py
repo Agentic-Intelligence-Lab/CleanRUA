@@ -67,7 +67,7 @@ class Args:
     again, at most twice"""
     history_size: int | None = 4
     """number of past tool call/result pairs kept in context (text only, no old images); None keeps all"""
-    max_output_tokens: int = 2048
+    max_output_tokens: int = 32768
     """output-token limit per model response"""
     request_timeout: float = 300.
     """HTTP timeout per model request, in seconds"""
@@ -75,7 +75,7 @@ class Args:
     """retries of a model request that fails with a dropped connection, a timeout, 429 or 5xx, before the episode ends"""
 
     # Memory
-    memory_dir: Path = Path('runs/memory')
+    memory_dir: Path = Path('runs/memory') / os.path.basename(__file__)[: -len('.py')]
     """memory directory holding one playbook per task, `<task>.md`, read at the start of an episode"""
     learn: bool = True
     """rewrite the task's playbook after the episode; --no-learn evaluates a frozen playbook"""
@@ -121,8 +121,11 @@ class RoboDojoWrapper(gym.Wrapper):
         """The `robot` object of a program. It runs in the program's thread and only sends requests: `run_code`
         executes each motion in the main thread, where the simulator lives, and replies when it is done."""
 
-        def __init__(self, wrapper, requests: queue.Queue, replies: queue.Queue):
-            self.wrapper, self.requests, self.replies = wrapper, requests, replies
+        # Only the two queues: the program must not reach the wrapper, the simulator or the official verdict.
+        __slots__ = ('requests', 'replies')
+
+        def __init__(self, requests: queue.Queue, replies: queue.Queue):
+            self.requests, self.replies = requests, replies
 
         def _call(self, *request):
             self.requests.put(request)
@@ -134,17 +137,16 @@ class RoboDojoWrapper(gym.Wrapper):
             return value
 
         def state(self) -> dict:
-            return {name: {key: arm[key].copy() for key in ('pose', 'joints', 'gripper', 'gripper_command')}
-                    for name, arm in self.wrapper.observation['arms'].items()}
+            return self._call('state')
 
         @validate_call
         def move(self, targets: Annotated[list[dict], Field(min_length=1, max_length=2)],
                  profile: Literal['standard', 'approach', 'precision'] = 'standard',
-                 max_steps: Annotated[int, Field(ge=1)] = 24) -> dict:
+                 max_steps: Annotated[int, Field(ge=1, le=24)] = 24) -> dict:
             return self._call('move', targets, profile, max_steps)  # Each target is checked as a `Target` there.
 
         @validate_call
-        def hold(self, steps: Annotated[int, Field(ge=1)] = 1) -> None:
+        def hold(self, steps: Annotated[int, Field(ge=1, le=40)] = 1) -> None:
             self._call('hold', steps)
 
     def __init__(self, env: gym.Env):
@@ -170,8 +172,11 @@ class RoboDojoWrapper(gym.Wrapper):
         for name, (method, arguments) in self.tools.items():
             schema = arguments.model_json_schema()
             definitions = schema.pop('$defs', {})  # Inline nested models: not every provider resolves `$ref`.
-            schema = json.loads(json.dumps(schema), object_hook=lambda node: definitions.get(
-                node.get('$ref', '').split('/')[-1], node))
+            text = json.dumps(schema)
+            while '$ref' in text:  # An inlined definition may itself refer to another.
+                text = json.dumps(json.loads(text, object_hook=lambda node: definitions.get(
+                    node.get('$ref', '').split('/')[-1], node)))
+            schema = json.loads(text)
             tools.append({'type': 'function', 'function': {
                 'name': name, 'description': inspect.getdoc(method), 'parameters': schema}})
         return tools
@@ -215,7 +220,7 @@ class RoboDojoWrapper(gym.Wrapper):
                 reward, terminated, truncated, info)
 
     def _with_poses(self, observation: dict) -> dict:
-        """Add each arm's grasp-site `pose` [x, y, z, roll, pitch, yaw], the frame that `robot.move` controls."""
+        """Add each arm's grasp-site `pose` [x, y, z, roll, pitch, yaw], the frame that `move` controls."""
         arms = {}
         for name, arm in observation['arms'].items():
             rotation = Rotation.from_quat(arm['ee_pose'][3:], scalar_first=True)
@@ -301,7 +306,7 @@ class RoboDojoWrapper(gym.Wrapper):
         with its line; earlier motions remain executed. A program that commands no motion for 60 s is abandoned.
         Fingers stopping early can mean they closed on an object; pose arrival is not object contact."""
         requests, replies, output, errors = queue.Queue(), queue.Queue(), io.StringIO(), []
-        self.namespace.update(robot=self.Robot(self, requests, replies), print=partial(print, file=output))
+        self.namespace.update(robot=self.Robot(requests, replies), print=partial(print, file=output))
 
         def program():
             try:
@@ -317,18 +322,32 @@ class RoboDojoWrapper(gym.Wrapper):
         thread = threading.Thread(target=program, daemon=True)
         thread.start()
         try:
-            while (request := requests.get(timeout=self.program_timeout)) is not None:
+            deadline = time.monotonic() + self.program_timeout  # Only motions, not state reads, renew it.
+            while (request := requests.get(timeout=max(0., deadline - time.monotonic()))) is not None:
                 name, *arguments = request
+                if name == 'state':  # Answered in the main thread without advancing physics.
+                    replies.put(('done', self._state()))
+                    continue
                 motions = self._move(*arguments) if name == 'move' else (self._hold() for _ in range(*arguments))
                 try:
                     replies.put(('done', (yield from motions)))  # step() executes each motion.
                 except ValueError as exc:  # For example no inverse-kinematics solution; the program may catch it.
                     replies.put(('error', exc))
+                deadline = time.monotonic() + self.program_timeout
         except queue.Empty:
             raise ValueError(f'The program commanded no motion for {self.program_timeout:.0f} s and was abandoned') from None
         finally:
-            replies.put(('stop', None))  # Ends a program still waiting, e.g. after the native episode ended.
-            thread.join(1.)
+            # Answer every further request with `stop` until the program exits; Python cannot kill its thread.
+            replies.put(('stop', None))
+            grace = time.monotonic() + 1.
+            while thread.is_alive() and time.monotonic() < grace:
+                try:
+                    if requests.get(timeout=.05) is None:
+                        break
+                except queue.Empty:
+                    continue
+                replies.put(('stop', None))
+            thread.join(.1)
             self.feedback['output'] = output.getvalue()[-4000:]  # The end of the printed output.
             if errors:
                 self.feedback.update(ok=False, error=errors[0])
@@ -336,6 +355,11 @@ class RoboDojoWrapper(gym.Wrapper):
                 # Python cannot forcibly stop arbitrary user code; never reuse its shared namespace.
                 self.episode_done = True
                 raise RuntimeError('Program did not stop after cancellation; episode ended')
+
+    def _state(self) -> dict:
+        """What `robot.state()` returns: the measured arm state, copied in the main thread."""
+        return {name: {key: arm[key].copy() for key in ('pose', 'joints', 'gripper', 'gripper_command')}
+                for name, arm in self.observation['arms'].items()}
 
     def finish(self, status: Literal['success'], summary: Annotated[str, Field(min_length=1)]):
         """Submit completion only when every task requirement is verified by current observations.
@@ -362,27 +386,16 @@ contact sensor.
 
 # Observations
 - The first message gives the task, any additional requirements, and the initial grasp-site poses.
-- If the first message includes lessons from earlier episodes of this task, treat them as hypotheses from past \
-scenes: apply their geometric, control and verification lessons, never reuse raw coordinates blindly, and trust \
-the current images and measured state whenever they disagree.
 - Each turn ends with the current observation: each arm's measured `pose`, `joints`, `gripper` and \
 `gripper_command`, each camera's calibration, `steps_remaining`, and one image per camera.
 - Camera calibration: `intrinsic_K` maps optical coordinates to pixels and `T_world_from_optical` maps them to world \
 metres. The optical frame has x right, y down and z forward.
 - Earlier turns keep their tool calls and results as text; only the current observation has images.
+- A tool result without an error means the call ran, not that it had the intended effect.
 
 # Time
 - A control step advances 10 physics ticks at 250 Hz.
 - Every motion spends control steps in proportion to its length. The episode ends when `steps_remaining` reaches 0.
-
-# How to work
-- Ground every target in the images and the measured state. Do not invent object coordinates.
-- Work in small stages, and check the measured result of a stage before any stage that depends on it.
-- A tool call that ran without error did not necessarily have the intended effect or advance the task.
-- If an action fails, stalls or has no effect, change the target, orientation, arm or approach instead of repeating \
-it unchanged.
-- A `robot.move` that cannot reach its next waypoint without a large joint jump raises ValueError, giving how far \
-each arm still is from its goal. Change the pose or the arm; the same call will fail again.
 
 # Finishing
 - Call `finish` only when every task requirement is visibly satisfied in the current observation.
@@ -391,8 +404,7 @@ each arm still is from its goal. Change the pose or the arm; the same call will 
 
 # Acting with programs
 - Act by writing Python programs for `run_code`. Its description lists the `robot` API that programs can call.
-- A program runs to its end before you see new images, so keep each program to one stage you can verify.
-- Compute targets in code from the measured state and the images, and print the values you need to check the stage.
+- A program runs to its end before you see new images; its printed output is returned with them.
 - Variables persist from one program to the next within the episode."""
 
     reflection_prompt = """\
@@ -463,6 +475,7 @@ the exact unmet requirement.
                     response.raise_for_status()
                     break
                 except httpx.HTTPError as exc:
+                    self.usage.update(model_s=time.time() - start)  # Failed attempts count too.
                     retryable = isinstance(exc, httpx.TransportError) or (
                         isinstance(exc, httpx.HTTPStatusError) and
                         (exc.response.status_code == 429 or exc.response.status_code >= 500))
@@ -514,6 +527,7 @@ the exact unmet requirement.
                 response.raise_for_status()
                 break
             except httpx.HTTPError as exc:
+                self.usage.update(reflection_s=time.time() - start)  # Failed attempts count too.
                 retryable = isinstance(exc, httpx.TransportError) or (
                     isinstance(exc, httpx.HTTPStatusError) and
                     (exc.response.status_code == 429 or exc.response.status_code >= 500))
@@ -570,10 +584,13 @@ if __name__ == '__main__':
         instruction = (f'Task: {info["instruction"]}' + (f'\nAdditional requirements:{requirements}' if requirements else '')
                        + f'\nInitial grasp-site poses: {json.dumps(home)}')
         playbook_path = args.memory_dir / f'{args.task}.md'
-        playbook = playbook_path.read_text()[:args.playbook_chars] if playbook_path.exists() else ''
-        task = instruction + (f'\nLessons from earlier episodes (use only when consistent with current observations):\n{playbook}'
+        playbook = playbook_path.read_text(encoding='utf-8')[:args.playbook_chars] if playbook_path.exists() else ''
+        # Lessons are hypotheses from past scenes: the header says so, and is absent when there are none.
+        task = instruction + ('\nLessons from earlier episodes of this task, written from past scenes. Apply their geometric, '
+                              'control and verification lessons, never reuse raw coordinates blindly, and trust the current '
+                              f'images and measured state whenever they disagree:\n{playbook}'
                               if playbook else '')
-        (run_dir / 'playbook_before.md').write_text(playbook)
+        (run_dir / 'playbook_before.md').write_text(playbook, encoding='utf-8')
         agent.reset(task, info['step_limit'])
         commit = subprocess.run(['git', 'describe', '--always', '--dirty'], capture_output=True, text=True).stdout.strip()
         log('reset', task=task, info=info, model=agent.model, commit=commit, args=asdict(args))
@@ -644,17 +661,18 @@ if __name__ == '__main__':
                        f'Stop reason: {stop_reason}. '
                        f'{env.observation["native_steps"]} of {agent.step_limit} control steps used. '
                        f'The agent {"called" if env.finished else "did not call"} finish.')
+            temporary = playbook_path.with_suffix(f'.{os.getpid()}.tmp')
             try:
                 updated = agent.reflect(instruction, playbook, '\n'.join(episode) + '\n' + outcome, env.observation)
                 playbook_path.parent.mkdir(parents=True, exist_ok=True)
-                temporary = playbook_path.with_suffix(f'.{os.getpid()}.tmp')
-                temporary.write_text(updated)
+                temporary.write_text(updated, encoding='utf-8')
                 temporary.replace(playbook_path)
                 playbook = updated
                 log('reflection', playbook=playbook)
-            except (httpx.HTTPError, ValueError, OSError) as exc:  # The playbook stays as it was.
+            except (httpx.HTTPError, ValueError, OSError, LookupError, TypeError) as exc:  # The playbook stays as it was.
+                temporary.unlink(missing_ok=True)
                 reflection_error = f'{type(exc).__name__}: {str(exc)[:200]}'
-        (run_dir / 'playbook_after.md').write_text(playbook)
+        (run_dir / 'playbook_after.md').write_text(playbook, encoding='utf-8')
         result = {'algorithm': args.exp_name, 'task': args.task, 'model': agent.model, 'commit': commit,
                   'playbook_chars': len(playbook), 'reflection_error': reflection_error,
                   'stop_reason': stop_reason, 'model_error_detail': model_error_detail,

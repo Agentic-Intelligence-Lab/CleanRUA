@@ -4,10 +4,10 @@ Dual-arm manipulation benchmark on **SAPIEN** ([RoboTwin 2.0](https://github.com
 
 | Mode | Single-File Entry Points | VLA Policy Inference Required |
 |---|---|---|
-| **Direct** | `cleanrua.direct_robotwin` | No |
-| **CaP** | `cleanrua.cap_robotwin` | No |
-| **Delegate** | `cleanrua.delegate_robotwin` | **Yes (local subprocess or `--policy-url`)** |
-| **Monitor** | `cleanrua.monitor_robotwin` | **Yes (local subprocess or `--policy-url`)** |
+| **Direct** | `cleanrua.experimental.direct_robotwin` | No |
+| **CaP** | `cleanrua.experimental.cap_robotwin` | No |
+| **Delegate** | `cleanrua.experimental.delegate_robotwin` | **Yes (local subprocess or `--policy-url`)** |
+| **Monitor** | `cleanrua.experimental.monitor_robotwin` | **Yes (local subprocess or `--policy-url`)** |
 
 ---
 
@@ -41,7 +41,7 @@ export CLEANRUA_API_KEY=YOUR_API_KEY
 
 ## 3. Mount Pi0.5 Inference (`Delegate` & `Monitor`)
 
-Skip this step if running **Direct** or **CaP** only. RoboTwin supports **local zero-server subprocess mounting** via [`cleanrua_utils/robotwin_policy.py`](../../cleanrua_utils/robotwin_policy.py) (recommended) as well as **remote WebSocket mounting**.
+Skip this step if running **Direct** or **CaP** only. RoboTwin supports **local zero-server subprocess mounting** via [`cleanrua/experimental/robotwin_policy.py`](../../cleanrua/experimental/robotwin_policy.py) (recommended) as well as **remote WebSocket mounting**.
 
 ### Step 3.1 One-Time OpenPI & Checkpoint Setup
 
@@ -63,9 +63,9 @@ Skip this step if running **Direct** or **CaP** only. RoboTwin supports **local 
 ### Step 3.2 Mount Inference in the Agent
 
 - **Option A — Local subprocess worker (recommended, no separate server script needed)**:  
-  Pass `--policy-checkpoint` and `--policy-python` directly to the agent. [`cleanrua_utils/robotwin_policy.py`](../../cleanrua_utils/robotwin_policy.py) lazily spawns the OpenPI interpreter over a private Unix socket pair (~10.7 GiB total VRAM for simulator + Pi0.5):
+  Pass `--policy-checkpoint` and `--policy-python` directly to the agent. [`cleanrua/experimental/robotwin_policy.py`](../../cleanrua/experimental/robotwin_policy.py) lazily spawns the OpenPI interpreter over a private Unix socket pair (~10.7 GiB total VRAM for simulator + Pi0.5):
   ```sh
-  python -m cleanrua.delegate_robotwin --native-root /path/to/RoboTwin \
+  python -m cleanrua.experimental.delegate_robotwin --native-root /path/to/RoboTwin \
     --task click_bell --seed 100001 \
     --policy-checkpoint checkpoints/robotwin-pi05/RoboTwin-lerobot_v30-aloha_agilex-joint-0/29999 \
     --policy-python /path/to/RoboTwin/XPolicyLab/policy/Pi_05/openpi/.venv/bin/python
@@ -81,11 +81,11 @@ Skip this step if running **Direct** or **CaP** only. RoboTwin supports **local 
 
 ```sh
 # Model-only paradigms
-python -m cleanrua.direct_robotwin --native-root /path/to/RoboTwin --task stack_blocks_two --seed 100000
-python -m cleanrua.cap_robotwin    --native-root /path/to/RoboTwin --task stack_blocks_two --seed 100000
+python -m cleanrua.experimental.direct_robotwin --native-root /path/to/RoboTwin --task stack_blocks_two --seed 100000
+python -m cleanrua.experimental.cap_robotwin    --native-root /path/to/RoboTwin --task stack_blocks_two --seed 100000
 
 # Monitor with local Pi0.5 subprocess worker
-python -m cleanrua.monitor_robotwin --native-root /path/to/RoboTwin --task click_bell --seed 100001 \
+python -m cleanrua.experimental.monitor_robotwin --native-root /path/to/RoboTwin --task click_bell --seed 100001 \
   --policy-checkpoint checkpoints/robotwin-pi05/RoboTwin-lerobot_v30-aloha_agilex-joint-0/29999 \
   --policy-python /path/to/RoboTwin/XPolicyLab/policy/Pi_05/openpi/.venv/bin/python
 

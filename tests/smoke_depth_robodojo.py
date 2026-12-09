@@ -10,7 +10,8 @@ import sys
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from cleanrua import direct_robodojo, cap_robodojo, direct_depth_robodojo, cap_depth_robodojo
+from cleanrua import direct_robodojo, cap_robodojo, direct_depth_robodojo
+from cleanrua.experimental import cap_depth_robodojo
 from cleanrua_utils.robodojo_env import RoboDojoEnv
 
 
@@ -33,7 +34,8 @@ def main():
     report = {'kind': 'scripted-native-smoke', 'model_calls': 0, 'task': args.task, 'cases': []}
     try:
         for module in (direct_robodojo, cap_robodojo, direct_depth_robodojo, cap_depth_robodojo):
-            env = module.RoboDojoWrapper(native, motion_planner='curobo', control_cap=20)
+            env = module.RoboDojoWrapper(native, motion_planner='curobo', control_cap=20) \
+                if module is cap_depth_robodojo else module.RoboDojoWrapper(native)
             observation, info = env.reset()
             case = {'module': module.__name__, 'control_cap': 20, 'planner': 'curobo', 'motions': []}
             print('CASE', module.__name__, flush=True)

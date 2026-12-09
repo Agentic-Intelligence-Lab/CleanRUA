@@ -14,7 +14,8 @@ from unittest import mock
 
 import httpx
 
-from cleanrua import cap_memory_robodojo, delegate_memory_robodojo, direct_memory_robodojo as memory, monitor_memory_robodojo
+from cleanrua import cap_memory_robodojo, direct_memory_robodojo as memory
+from cleanrua.experimental import delegate_memory_robodojo, monitor_memory_robodojo
 from cleanrua_utils import robodojo_env
 from scripts.memory.session_bridge import SessionTransport
 from test_delegate_robodojo import FakePolicy

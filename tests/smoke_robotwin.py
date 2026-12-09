@@ -6,8 +6,8 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from PIL import Image
-from cleanrua.direct_robotwin import RoboTwinWrapper
-from cleanrua_utils.robotwin_env import RoboTwinEnv
+from cleanrua.experimental.direct_robotwin import RoboTwinWrapper
+from cleanrua.experimental.robotwin_env import RoboTwinEnv
 
 
 def main():

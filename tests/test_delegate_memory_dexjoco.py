@@ -15,13 +15,10 @@ from unittest import mock
 import httpx
 import numpy as np
 
-from cleanrua import (
-    cap_memory_dexjoco,
-    cap_memory_robodojo,
+from cleanrua import cap_memory_dexjoco, cap_memory_robodojo, direct_memory_dexjoco, direct_memory_robodojo
+from cleanrua.experimental import (
     delegate_memory_dexjoco as memory,
     delegate_memory_robodojo,
-    direct_memory_dexjoco,
-    direct_memory_robodojo,
     monitor_memory_dexjoco,
     monitor_memory_robodojo,
 )

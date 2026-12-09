@@ -62,6 +62,26 @@ class RunCodeTest(unittest.TestCase):
         self.assertEqual((feedback['ok'], feedback['steps']), (False, 0))
         self.assertIn('abandoned', feedback['error'])
 
+    def test_a_program_that_swallows_cancellation_still_stops(self):
+        # After the native episode ends, every further robot call must get `stop`, even when the program
+        # caught the first SystemExit; otherwise the episode would be misreported as a runtime error.
+        env = code.RoboDojoWrapper(FakeRoboDojo(step_limit=2))
+        env.reset()
+        obs, feedback = self.run_code(
+            "for _ in range(5):\n"
+            "    try:\n"
+            "        robot.hold(1)\n"
+            "    except BaseException:\n"
+            "        pass\n"
+            "print('after')", env)
+        # The program ran on past every swallowed cancellation and exited by itself: no zombie thread.
+        self.assertEqual((feedback['ok'], feedback['steps'], feedback['output']), (True, 2, 'after\n'))
+        self.assertTrue(env.episode_done)
+
+    def test_the_program_cannot_reach_the_wrapper(self):
+        obs, feedback = self.run_code("print(hasattr(robot, 'wrapper'), robot.__slots__)")
+        self.assertEqual(feedback['output'], "False ('requests', 'replies')\n")
+
     def test_schemas(self):
         schemas = {t['function']['name']: t['function'] for t in self.env.schemas()}
         self.assertEqual(set(schemas), {'run_code', 'finish'})

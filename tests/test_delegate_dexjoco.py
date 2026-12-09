@@ -94,14 +94,18 @@ class MoveTest(unittest.TestCase):
         self.obs, _ = self.env.reset()
 
     def test_advances_one_centimetre_per_step_until_reached(self):
+        # The same executor as Direct: 16 finger joint targets, at most 0.1 rad per step, clipped to the limits.
         call(self.env, 'hold', steps=1)
-        self.env.unwrapped.state['right'][1][:] = 1.  # A closed hand, to see 'open' restore it.
+        self.env.unwrapped.state['right'][1][:] = 1.  # A closed hand, to see the open posture restored.
         self.env.observation = self.env._with_poses(self.env.unwrapped._observe())
         goal = (self.obs['arms']['right']['pose'] + [0, 0, -.05, 0, 0, 0]).tolist()
-        obs, feedback = call(self.env, 'move', targets=[{'arm': 'right', 'pose': goal, 'hand': 'open'}])
-        self.assertEqual((feedback['steps'], feedback['stop_reason']), (5, 'targets_reached'))
+        obs, feedback = call(self.env, 'move', targets=[{'arm': 'right', 'pose': goal, 'hand': OPEN_HAND.tolist()}])
+        # Five 1 cm steps for the arm; the thumb's first joint needs ten 0.1 rad steps from 1.0 down to 0.263.
+        self.assertEqual((feedback['steps'], feedback['stop_reason']), (10, 'targets_reached'))
         np.testing.assert_allclose(obs['arms']['right']['pose'], goal, atol=1e-9)
-        np.testing.assert_allclose(obs['arms']['right']['hand'], OPEN_HAND)
+        np.testing.assert_allclose(obs['arms']['right']['hand'], OPEN_HAND, atol=1e-9)
+        obs, feedback = call(self.env, 'move', targets=[{'arm': 'right', 'pose': goal, 'hand': 'open'}])
+        self.assertFalse(feedback['ok'])  # The old keep/open interface is gone.
 
     def test_missing_arm_is_feedback(self):
         obs, feedback = call(self.env, 'move', targets=[{'arm': 'left', 'pose': [0.] * 6}])
