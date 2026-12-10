@@ -8,8 +8,7 @@ from unittest import mock
 import httpx
 import numpy as np
 
-from cleanrua import direct_depth_robodojo
-from cleanrua.experimental import cap_depth_robodojo
+from cleanrua.experimental import cap_depth_robodojo, direct_depth_robodojo
 from cleanrua_utils.robodojo_env import RoboDojoEnv
 from test_depth_robodojo import DepthEnvironment, call
 

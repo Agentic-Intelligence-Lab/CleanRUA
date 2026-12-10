@@ -9,8 +9,7 @@ import httpx
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from cleanrua import direct_depth_robodojo as direct
-from cleanrua.experimental import cap_depth_robodojo as cap
+from cleanrua.experimental import cap_depth_robodojo as cap, direct_depth_robodojo as direct
 from test_direct_robodojo import FakeRoboDojo
 
 

@@ -70,37 +70,6 @@ class SharedSectionsTest(unittest.TestCase):
                 self.assertEqual(set(memory_fields) - set(base_fields),
                                  {'memory_dir', 'learn', 'playbook_chars', 'reflection_max_tokens'})
 
-    def test_method_variants_add_their_mechanism_and_nothing_else(self):
-        """depth and solve extend Direct, rax extends CaP: the base's prompt sections, Args defaults and unchanged
-        methods stay identical, so a comparison with the base isolates one method."""
-        variants = {  # (variant, base): the base prompt sections a variant may reword, the base methods it replaces,
-            ('direct_depth', 'direct'): ({'# Acting with tools'}, {'reset'}, {'depth_images', 'depth_queries'}),
-            ('direct_solve', 'direct'): ({'# Acting with tools'}, {'move', 'reset'}, {'max_point_queries'}),
-            ('cap_rax', 'cap'): (set(), {'step', 'run_code', 'reset'},
-                                 {'memory_dir', 'learn', 'attempts', 'verify_runs', 'compile_max_tokens'}),
-        }  # and the Args it adds.
-        strip = lambda text: re.sub(r'"""[\s\S]*?"""', '', text, count=1)  # Tool docstrings may name the new tools.
-        for simulator, wrapper in SIMULATORS.items():
-            for (variant, paradigm), (reworded, replaced, added) in variants.items():
-                base, module = load(f'{paradigm}_{simulator}'), load(f'{variant}_{simulator}')
-                name = f'{variant}_{simulator}'
-                base_prompt, prompt = sections(base.RUAgent.system_prompt), sections(module.RUAgent.system_prompt)
-                for header, text in base_prompt.items():
-                    self.assertIn(header, prompt, f'{name}: prompt section {header!r} dropped')
-                    if header not in reworded:
-                        self.assertEqual(text, prompt[header], f'{name}: prompt section {header!r} differs')
-                base_wrapper, module_wrapper = getattr(base, wrapper), getattr(module, wrapper)
-                for method in set(SHARED_METHODS + ('_move', 'run_code', '_state', 'reset')) - replaced:
-                    if hasattr(base_wrapper, method) and hasattr(module_wrapper, method):
-                        self.assertEqual(strip(source(base_wrapper, method)), strip(source(module_wrapper, method)),
-                                         f'{name}: {wrapper}.{method} differs from its base')
-                base_fields = {f.name: f.default for f in dataclasses.fields(base.Args)}
-                fields = {f.name: f.default for f in dataclasses.fields(module.Args)}
-                for field, default in base_fields.items():
-                    if field != 'exp_name':
-                        self.assertEqual(repr(default), repr(fields[field]), f'{name}: Args.{field} differs from its base')
-                self.assertEqual(set(fields) - set(base_fields), added, f'{name}: unexpected Args')
-
 
 if __name__ == '__main__':
     unittest.main()

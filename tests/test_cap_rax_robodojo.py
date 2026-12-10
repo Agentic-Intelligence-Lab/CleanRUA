@@ -5,7 +5,7 @@ import unittest
 
 import numpy as np
 
-from cleanrua import cap_rax_robodojo as rax
+from cleanrua.experimental import cap_rax_robodojo as rax
 from test_direct_robodojo import FakeRoboDojo
 
 

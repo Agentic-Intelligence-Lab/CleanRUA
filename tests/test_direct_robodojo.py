@@ -159,7 +159,7 @@ class WrapperTest(unittest.TestCase):
                        call('hold', speed=1), call('move', targets=[]), call('move', targets=[{'arm': 'middle', 'pose': pose}]),
                        call('move', targets=[{'arm': 'left', 'pose': pose}, {'arm': 'left', 'pose': pose}]),
                        call('move', targets=[{'arm': 'left', 'pose': pose}], profile='fast'),
-                       call('finish'), call('finish', status='failure', summary='x'), call('finish', status='success', summary='')]:
+                       call('finish'), call('finish', status='aborted', summary='x'), call('finish', status='success', summary='')]:
             obs, feedback, terminated = self.step(action)
             self.assertFalse(feedback['ok'], action)
             self.assertEqual(feedback['steps'], 0)
@@ -171,7 +171,12 @@ class WrapperTest(unittest.TestCase):
         self.assertEqual((feedback['ok'], feedback['steps'], terminated), (True, 0, False))
         obs, feedback, terminated = self.step(call('finish', status='success', summary='Bowls stacked, arms home.'))
         self.assertEqual((feedback['ok'], obs['native_steps'], terminated), (True, 0, True))
-        self.assertTrue(self.env.finished)
+        self.assertEqual((self.env.finished, self.env.finish_status), (True, 'success'))
+
+    def test_finish_with_failure_ends_the_episode_as_a_give_up(self):
+        obs, feedback, terminated = self.step(call('finish', status='failure', summary='Out of reach.'))
+        self.assertEqual((feedback['ok'], obs['native_steps'], terminated), (True, 0, True))
+        self.assertEqual((self.env.finished, self.env.finish_status), (True, 'failure'))
 
 
 class AgentTest(unittest.TestCase):

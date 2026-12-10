@@ -8,7 +8,7 @@ from unittest import mock
 import httpx
 import numpy as np
 
-from cleanrua import cap_rax_dexjoco as rax
+from cleanrua.experimental import cap_rax_dexjoco as rax
 from test_delegate_dexjoco import FakeDexJoCo
 
 

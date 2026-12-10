@@ -37,7 +37,7 @@ Every CleanRUA paradigm is evaluated under identical environment physics, native
 **Key Findings:**
 - **`Delegate` + GPT-6 Astra lifted standalone Pi0.5 from 56% (`28/50`) to 72% (`36/50`)**, with the largest gain on `click_mouse` (`9/10` vs `5/10`) by decomposing full-task prompts into phase-level sub-instructions (`13` rescues vs `5` regressions, exact two-sided McNemar $p = 0.10$).
 - **`Monitor` delivered the lowest token cost on both MLLMs** (`15k` and `24k` tokens/episode) and reached **66% (`33/50`)** with Qwen4-Max.
-- **Exploration compilation (`cap_explore_dexjoco.py`, since rewritten as `cap_rax_dexjoco.py`)**: Compiling multi-turn CaP exploration into a single reusable Python policy achieved **10 / 10 (100%)** on `click_mouse` (`seeds 0–9`) with **zero MLLM calls at test time**.
+- **Exploration compilation (`cap_explore_dexjoco.py`, since rewritten as `experimental/cap_rax_dexjoco.py`)**: Compiling multi-turn CaP exploration into a single reusable Python policy achieved **10 / 10 (100%)** on `click_mouse` (`seeds 0–9`) with **zero MLLM calls at test time**.
 
 ---
 

@@ -33,7 +33,7 @@ Following the *CleanRL* design philosophy, CleanRUA provides single-file, high-q
 >   python -m cleanrua.direct_robodojo --native-root /path/to/RoboDojo --task stack_bowls
 >   ```
 
-## Algorithms implemented
+## Algorithms Implemented
 
 - `Direct`: An MLLM moves the arms itself with motion tools, sending target poses to inverse kinematics.
   + [`direct_robodojo.py`](cleanrua/direct_robodojo.py)
@@ -44,6 +44,7 @@ Following the *CleanRL* design philosophy, CleanRUA provides single-file, high-q
   + [`cap_robodojo.py`](cleanrua/cap_robodojo.py)
   + [`cap_roboclock.py`](cleanrua/cap_roboclock.py)
   + [`cap_dexjoco.py`](cleanrua/cap_dexjoco.py)
+  + [`cap_franka.py`](cleanrua/cap_franka.py)
 - `Memory`: Keeps a per-task playbook across episodes (Direct and CaP).
   + [`direct_memory_robodojo.py`](cleanrua/direct_memory_robodojo.py)
   + [`direct_memory_dexjoco.py`](cleanrua/direct_memory_dexjoco.py)

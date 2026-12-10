@@ -6,7 +6,7 @@ import unittest
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from cleanrua import direct_depth_dexjoco as depth, direct_solve_dexjoco as solve
+from cleanrua.experimental import direct_depth_dexjoco as depth, direct_solve_dexjoco as solve
 from test_delegate_dexjoco import FakeDexJoCo
 
 

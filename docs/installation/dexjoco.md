@@ -4,8 +4,8 @@ Dexterous manipulation benchmark on **MuJoCo** with **Franka Panda arms and 16-D
 
 | Mode | Single-File Entry Points | VLA Policy Server Required |
 |---|---|---|
-| **Direct** | `cleanrua.direct_dexjoco` · `direct_depth_dexjoco` · `direct_solve_dexjoco` · `direct_memory_dexjoco` | No |
-| **CaP** | `cleanrua.cap_dexjoco` · `cap_memory_dexjoco` · `cap_rax_dexjoco` | No |
+| **Direct** | `cleanrua.direct_dexjoco` · `direct_memory_dexjoco` | No |
+| **CaP** | `cleanrua.cap_dexjoco` · `cap_memory_dexjoco` | No |
 | **Delegate** | `cleanrua.delegate_dexjoco` · `cap_delegate_dexjoco` | **Yes (`ws://localhost:6001`)** |
 | **Monitor** | `cleanrua.monitor_dexjoco` | **Yes (`ws://localhost:6001`)** |
 

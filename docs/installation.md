@@ -64,23 +64,14 @@ Skip this step for `Direct` and `CaP`. `Delegate` and `Monitor` send instruction
 
 ## 5. Run an agent
 
-Agent files are named `<paradigm>[_<variant>]_<environment>.py`. The paradigm is one of `direct`, `cap`, `delegate` and `monitor`; a variant adds one ability:
-
-| Variant | Ability | Example flags |
-|---|---|---|
-| none | The base paradigm. | |
-| `depth` | Direct with metric scene depth: a `depth_points` tool, optionally depth images (RoboDojo, DexJoCo). | `--depth-images`, `--no-depth-queries` |
-| `solve` | Direct through sparse ordered keyposes and cross-view 3D point queries, following SOLVE (RoboDojo, DexJoCo). | `--max-point-queries` |
-| `memory` | A per-task playbook rewritten after each episode, kept in `runs/memory/<agent>/<task>.md` by default (Direct, CaP). | `--memory-dir DIR`, `--no-learn` to freeze it |
-| `rax` | CaP that explores over a few attempts, compiles a program, and once verified runs it without the MLLM, following RAX (RoboDojo, DexJoCo). | `--memory-dir DIR`, `--attempts`, `--verify-runs`, `--no-learn` to only run the program |
+Agent files are named `<paradigm>[_memory]_<environment>.py`. The paradigm is one of `direct`, `cap`, `delegate` and `monitor`; `memory` adds a per-task playbook rewritten after each episode, kept in `runs/memory/<agent>/<task>.md` by default (Direct and CaP; `--memory-dir DIR`, `--no-learn` to freeze it). Other mechanisms, such as scene depth, SOLVE-style point queries and RAX-style program compilation, live in [`cleanrua/experimental/`](../cleanrua/experimental) and are not part of the comparison.
 
 ```sh
 python -m cleanrua.direct_robodojo --native-root /path/to/RoboDojo --task stack_bowls
-python -m cleanrua.direct_solve_robodojo --native-root /path/to/RoboDojo --task stack_bowls
 python -m cleanrua.direct_robodojo --help  # every option, with its default
 ```
 
-Each episode stops on success, `finish`, or a budget: `--max-decisions`, `--max-total-tokens` and `--episode-timeout`. It writes `runs/<task>__<agent>__<seed>__<time>/`:
+Each episode stops on `finish` (declared success or failure), native termination, or a budget: `--max-decisions`, `--max-total-tokens` and `--episode-timeout`. It writes `runs/<task>__<agent>__<seed>__<time>/`:
 
 | File | Content |
 |---|---|

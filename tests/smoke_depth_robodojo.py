@@ -10,8 +10,8 @@ import sys
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from cleanrua import direct_robodojo, cap_robodojo, direct_depth_robodojo
-from cleanrua.experimental import cap_depth_robodojo
+from cleanrua import direct_robodojo, cap_robodojo
+from cleanrua.experimental import cap_depth_robodojo, direct_depth_robodojo
 from cleanrua_utils.robodojo_env import RoboDojoEnv
 
 

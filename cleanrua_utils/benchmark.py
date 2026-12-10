@@ -37,9 +37,9 @@ from pathlib import Path
 
 ALGORITHMS = ('direct', 'cap', 'delegate', 'monitor',
               'direct_memory', 'cap_memory',
-              'direct_depth', 'direct_solve',
-              'cap_delegate', 'cap_rax')
-EXPERIMENTAL = ('delegate_memory', 'monitor_memory', 'delegate_depth', 'monitor_depth', 'cap_depth',
+              'cap_delegate')
+EXPERIMENTAL = ('direct_depth', 'direct_solve', 'cap_rax',
+                'delegate_memory', 'monitor_memory', 'delegate_depth', 'monitor_depth', 'cap_depth',
                 'cap_geometry', 'cap_delegate_geometry', 'direct_geometry',
                 'cap_adaptive', 'cap_aimd', 'cap_jev', 'cap_jevgate', 'cap_proportional', 'cap_selfpace', 'cap_tools', 'cap_ucb', 'direct_adaptive', 'direct_aimd', 'direct_jev', 'direct_jevgate', 'direct_proportional', 'direct_selfpace', 'direct_stream',
                 'direct_ucb', 'monitor_check', 'monitor_gate')  # In cleanrua/experimental/.

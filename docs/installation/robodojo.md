@@ -4,8 +4,8 @@ Simulation benchmark on **Isaac Sim** with **two ARX X5 6-DoF arms** (`head`, `l
 
 | Mode | Single-File Entry Points | VLA Policy Server Required |
 |---|---|---|
-| **Direct** | `cleanrua.direct_robodojo` · `direct_depth_robodojo` · `direct_solve_robodojo` · `direct_memory_robodojo` | No |
-| **CaP** | `cleanrua.cap_robodojo` · `cap_memory_robodojo` · `cap_rax_robodojo` | No |
+| **Direct** | `cleanrua.direct_robodojo` · `direct_memory_robodojo` | No |
+| **CaP** | `cleanrua.cap_robodojo` · `cap_memory_robodojo` | No |
 | **Delegate** | `cleanrua.delegate_robodojo` · `cap_delegate_robodojo` | **Yes (`ws://localhost:6000`)** |
 | **Monitor** | `cleanrua.monitor_robodojo` | **Yes (`ws://localhost:6000`)** |
 
@@ -77,8 +77,7 @@ python -m cleanrua.cap_robodojo    --native-root /path/to/RoboDojo --task stack_
 python -m cleanrua.delegate_robodojo --native-root /path/to/RoboDojo --task stack_bowls
 python -m cleanrua.monitor_robodojo  --native-root /path/to/RoboDojo --task stack_bowls
 
-# Optional: RGB-D metric depth (--depth-images) or cross-episode playbook memory (--memory-dir DIR --learn)
-python -m cleanrua.direct_depth_robodojo  --native-root /path/to/RoboDojo --task stack_blocks --depth-images
+# Optional: cross-episode playbook memory (--memory-dir DIR --learn)
 python -m cleanrua.cap_memory_robodojo    --native-root /path/to/RoboDojo --task stack_blocks --memory-dir runs/mem --learn
 
 # Quick smoke check (no model API required)

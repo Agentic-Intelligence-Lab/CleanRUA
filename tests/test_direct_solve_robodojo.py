@@ -8,7 +8,7 @@ import numpy as np
 from gymnasium.utils.env_checker import check_env
 from scipy.spatial.transform import Rotation
 
-from cleanrua import direct_solve_robodojo as solve
+from cleanrua.experimental import direct_solve_robodojo as solve
 from test_direct_robodojo import FakeRoboDojo
 
 
