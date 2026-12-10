@@ -44,7 +44,6 @@ Following the *CleanRL* design philosophy, CleanRUA provides single-file, high-q
   + [`cap_robodojo.py`](cleanrua/cap_robodojo.py)
   + [`cap_roboclock.py`](cleanrua/cap_roboclock.py)
   + [`cap_dexjoco.py`](cleanrua/cap_dexjoco.py)
-  + [`cap_franka.py`](cleanrua/cap_franka.py)
 - `Memory`: Keeps a per-task playbook across episodes (Direct and CaP).
   + [`direct_memory_robodojo.py`](cleanrua/direct_memory_robodojo.py)
   + [`direct_memory_dexjoco.py`](cleanrua/direct_memory_dexjoco.py)
@@ -53,11 +52,9 @@ Following the *CleanRL* design philosophy, CleanRUA provides single-file, high-q
 - `Delegate`: An MLLM breaks the task into sub-task instructions for a VLA, and can also move the arms itself.
   + [`delegate_robodojo.py`](cleanrua/delegate_robodojo.py)
   + [`delegate_dexjoco.py`](cleanrua/delegate_dexjoco.py)
-  + [`delegate_roboclock.py`](cleanrua/delegate_roboclock.py)
 - `Monitor`: A VLA does the task while an MLLM watches it, letting it go on or correcting failures with motion tools.
   + [`monitor_robodojo.py`](cleanrua/monitor_robodojo.py)
   + [`monitor_dexjoco.py`](cleanrua/monitor_dexjoco.py)
-  + [`monitor_roboclock.py`](cleanrua/monitor_roboclock.py)
 
 ## Cite us
 

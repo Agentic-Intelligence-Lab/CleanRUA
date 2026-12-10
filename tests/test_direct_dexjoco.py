@@ -1,5 +1,4 @@
 """CPU tests for the DexJoCo direct wrapper: arm poses and finger joint targets, no action model."""
-import json
 import unittest
 
 import numpy as np
@@ -15,7 +14,7 @@ class MoveTest(unittest.TestCase):
 
     def test_tools_have_no_action_model(self):
         names = {tool['function']['name'] for tool in self.env.schemas()}
-        self.assertEqual(names, {'move', 'hold', 'capture_scene', 'finish'})
+        self.assertEqual(names, {'move', 'hold', 'finish'})
 
     def test_fingers_move_at_most_a_tenth_of_a_radian_per_step_within_limits(self):
         goal = (self.obs['arms']['right']['pose'] + [0, 0, -.05, 0, 0, 0]).tolist()

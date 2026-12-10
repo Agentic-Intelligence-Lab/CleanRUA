@@ -13,9 +13,14 @@ os.environ.setdefault('CLEANRUA_BASE_URL', 'http://localhost')
 os.environ.setdefault('CLEANRUA_API_KEY', 'test')
 
 PARADIGMS = ('direct', 'cap', 'delegate', 'monitor')
-SIMULATORS = {'robodojo': 'RoboDojoWrapper', 'dexjoco': 'DexJoCoWrapper'}
+SIMULATORS = {
+    'robodojo': ('RoboDojoWrapper', PARADIGMS),
+    'dexjoco': ('DexJoCoWrapper', PARADIGMS),
+    'roboclock': ('RoboClockWrapper', ('direct', 'cap')),
+}
 # Executor and formatting methods that must be identical wherever they exist; CaP's `_move` returns a dict instead.
-SHARED_METHODS = ('_with_poses', '_hold', 'move', 'hold', 'capture_scene', 'finish', 'parse_action', 'schemas', 'step')
+SHARED_METHODS = ('_with_poses', '_hold', 'move', 'hold', 'finish', 'give_up', 'charge_latency',
+                  'parse_action', 'schemas', 'step')
 # Fields whose defaults are allowed to differ between paradigms, because they only exist for some of them.
 PARADIGM_FIELDS = {'exp_name'}
 
@@ -36,8 +41,8 @@ def source(cls, method):
 
 class SharedSectionsTest(unittest.TestCase):
     def test_base_paradigms_share_prompt_sections_executor_and_defaults(self):
-        for simulator, wrapper in SIMULATORS.items():
-            modules = {p: load(f'{p}_{simulator}') for p in PARADIGMS}
+        for simulator, (wrapper, paradigms) in SIMULATORS.items():
+            modules = {p: load(f'{p}_{simulator}') for p in paradigms}
             prompts = {p: sections(m.RUAgent.system_prompt) for p, m in modules.items()}
             for header in set.intersection(*(set(s) for s in prompts.values())):
                 texts = {p: s[header] for p, s in prompts.items()}
@@ -45,14 +50,19 @@ class SharedSectionsTest(unittest.TestCase):
             for method in SHARED_METHODS:
                 texts = {p: source(getattr(m, wrapper), method) for p, m in modules.items()}
                 texts = {p: t for p, t in texts.items() if t is not None}
-                self.assertEqual(len(set(texts.values())), 1, f'{simulator}: {wrapper}.{method} differs between {list(texts)}')
+                if texts:
+                    self.assertEqual(len(set(texts.values())), 1, f'{simulator}: {wrapper}.{method} differs between {list(texts)}')
+            for p, m in modules.items():
+                self.assertFalse(hasattr(getattr(m, wrapper), 'capture_scene'), f'{p}_{simulator} still exposes capture_scene')
             defaults = {p: {f.name: f.default for f in dataclasses.fields(m.Args)} for p, m in modules.items()}
             for field in set.intersection(*(set(d) for d in defaults.values())) - PARADIGM_FIELDS:
                 values = {p: d[field] for p, d in defaults.items()}
                 self.assertEqual(len(set(map(repr, values.values()))), 1, f'{simulator}: Args.{field} differs: {values}')
+                self.assertIsNone(defaults[paradigms[0]]['reasoning_effort'], f'{simulator}: reasoning_effort must default to None')
 
     def test_memory_variants_change_only_the_memory_mechanism(self):
-        for simulator, wrapper in SIMULATORS.items():
+        for simulator in ('robodojo', 'dexjoco'):
+            wrapper, _ = SIMULATORS[simulator]
             for paradigm in ('direct', 'cap'):  # Delegate/Monitor memory lives in cleanrua/experimental/.
                 base, memory = load(f'{paradigm}_{simulator}'), load(f'{paradigm}_memory_{simulator}')
                 self.assertEqual(inspect.getsource(getattr(base, wrapper)), inspect.getsource(getattr(memory, wrapper)),

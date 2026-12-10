@@ -330,6 +330,29 @@ class ModelTest(unittest.TestCase):
             tools = {s['function']['name'] for s in module.RoboClockWrapper(fake_env()).schemas()}
             self.assertEqual(tools, {'move', 'hold', 'give_up'} if module is direct else {'run_code', 'give_up'})
 
+    def test_measured_decision_latency_excludes_image_encoding(self):
+        for module in (direct, cap):
+            env = module.RoboClockWrapper(fake_env())
+            obs, _ = env.reset()
+            reply = {'name': 'hold', 'arguments': {'seconds': .02}} if module is direct else {
+                'name': 'run_code', 'arguments': {'code': 'robot.hold(.02)'}}
+            def response(request):
+                return httpx.Response(200, json={'choices': [{'message': {'role': 'assistant', 'content': None,
+                    'tool_calls': [{'id': 't', 'type': 'function', 'function': {
+                        'name': reply['name'], 'arguments': json.dumps(reply['arguments'])}}]}}], 'usage': {'total_tokens': 5}})
+            original_fromarray = module.Image.fromarray
+            def slow_fromarray(arr):
+                time.sleep(.08)  # Slow local PNG encoding must not inflate last_decision_s.
+                return original_fromarray(arr)
+            with patch.dict(os.environ, {'CLEANRUA_MODEL_NAME': 'offline', 'CLEANRUA_BASE_URL': 'http://offline.invalid/v1',
+                                         'CLEANRUA_API_KEY': 'local'}), patch.object(module.Image, 'fromarray', side_effect=slow_fromarray):
+                agent = module.RUAgent(module.Args(), env.schemas())
+                agent.client = httpx.Client(base_url=agent.client.base_url, transport=httpx.MockTransport(response))
+                agent.reset('Wait.')
+                agent.get_action(obs)
+                agent.close()
+            self.assertLess(agent.last_decision_s, .04)
+
 
 if __name__ == '__main__':
     unittest.main()

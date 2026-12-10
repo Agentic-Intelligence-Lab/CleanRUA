@@ -3,14 +3,17 @@ import base64
 import copy
 import json
 from pathlib import Path
+import os
+import sys
 import tempfile
 import threading
 import time
 import unittest
+from unittest.mock import patch
 
 import httpx
 
-from scripts.memory.session_bridge import SessionTransport, verify_request
+from scripts.memory.session_bridge import SessionTransport, main as bridge_main, verify_request
 
 
 class SessionBridgeTest(unittest.TestCase):
@@ -118,6 +121,19 @@ class SessionBridgeTest(unittest.TestCase):
                 body['tool_choice'] = choice
                 with self.assertRaises(httpx.ReadError):
                     self.exchange(bridge, body)
+
+    def test_model_name_flag_sets_env_and_session_metadata(self):
+        seen = {}
+        with tempfile.TemporaryDirectory() as directory:
+            bridge_dir = Path(directory) / 'bridge'
+            argv = ['session_bridge.py', '--directory', str(bridge_dir), '--module', 'dummy.agent',
+                    '--model-name', 'gemini-4-hydrogen', '--', '--task', 'click_mouse']
+            with patch.object(sys, 'argv', argv), patch('runpy.run_module', side_effect=lambda mod, run_name: seen.update(
+                    module=mod, model=os.environ.get('CLEANRUA_MODEL_NAME'), argv=list(sys.argv))):
+                bridge_main()
+            meta = json.loads((bridge_dir / 'session.json').read_text())
+            self.assertEqual(seen['model'], 'gemini-4-hydrogen')
+            self.assertEqual(meta['model_name'], 'gemini-4-hydrogen')
 
 
 if __name__ == '__main__':

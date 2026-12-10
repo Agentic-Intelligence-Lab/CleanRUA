@@ -27,7 +27,7 @@ class RunPolicyTest(unittest.TestCase):
 
     def test_corrections_and_schemas(self):
         schemas = {t['function']['name']: t['function']['parameters'] for t in self.env.schemas()}
-        self.assertEqual(set(schemas), {'run_policy', 'move', 'hold', 'capture_scene', 'finish'})
+        self.assertEqual(set(schemas), {'run_policy', 'move', 'hold', 'finish'})
         self.assertEqual(set(schemas['run_policy']['properties']), {'chunks'})
         obs, *_ = self.env.step({'name': 'run_policy', 'arguments': json.dumps({'chunks': 9})})
         self.assertFalse(json.loads(obs['feedback'])['ok'])

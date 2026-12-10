@@ -1,13 +1,11 @@
-"""Exercise all four RoboDojo memory entry points with a fake simulator and file-based session replies."""
+"""Exercise the RoboDojo memory entry points with a fake simulator and file-based session replies."""
 import contextlib
 import hashlib
 import io
 import json
 import runpy
-import sys
 import tempfile
 import threading
-import types
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -15,16 +13,9 @@ from unittest import mock
 import httpx
 
 from cleanrua import cap_memory_robodojo, direct_memory_robodojo as memory
-from cleanrua.experimental import delegate_memory_robodojo, monitor_memory_robodojo
 from cleanrua_utils import robodojo_env
 from scripts.memory.session_bridge import SessionTransport
-from test_delegate_robodojo import FakePolicy
 from test_direct_robodojo import FakeRoboDojo
-
-
-class ClosableFakePolicy(FakePolicy):
-    def close(self):
-        self.calls.append(('close', None))
 
 
 class MemoryLoopTest(unittest.TestCase):
@@ -63,13 +54,8 @@ class MemoryLoopTest(unittest.TestCase):
                            request_retries=0)
         variables = {'CLEANRUA_MODEL_NAME': 'codex-session', 'CLEANRUA_BASE_URL': 'http://session.invalid/v1',
                      'CLEANRUA_API_KEY': 'unused-session-bridge'}
-        client_mod = types.ModuleType('client_server.ws.model_client')
-        client_mod.WsModelClient = lambda **kw: ClosableFakePolicy()
-        fake_modules = {'client_server': types.ModuleType('client_server'),
-                        'client_server.ws': types.ModuleType('client_server.ws'),
-                        'client_server.ws.model_client': client_mod}
         try:
-            with mock.patch.dict('os.environ', variables), mock.patch.dict(sys.modules, fake_modules), \
+            with mock.patch.dict('os.environ', variables), \
                  mock.patch('tyro.cli', return_value=args), \
                  mock.patch.object(robodojo_env, 'RoboDojoEnv', side_effect=lambda *a, **kw: FakeRoboDojo()), \
                  mock.patch.object(httpx, 'HTTPTransport', return_value=transport), \
@@ -107,21 +93,12 @@ class MemoryLoopTest(unittest.TestCase):
             terminal = next(event for event in events if event['event'] == 'terminal')
             self.assertEqual(terminal['native_steps'], result['native_steps'])
 
-    def test_cap_delegate_and_monitor_memory_entry_points_record_traces_and_update_playbooks(self):
+    def test_cap_memory_entry_point_records_traces_and_updates_playbook(self):
         cases = (
             (cap_memory_robodojo, [
                 {'name': 'run_code', 'arguments': {'code': 'robot.hold(steps=2)\nprint("held_ok")'}},
                 {'name': 'finish', 'arguments': {'status': 'success', 'summary': 'done'}},
             ], 'held_ok'),
-            (delegate_memory_robodojo, [
-                {'name': 'actor_act', 'arguments': {'instruction': 'pick block', 'active_groups': ['left'],
-                                                    'actions_per_chunk': 2, 'max_chunks': 1}},
-                {'name': 'finish', 'arguments': {'status': 'success', 'summary': 'done'}},
-            ], 'actor_act'),
-            (monitor_memory_robodojo, [
-                {'name': 'run_policy', 'arguments': {'chunks': 1}},
-                {'name': 'finish', 'arguments': {'status': 'success', 'summary': 'done'}},
-            ], 'run_policy'),
         )
         for module, actions, expected_trace in cases:
             with self.subTest(module=module.__name__), tempfile.TemporaryDirectory() as directory:

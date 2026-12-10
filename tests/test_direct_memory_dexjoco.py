@@ -1,13 +1,11 @@
-"""CPU tests for all four DexJoCo memory agents and reflection invariants across all eight memory modules."""
+"""CPU tests for the DexJoCo memory agents and reflection invariants across all four memory modules."""
 import contextlib
 import io
 import json
 import os
 import runpy
-import sys
 import tempfile
 import threading
-import types
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -15,20 +13,14 @@ from unittest import mock
 import httpx
 import numpy as np
 
-from cleanrua import cap_memory_dexjoco, cap_memory_robodojo, direct_memory_dexjoco, direct_memory_robodojo
-from cleanrua.experimental import (
-    delegate_memory_dexjoco as memory,
-    delegate_memory_robodojo,
-    monitor_memory_dexjoco,
-    monitor_memory_robodojo,
-)
+from cleanrua import cap_memory_dexjoco, cap_memory_robodojo, direct_memory_dexjoco as memory, direct_memory_robodojo
 from cleanrua_utils import dexjoco_env
 from scripts.memory.session_bridge import SessionTransport
-from test_delegate_dexjoco import FakeDexJoCo, FakePolicy
+from test_delegate_dexjoco import FakeDexJoCo
 
 ALL_MEMORY_MODULES = (
-    direct_memory_robodojo, cap_memory_robodojo, delegate_memory_robodojo, monitor_memory_robodojo,
-    direct_memory_dexjoco, cap_memory_dexjoco, delegate_memory_dexjoco := memory, monitor_memory_dexjoco,
+    direct_memory_robodojo, cap_memory_robodojo,
+    memory, cap_memory_dexjoco,
 )
 
 
@@ -95,9 +87,9 @@ class ReflectTest(unittest.TestCase):
         self.assertEqual((agent.usage['total_tokens'], agent.usage['reflection_requests'], agent.usage['retries']),
                          (30, 1, 1))
 
-    def test_all_four_dexjoco_memory_entry_points_learn_and_freeze(self):
+    def test_dexjoco_memory_entry_points_learn_and_freeze(self):
         cases = (
-            (direct_memory_dexjoco, [
+            (memory, [
                 {'name': 'hold', 'arguments': {'steps': 2}},
                 {'name': 'finish', 'arguments': {'status': 'success', 'summary': 'done'}},
             ], 'hand_cmd_gap'),
@@ -105,21 +97,9 @@ class ReflectTest(unittest.TestCase):
                 {'name': 'run_code', 'arguments': {'code': 'robot.hold(steps=2)\nprint("dex_cap_ok")'}},
                 {'name': 'finish', 'arguments': {'status': 'success', 'summary': 'done'}},
             ], 'dex_cap_ok'),
-            (memory, [
-                {'name': 'actor_act', 'arguments': {'instruction': 'place box', 'steps': 2}},
-                {'name': 'finish', 'arguments': {'status': 'success', 'summary': 'done'}},
-            ], 'inferences'),
-            (monitor_memory_dexjoco, [
-                {'name': 'run_policy', 'arguments': {'steps': 2}},
-                {'name': 'finish', 'arguments': {'status': 'success', 'summary': 'done'}},
-            ], 'inferences'),
         )
         variables = {'CLEANRUA_MODEL_NAME': 'codex-session', 'CLEANRUA_BASE_URL': 'http://session.invalid/v1',
                      'CLEANRUA_API_KEY': 'unused-session-bridge'}
-        ws_mod = types.ModuleType('openpi_client.websocket_client_policy')
-        ws_mod.WebsocketClientPolicy = lambda url: FakePolicy()
-        fake_modules = {'openpi_client': types.ModuleType('openpi_client'),
-                        'openpi_client.websocket_client_policy': ws_mod}
 
         for module, actions, expected_trace in cases:
             with self.subTest(module=module.__name__), tempfile.TemporaryDirectory() as directory:
@@ -146,7 +126,7 @@ class ReflectTest(unittest.TestCase):
                     args = module.Args(output_dir=folder / 'runs', memory_dir=root / 'memory', task='pick_bucket',
                                        capture_video=False, learn=learn, max_decisions=2, request_retries=0)
                     try:
-                        with mock.patch.dict(os.environ, variables), mock.patch.dict(sys.modules, fake_modules), \
+                        with mock.patch.dict(os.environ, variables), \
                              mock.patch('tyro.cli', return_value=args), \
                              mock.patch.object(dexjoco_env, 'DexJoCoEnv', side_effect=lambda *a, **kw: EvaluableFakeDexJoCo()), \
                              mock.patch.object(httpx, 'HTTPTransport', return_value=transport), \

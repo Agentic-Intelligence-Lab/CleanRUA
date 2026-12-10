@@ -6,7 +6,7 @@ Dexterous manipulation benchmark on **MuJoCo** with **Franka Panda arms and 16-D
 |---|---|---|
 | **Direct** | `cleanrua.direct_dexjoco` · `direct_memory_dexjoco` | No |
 | **CaP** | `cleanrua.cap_dexjoco` · `cap_memory_dexjoco` | No |
-| **Delegate** | `cleanrua.delegate_dexjoco` · `cap_delegate_dexjoco` | **Yes (`ws://localhost:6001`)** |
+| **Delegate** | `cleanrua.delegate_dexjoco` | **Yes (`ws://localhost:6001`)** |
 | **Monitor** | `cleanrua.monitor_dexjoco` | **Yes (`ws://localhost:6001`)** |
 
 ---
@@ -36,7 +36,7 @@ export CLEANRUA_API_KEY=YOUR_API_KEY
 
 ## 3. Mount Pi0.5 Inference (`Delegate` & `Monitor`)
 
-Skip this step if running **Direct** or **CaP** only. `Delegate`, `Monitor`, and `cap_delegate` connect to DexJoCo's multi-task **OpenPI Pi0.5** WebSocket server on port `6001` via [`scripts/pi05/serve_dexjoco.sh`](../../scripts/pi05/serve_dexjoco.sh) (and [`scripts/pi05/tunnel.sh`](../../scripts/pi05/tunnel.sh) for remote GPU mounting).
+Skip this step if running **Direct** or **CaP** only. `Delegate` and `Monitor` connect to DexJoCo's multi-task **OpenPI Pi0.5** WebSocket server on port `6001` via [`scripts/pi05/serve_dexjoco.sh`](../../scripts/pi05/serve_dexjoco.sh) (and [`scripts/pi05/tunnel.sh`](../../scripts/pi05/tunnel.sh) for remote GPU mounting).
 
 ### Step 3.1 One-Time Environment & Checkpoint Setup
 
@@ -69,9 +69,8 @@ python -m cleanrua.direct_dexjoco --native-root /path/to/dexjoco --task click_mo
 python -m cleanrua.cap_dexjoco    --native-root /path/to/dexjoco --task pick_bucket --seed 0
 
 # VLA-backed paradigms (connects to --policy-url ws://localhost:6001 by default)
-python -m cleanrua.delegate_dexjoco     --native-root /path/to/dexjoco --task pick_bucket --seed 0
-python -m cleanrua.monitor_dexjoco      --native-root /path/to/dexjoco --task pick_bucket --seed 0
-python -m cleanrua.cap_delegate_dexjoco --native-root /path/to/dexjoco --task pick_bucket --seed 0
+python -m cleanrua.delegate_dexjoco --native-root /path/to/dexjoco --task pick_bucket --seed 0
+python -m cleanrua.monitor_dexjoco  --native-root /path/to/dexjoco --task pick_bucket --seed 0
 
 # Cross-episode playbook memory (--memory-dir DIR --learn)
 python -m cleanrua.direct_memory_dexjoco --native-root /path/to/dexjoco --task click_mouse --memory-dir runs/mem --learn

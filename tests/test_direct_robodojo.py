@@ -88,7 +88,7 @@ class WrapperTest(unittest.TestCase):
 
     def test_schemas_come_from_signatures_and_docstrings(self):
         schemas = {t['function']['name']: t['function'] for t in self.env.schemas()}
-        self.assertEqual(set(schemas), {'move', 'hold', 'capture_scene', 'finish'})
+        self.assertEqual(set(schemas), {'move', 'hold', 'finish'})
         move = schemas['move']['parameters']
         self.assertEqual(move['required'], ['targets'])
         target = move['properties']['targets']['items']
@@ -159,24 +159,17 @@ class WrapperTest(unittest.TestCase):
                        call('hold', speed=1), call('move', targets=[]), call('move', targets=[{'arm': 'middle', 'pose': pose}]),
                        call('move', targets=[{'arm': 'left', 'pose': pose}, {'arm': 'left', 'pose': pose}]),
                        call('move', targets=[{'arm': 'left', 'pose': pose}], profile='fast'),
-                       call('finish'), call('finish', status='aborted', summary='x'), call('finish', status='success', summary='')]:
+                       call('finish'), call('finish', status='failure', summary='x'), call('finish', status='aborted', summary='x'), call('finish', status='success', summary='')]:
             obs, feedback, terminated = self.step(action)
             self.assertFalse(feedback['ok'], action)
             self.assertEqual(feedback['steps'], 0)
             self.assertEqual(obs['native_steps'], 0)
             self.assertFalse(terminated)
 
-    def test_capture_scene_and_finish_do_not_step_physics(self):
-        obs, feedback, terminated = self.step(call('capture_scene'))
-        self.assertEqual((feedback['ok'], feedback['steps'], terminated), (True, 0, False))
+    def test_finish_does_not_step_physics(self):
         obs, feedback, terminated = self.step(call('finish', status='success', summary='Bowls stacked, arms home.'))
         self.assertEqual((feedback['ok'], obs['native_steps'], terminated), (True, 0, True))
-        self.assertEqual((self.env.finished, self.env.finish_status), (True, 'success'))
-
-    def test_finish_with_failure_ends_the_episode_as_a_give_up(self):
-        obs, feedback, terminated = self.step(call('finish', status='failure', summary='Out of reach.'))
-        self.assertEqual((feedback['ok'], obs['native_steps'], terminated), (True, 0, True))
-        self.assertEqual((self.env.finished, self.env.finish_status), (True, 'failure'))
+        self.assertTrue(self.env.finished)
 
 
 class AgentTest(unittest.TestCase):
@@ -189,8 +182,8 @@ class AgentTest(unittest.TestCase):
             usage = {'total_tokens': 10, 'prompt_tokens': 8, 'completion_tokens': 2,
                      'prompt_tokens_details': {'cached_tokens': 4}}
             return httpx.Response(200, json={'usage': usage, 'choices': [{'message': {
-                'role': 'assistant', 'content': 'look', 'tool_calls': [{'id': f'call-{n}', 'type': 'function',
-                    'function': {'name': 'capture_scene', 'arguments': '{}'}}]}}]})
+                'role': 'assistant', 'content': 'wait', 'tool_calls': [{'id': f'call-{n}', 'type': 'function',
+                    'function': {'name': 'hold', 'arguments': '{"steps": 1}'}}]}}]})
 
         variables = {'CLEANRUA_API_KEY': 'test-key', 'CLEANRUA_BASE_URL': 'https://model.invalid/v1',
                      'CLEANRUA_MODEL_NAME': 'test-model'}
@@ -201,7 +194,7 @@ class AgentTest(unittest.TestCase):
         obs, _ = env.reset()
         agent.reset('Task: stack the bowls.', step_limit=800)
         action = agent.get_action(obs)
-        self.assertEqual(action, {'name': 'capture_scene', 'arguments': '{}'})
+        self.assertEqual(action, {'name': 'hold', 'arguments': '{"steps": 1}'})
         obs, *_ = env.step(action)
         agent.get_action(obs)
 
@@ -213,7 +206,7 @@ class AgentTest(unittest.TestCase):
         observation = json.loads(second['messages'][-1]['content'][0]['text'].removeprefix('Current observation: '))
         np.testing.assert_allclose(observation['arms']['left']['pose'],  # Grasp site as [xyz, rpy], rounded.
                                    np.round([-.3 + .149335, -.000002, .9 - .000854, 0., 0., 0.], 4))
-        self.assertEqual(observation['steps_remaining'], 800)  # capture_scene does not advance physics.
+        self.assertEqual(observation['steps_remaining'], 799)  # One hold step executed.
         images = [part for part in second['messages'][-1]['content'] if part['type'] == 'image_url']
         self.assertEqual(len(images), 1)  # Only the current observation carries images.
         self.assertTrue(images[0]['image_url']['url'].startswith('data:image/png;base64,'))
@@ -235,7 +228,7 @@ class AgentTest(unittest.TestCase):
                 raise httpx.RemoteProtocolError('disconnected')
             return httpx.Response(200, json={'usage': {'total_tokens': 10}, 'choices': [{'message': {
                 'role': 'assistant', 'content': None, 'tool_calls': [{'id': 'call-1', 'type': 'function',
-                    'function': {'name': 'capture_scene', 'arguments': '{}'}}]}}]})
+                    'function': {'name': 'hold', 'arguments': '{}'}}]}}]})
 
         variables = {'CLEANRUA_API_KEY': 'test-key', 'CLEANRUA_BASE_URL': 'https://model.invalid/v1',
                      'CLEANRUA_MODEL_NAME': 'test-model'}
@@ -248,7 +241,7 @@ class AgentTest(unittest.TestCase):
         with mock.patch.object(direct.time, 'sleep') as sleep:
             action = agent.get_action(obs)
 
-        self.assertEqual(action, {'name': 'capture_scene', 'arguments': '{}'})
+        self.assertEqual(action, {'name': 'hold', 'arguments': '{}'})
         self.assertEqual((len(attempts), agent.usage['retries']), (2, 1))
         sleep.assert_called_once_with(5.0)
 
@@ -275,7 +268,7 @@ class AgentTest(unittest.TestCase):
             message = {'role': 'assistant', 'content': 'I will look first.'}
             if len(requests) == 2:
                 message['tool_calls'] = [{'id': 'call-1', 'type': 'function',
-                                          'function': {'name': 'capture_scene', 'arguments': '{}'}}]
+                                          'function': {'name': 'hold', 'arguments': '{}'}}]
             return httpx.Response(200, json={'usage': {'total_tokens': 10, 'prompt_tokens': 8, 'completion_tokens': 2},
                                              'choices': [{'message': message}]})
 
@@ -286,7 +279,7 @@ class AgentTest(unittest.TestCase):
         agent.client = httpx.Client(base_url=agent.client.base_url, transport=httpx.MockTransport(handler))
         obs, _ = direct.RoboDojoWrapper(FakeRoboDojo()).reset()
         agent.reset('Task: stack the bowls.', step_limit=800)
-        self.assertEqual(agent.get_action(obs), {'name': 'capture_scene', 'arguments': '{}'})
+        self.assertEqual(agent.get_action(obs), {'name': 'hold', 'arguments': '{}'})
         self.assertEqual([(r['tool_choice'], r['reasoning_effort']) for r in requests], [('auto', 'xhigh')] * 2)
         self.assertEqual([m['role'] for m in requests[1]['messages'][-2:]], ['assistant', 'user'])
         self.assertEqual((agent.last_usage['total_tokens'], agent.usage['requests'], agent.usage['images']), (20, 2, 1))
@@ -300,8 +293,8 @@ class AgentTest(unittest.TestCase):
             usage = {'total_tokens': 10, 'prompt_tokens': 8, 'completion_tokens': 2,
                      'prompt_tokens_details': {'cached_tokens': 4}}
             return httpx.Response(200, json={'usage': usage, 'choices': [{'message': {
-                'role': 'assistant', 'content': 'look', 'tool_calls': [{'id': f'call-{n}', 'type': 'function',
-                    'function': {'name': 'capture_scene', 'arguments': '{}'}}]}}]})
+                'role': 'assistant', 'content': 'wait', 'tool_calls': [{'id': f'call-{n}', 'type': 'function',
+                    'function': {'name': 'hold', 'arguments': '{}'}}]}}]})
 
         variables = {'CLEANRUA_API_KEY': 'test-key', 'CLEANRUA_BASE_URL': 'https://model.invalid/v1',
                      'CLEANRUA_MODEL_NAME': 'test-model'}

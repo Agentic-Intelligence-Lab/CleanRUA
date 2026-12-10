@@ -2,7 +2,7 @@
 
     python tests/smoke_robodojo.py --native-root /path/to/RoboDojo
 
-Scripted calls through the same wrapper the agent uses: capture, hold, lift 1 cm,
+Scripted calls through the same wrapper the agent uses: hold, lift 1 cm,
 close and open the gripper, return home, finish. This checks control, not task success.
 """
 import argparse
@@ -32,7 +32,6 @@ if __name__ == '__main__':
         raised = [*home[:2], home[2] + .01, *home[3:]]
         move = lambda pose, **gripper: call('move', targets=[{'arm': 'left', 'pose': pose, **gripper}], profile='precision')
         script = [  # (tool call, expected native steps, expected `targets_reached`)
-            (call('capture_scene'), 0, None),
             (call('hold', steps=2), 2, None),
             (move(raised), None, True),
             (move(raised, gripper=0.), None, True),
@@ -52,6 +51,6 @@ if __name__ == '__main__':
             assert feedback.get('targets_reached') == reached, feedback
             assert terminated == (action['name'] == 'finish') and not truncated, (terminated, truncated)
         print('verdict', env.unwrapped.evaluate())
-        print('PASS: capture, hold, lift, gripper close/open, return, finish', flush=True)
+        print('PASS: hold, lift, gripper close/open, return, finish', flush=True)
     finally:
         env.close()

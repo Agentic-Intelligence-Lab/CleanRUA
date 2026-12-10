@@ -28,9 +28,9 @@ from scipy.spatial.transform import Rotation
 # Our camera names, from configs/multi_task, mapped to MuJoCo camera names where they differ.
 CAMERA_NAMES = {'ego': 'back', 'ego_left': 'left', 'ego_right': 'right', 'wrist': 'handcam_rgb',
                 'wrist_left': 'handcam_rgb_left', 'wrist_right': 'handcam_rgb_right'}
-# Native episode length of each task, in control steps.
+# Native episode length of each task, in playable control steps (`click_mouse` spends 30 of its 1200 in reset).
 STEP_LIMITS = {'bimanual_assembly': 1500, 'bimanual_hanoi': 1500, 'bimanual_microwave_cook': 1100,
-               'bimanual_photograph': 1000, 'bimanual_unlock_ipad': 1200, 'click_mouse': 1200, 'fold_glasses': 1200,
+               'bimanual_photograph': 1000, 'bimanual_unlock_ipad': 1200, 'click_mouse': 1170, 'fold_glasses': 1200,
                'hammer_nail': 1000, 'pick_bucket': 1200, 'pinch_tongs': 1000, 'water_plant': 1000}
 
 

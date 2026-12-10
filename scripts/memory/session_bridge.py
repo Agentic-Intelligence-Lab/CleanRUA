@@ -146,14 +146,16 @@ def main():
     parser.add_argument('--module', required=True)
     parser.add_argument('--timeout', type=float, default=1800.)
     parser.add_argument('--context-mode', choices=('manual', 'isolated'), default='manual')
+    parser.add_argument('--model-name', default='codex-session',
+                        help='model label recorded by the agent (default: codex-session)')
     args, remaining = parser.parse_known_args()
     transport = SessionTransport(args.directory, args.timeout, args.context_mode)
     # Placeholder credentials never leave the process; all model traffic goes to the mailbox transport.
-    variables = {'CLEANRUA_MODEL_NAME': 'codex-session', 'CLEANRUA_BASE_URL': 'http://session.invalid/v1',
+    variables = {'CLEANRUA_MODEL_NAME': args.model_name, 'CLEANRUA_BASE_URL': 'http://session.invalid/v1',
                  'CLEANRUA_API_KEY': 'unused-session-bridge'}
     (args.directory / 'session.json').write_text(json.dumps({
         'driver': 'isolated actor per request' if args.context_mode == 'isolated' else 'current conversation',
-        'module': args.module, 'arguments': remaining,
+        'model_name': args.model_name, 'module': args.module, 'arguments': remaining,
         'context_mode': args.context_mode, 'http_model_equivalent': False,
         'isolation_enforcement': 'request-bound actor receipt' if args.context_mode == 'isolated' else 'none',
         'model_parameters_enforced': False,

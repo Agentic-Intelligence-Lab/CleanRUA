@@ -6,7 +6,7 @@ Simulation benchmark on **Isaac Sim** with **two ARX X5 6-DoF arms** (`head`, `l
 |---|---|---|
 | **Direct** | `cleanrua.direct_robodojo` · `direct_memory_robodojo` | No |
 | **CaP** | `cleanrua.cap_robodojo` · `cap_memory_robodojo` | No |
-| **Delegate** | `cleanrua.delegate_robodojo` · `cap_delegate_robodojo` | **Yes (`ws://localhost:6000`)** |
+| **Delegate** | `cleanrua.delegate_robodojo` | **Yes (`ws://localhost:6000`)** |
 | **Monitor** | `cleanrua.monitor_robodojo` | **Yes (`ws://localhost:6000`)** |
 
 ---
@@ -35,7 +35,7 @@ export CLEANRUA_API_KEY=YOUR_API_KEY
 
 ## 3. Mount Pi0.5 Inference (`Delegate` & `Monitor`)
 
-Skip this step if running **Direct** or **CaP** only. `Delegate`, `Monitor`, and `cap_delegate` connect to XPolicyLab's multi-task **Pi0.5** WebSocket server on port `6000` via [`scripts/pi05/serve.sh`](../../scripts/pi05/serve.sh) (and [`scripts/pi05/tunnel.sh`](../../scripts/pi05/tunnel.sh) when hosted on a remote GPU server).
+Skip this step if running **Direct** or **CaP** only. `Delegate` and `Monitor` connect to XPolicyLab's multi-task **Pi0.5** WebSocket server on port `6000` via [`scripts/pi05/serve.sh`](../../scripts/pi05/serve.sh) (and [`scripts/pi05/tunnel.sh`](../../scripts/pi05/tunnel.sh) when hosted on a remote GPU server).
 
 ### Step 3.1 One-Time Environment & Checkpoint Setup
 
