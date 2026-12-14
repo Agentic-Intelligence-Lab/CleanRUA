@@ -197,18 +197,20 @@ class RunTest(unittest.TestCase):
             args.layouts, args.seeds = None, '0-1'
             with self.assertRaisesRegex(ValueError, 'seed 0'):
                 benchmark.run(args)
-            args = Namespace(benchmark='roboclock', algorithms=['cap'], tasks=['B1'], seeds='0', repeats=1,
-                             native_root=Path('/roboclock'), output_dir=Path(directory), memory=None, learn=False,
-                             extra=[], episode_timeout=30, domain='lab')
+            args = Namespace(benchmark='roboclock', algorithms=['cap', 'delegate', 'monitor'], tasks=['B1'], seeds='0',
+                             repeats=1, native_root=Path('/roboclock'), output_dir=Path(directory), memory=None,
+                             learn=False, extra=[], episode_timeout=30, domain='lab')
             with mock.patch.object(benchmark.subprocess, 'Popen') as process:
                 process.return_value.poll.return_value = 0
                 process.return_value.returncode = 0
                 with contextlib.redirect_stdout(io.StringIO()):
                     benchmark.run(args)
-            command = process.call_args_list[0].args[0]
-            self.assertIn('cleanrua.cap_roboclock', command)
-            self.assertEqual(command[command.index('--domain') + 1], 'lab')
-            args.algorithms = ['monitor']
+            commands = [c.args[0] for c in process.call_args_list]
+            self.assertIn('cleanrua.cap_roboclock', commands[0])
+            self.assertIn('cleanrua.delegate_roboclock', commands[1])
+            self.assertIn('cleanrua.monitor_roboclock', commands[2])
+            self.assertEqual(commands[0][commands[0].index('--domain') + 1], 'lab')
+            args.algorithms = ['cap_rax']
             with self.assertRaisesRegex(ValueError, 'currently implements'):
                 benchmark.run(args)
 

@@ -16,7 +16,7 @@ PARADIGMS = ('direct', 'cap', 'delegate', 'monitor')
 SIMULATORS = {
     'robodojo': ('RoboDojoWrapper', PARADIGMS),
     'dexjoco': ('DexJoCoWrapper', PARADIGMS),
-    'roboclock': ('RoboClockWrapper', ('direct', 'cap')),
+    'roboclock': ('RoboClockWrapper', PARADIGMS),
 }
 # Executor and formatting methods that must be identical wherever they exist; CaP's `_move` returns a dict instead.
 SHARED_METHODS = ('_with_poses', '_hold', 'move', 'hold', 'finish', 'give_up', 'charge_latency',
@@ -61,7 +61,7 @@ class SharedSectionsTest(unittest.TestCase):
                 self.assertIsNone(defaults[paradigms[0]]['reasoning_effort'], f'{simulator}: reasoning_effort must default to None')
 
     def test_memory_variants_change_only_the_memory_mechanism(self):
-        for simulator in ('robodojo', 'dexjoco'):
+        for simulator in ('robodojo', 'dexjoco', 'roboclock'):
             wrapper, _ = SIMULATORS[simulator]
             for paradigm in ('direct', 'cap'):  # Delegate/Monitor memory lives in cleanrua/experimental/.
                 base, memory = load(f'{paradigm}_{simulator}'), load(f'{paradigm}_memory_{simulator}')

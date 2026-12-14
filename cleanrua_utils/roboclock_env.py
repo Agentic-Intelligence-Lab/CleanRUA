@@ -4,6 +4,7 @@ Only simulation and robot kinematics live here. Task state, events and scoring a
 available through evaluate(), never through the agent observation. Images remain lazy
 until the caller reads cameras, so executing a motion does not render every control tick.
 """
+import os
 import sys
 from pathlib import Path
 
@@ -33,6 +34,14 @@ class RoboClockEnv(gym.Env):
         # Load robot assets before launching Kit, so a missing download fails quickly.
         self.kinematics = X5Kinematics()
         self.native = create_env(domain, task, difficulty, headless=True, depth=False, oracle=False)
+        local_assets = os.environ.get('ISAAC_ASSET_ROOT') or (
+            str(root / '.isaac_assets')
+            if (root / '.isaac_assets/Isaac/Environments/Grid/default_environment.usd').is_file()
+            else None
+        )
+        if local_assets:
+            import carb
+            carb.settings.get_settings().set('/persistent/isaac/asset_root/default', local_assets.rstrip('/'))
         self.control_dt = float(self.native.config['sim']['physics_dt'] *
                                 self.native.config['sim']['control_decimation'])
         self.metadata = {**type(self).metadata, 'render_fps': round(1 / self.control_dt)}

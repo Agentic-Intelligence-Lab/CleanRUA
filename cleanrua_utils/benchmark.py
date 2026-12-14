@@ -58,8 +58,8 @@ def run(args) -> None:
         if missing := [f'{task}_{seed}.json' for task in args.tasks for seed in seeds
                        if not (layouts / f'{task}_{seed}.json').is_file()]:
             raise ValueError(f'Missing layouts in {layouts}: {missing}')
-    if args.benchmark == 'roboclock' and set(args.algorithms) - {'direct', 'cap'}:
-        raise ValueError('RoboClock currently implements direct and cap')
+    if args.benchmark == 'roboclock' and set(args.algorithms) - set(ALGORITHMS):
+        raise ValueError('RoboClock currently implements direct, cap, delegate, monitor, direct_memory and cap_memory')
     logs = args.output_dir / 'logs'
     logs.mkdir(parents=True, exist_ok=True)
     memory_args, snapshot = [], None
@@ -213,7 +213,7 @@ def export(args) -> None:
         r = {'task': task, 'algorithm': algorithm, **json.loads(path.read_text())}
         data['episodes'].append({  # An episode whose first model request failed has no usage fields.
             # Runs before 2026-11-21 named CaP agents code_*.
-            'algorithm': re.sub('^code', 'cap', re.sub('_(robodojo|dexjoco|robotwin)$', '', r['algorithm'])),
+            'algorithm': re.sub('^code', 'cap', re.sub('_(robodojo|dexjoco|robotwin|roboclock)$', '', r['algorithm'])),
             'task': r['task'], 'success': r['success'],
             'score': r['score'], 'decisions': r['decisions'], 'tokens': r.get('total_tokens', 0),
             'native_steps': r['native_steps'], 'step_limit': r['step_limit'], 'elapsed_s': r['elapsed_s'],
