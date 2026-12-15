@@ -46,15 +46,27 @@ Following the *CleanRL* design philosophy, CleanRUA provides single-file, high-q
   + [`cap_dexjoco.py`](cleanrua/cap_dexjoco.py)
 - `Memory`: Keeps a per-task playbook across episodes (Direct and CaP).
   + [`direct_memory_robodojo.py`](cleanrua/direct_memory_robodojo.py)
+  + [`direct_memory_roboclock.py`](cleanrua/direct_memory_roboclock.py)
   + [`direct_memory_dexjoco.py`](cleanrua/direct_memory_dexjoco.py)
   + [`cap_memory_robodojo.py`](cleanrua/cap_memory_robodojo.py)
+  + [`cap_memory_roboclock.py`](cleanrua/cap_memory_roboclock.py)
   + [`cap_memory_dexjoco.py`](cleanrua/cap_memory_dexjoco.py)
 - `Delegate`: An MLLM breaks the task into sub-task instructions for a VLA, and can also move the arms itself.
   + [`delegate_robodojo.py`](cleanrua/delegate_robodojo.py)
+  + [`delegate_roboclock.py`](cleanrua/delegate_roboclock.py)
   + [`delegate_dexjoco.py`](cleanrua/delegate_dexjoco.py)
 - `Monitor`: A VLA does the task while an MLLM watches it, letting it go on or correcting failures with motion tools.
   + [`monitor_robodojo.py`](cleanrua/monitor_robodojo.py)
+  + [`monitor_roboclock.py`](cleanrua/monitor_roboclock.py)
   + [`monitor_dexjoco.py`](cleanrua/monitor_dexjoco.py)
+
+## Evaluation Results
+
+We evaluate 7 frontier MLLMs across all 4 minimal-harness RUA paradigms (`Direct`, `CaP`, `Delegate`, `Monitor`) and cross-layout single-file playbook memory (`Direct+Memory`, `CaP+Memory`) on 5 representative tasks spanning RoboDojo, DexJoCo, and RoboClock (528 formal episodes, zero excluded runs).
+
+<img alt="Average performance of 7 frontier MLLMs across Direct, CaP, Delegate, and Monitor paradigms" src="docs/assets/figures/q1_paradigms_overview.png" width="100%" />
+
+More detailed evaluation results can be found in [docs/evaluation.md](docs/evaluation.md).
 
 ## Cite us
 

@@ -31,12 +31,12 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
 
   <link rel="stylesheet" href="assets/css/bulma.min.css">
-  <link rel="stylesheet" href="assets/css/index.css?v=20261210a">
+  <link rel="stylesheet" href="assets/css/index.css?v=20261215a">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <script defer src="assets/js/fontawesome.all.min.js"></script>
-  <script defer src="assets/js/index.js?v=20261210a"></script>
+  <script defer src="assets/js/index.js?v=20261215a"></script>
 </head>
 <body>
 
@@ -219,10 +219,10 @@
               <tr>
                 <td class="type-cell"></td>
                 <td><strong>RoboClock</strong></td>
-                <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_roboclock.py" target="_blank" rel="noopener"><code>base</code></a></td>
-                <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap_roboclock.py" target="_blank" rel="noopener"><code>base</code></a></td>
-                <td>—</td>
-                <td>—</td>
+                <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_roboclock.py" target="_blank" rel="noopener"><code>base</code></a> · <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/direct_memory_roboclock.py" target="_blank" rel="noopener"><code>memory</code></a></td>
+                <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap_roboclock.py" target="_blank" rel="noopener"><code>base</code></a> · <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/cap_memory_roboclock.py" target="_blank" rel="noopener"><code>memory</code></a></td>
+                <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/delegate_roboclock.py" target="_blank" rel="noopener"><code>base</code></a></td>
+                <td><a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/cleanrua/monitor_roboclock.py" target="_blank" rel="noopener"><code>base</code></a></td>
               </tr>
               <tr>
                 <td class="type-cell"></td>
@@ -311,135 +311,230 @@ python -m cleanrua.direct_robodojo --native-root /path/to/RoboDojo --task stack_
       </div>
     </section>
 
-    <!-- Evaluation Summary -->
+    <!-- Evaluation Results -->
     <section class="section" id="evaluation">
       <div class="container is-max-widescreen">
-        <h2 class="title is-3 has-text-centered">Evaluation Summary</h2>
+        <h2 class="title is-3 has-text-centered">Evaluation Results</h2>
 
-        <p class="table-caption">
-          <strong>Table 1: RoboDojo Benchmark</strong> — 8 bimanual tasks, official layout (<code>seed=0</code>),
-          Pi0.5 for <code>Delegate</code> and <code>Monitor</code>.
+        <p class="eval-intro has-text-centered">
+          We evaluate <strong>7 frontier MLLMs</strong> across all <strong>4 minimal-harness RUA paradigms</strong>
+          (<code>Direct</code>, <code>CaP</code>, <code>Delegate</code>, <code>Monitor</code>) and
+          <strong>cross-layout single-file playbook memory</strong> (<code>Direct+Memory</code>, <code>CaP+Memory</code>)
+          on 5 representative tasks spanning RoboDojo, DexJoCo, and RoboClock
+          (<strong>528 formal episodes</strong>, zero excluded runs, evaluated strictly under native simulator physics and official checks).
+        </p>
+
+        <!-- Q1 -->
+        <div class="eval-figure-card">
+          <div class="eval-figure-header">
+            <span class="eval-rq-tag">Q1</span>
+            <h3>How do frontier MLLMs perform across minimal-harness RUA paradigms?</h3>
+          </div>
+          <img class="eval-figure-img" src="assets/figures/q1_paradigms_overview.png"
+               alt="Average performance of 7 frontier MLLMs across Direct, CaP, Delegate, and Monitor paradigms">
+          <p class="eval-figure-caption">
+            5-task equal-weight average performance (official stage score, 0–100; 3 repeats per task, 420 main episodes).
+            Minimal-harness evaluation exposes a clear embodied capability spectrum from <strong>17.9</strong> to <strong>75.3</strong>,
+            with <code>CaP</code> matching or outperforming <code>Direct</code> on 6 of 7 models.
+          </p>
+        </div>
+
+        <p class="table-caption" style="margin-top: 1.5rem;">
+          <strong>Table 1: 7-Model × 4-Paradigm Macro Benchmark Summary</strong> — 5-task equal-weight mean score
+          and total official success count out of 15 episodes per paradigm (<code>stack_bowls</code>,
+          <code>stack_blocks_by_language</code>, <code>click_mouse</code>, <code>bimanual_photograph</code>, <code>lab/B1</code>).
         </p>
         <div class="table-container">
-          <table class="table is-fullwidth academic-table">
+          <table class="table is-fullwidth is-hoverable academic-table">
             <thead>
               <tr>
-                <th>Paradigm</th>
-                <th>GPT-6 Astra · Success</th>
-                <th>Mean Score</th>
-                <th>Tokens / Ep</th>
-                <th>Qwen4-Max · Success</th>
-                <th>Mean Score</th>
-                <th>Tokens / Ep</th>
+                <th>Model</th>
+                <th>Direct</th>
+                <th>CaP</th>
+                <th>Delegate (Pi0.5)</th>
+                <th>Monitor (Pi0.5)</th>
+                <th>4-Paradigm Mean</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>Monitor</strong></td>
-                <td>3 / 8 (37.5%)</td>
-                <td>41.2</td>
-                <td><strong>27k</strong></td>
-                <td><strong>4 / 8 (50.0%)</strong></td>
-                <td><strong>50.0</strong></td>
-                <td><strong>103k</strong></td>
+                <td><strong>Gemini-4-Carbon</strong></td>
+                <td><strong>80.0</strong> (12/15)</td>
+                <td>66.7 (10/15)</td>
+                <td><strong>74.7</strong> (11/15)</td>
+                <td><strong>80.0</strong> (12/15)</td>
+                <td><strong>75.3</strong></td>
               </tr>
               <tr>
-                <td><strong>Delegate</strong></td>
-                <td>3 / 8 (37.5%)</td>
-                <td>39.4</td>
-                <td>43k</td>
-                <td>2 / 8 (25.0%)</td>
-                <td>31.9</td>
-                <td>425k</td>
+                <td><strong>GPT-6.3-Astra</strong></td>
+                <td>60.0 (9/15)</td>
+                <td><strong>72.0</strong> (10/15)</td>
+                <td>68.0 (10/15)</td>
+                <td>73.3 (11/15)</td>
+                <td>68.3</td>
               </tr>
               <tr>
-                <td><strong>CaP</strong></td>
-                <td><strong>3 / 6 (50.0%)</strong>*</td>
-                <td><strong>62.5</strong></td>
-                <td>205k</td>
-                <td>1 / 8 (12.5%)</td>
-                <td>23.8</td>
-                <td>510k</td>
+                <td><strong>Gemini-4-Hydrogen</strong></td>
+                <td>42.3 (5/15)</td>
+                <td>51.7 (6/15)</td>
+                <td>61.3 (9/15)</td>
+                <td>53.3 (7/15)</td>
+                <td>52.2</td>
               </tr>
               <tr>
-                <td><strong>Direct</strong></td>
-                <td>2 / 7 (28.6%)*</td>
-                <td>36.4</td>
-                <td>507k</td>
-                <td>1 / 8 (12.5%)</td>
-                <td>18.1</td>
-                <td>1.16M</td>
+                <td><strong>Claude-Opus-5.5</strong></td>
+                <td>42.0 (6/15)</td>
+                <td>52.0 (7/15)</td>
+                <td>66.7 (10/15)</td>
+                <td>45.3 (6/15)</td>
+                <td>51.5</td>
+              </tr>
+              <tr>
+                <td><strong>GPT-6-Astra</strong></td>
+                <td>18.3 (2/15)</td>
+                <td>38.3 (5/15)</td>
+                <td>48.0 (6/15)</td>
+                <td>53.3 (8/15)</td>
+                <td>39.5</td>
+              </tr>
+              <tr>
+                <td><strong>Qwen4-Max</strong></td>
+                <td>5.7 (0/15)</td>
+                <td>10.0 (1/15)</td>
+                <td>49.3 (6/15)</td>
+                <td>56.0 (8/15)</td>
+                <td>30.2</td>
+              </tr>
+              <tr>
+                <td><strong>DeepSeek-V4.1-Flash</strong></td>
+                <td>0.0 (0/15)</td>
+                <td>0.0 (0/15)</td>
+                <td>35.7 (4/15)</td>
+                <td>36.0 (4/15)</td>
+                <td>17.9</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <p class="table-caption" style="margin-top: 1.75rem;">
-          <strong>Table 2: DexJoCo Benchmark</strong> — 5 single-arm dexterous tasks (<code>click_mouse</code>,
-          <code>hammer_nail</code>, <code>water_plant</code>, <code>pick_bucket</code>, <code>fold_glasses</code>),
-          <code>seeds 0–9</code> (50 episodes per paradigm and MLLM).
+        <!-- Q2 -->
+        <div class="eval-figure-card">
+          <div class="eval-figure-header">
+            <span class="eval-rq-tag">Q2</span>
+            <h3>When does VLA integration (<code>Delegate</code> / <code>Monitor</code>) help or hurt MLLM control?</h3>
+          </div>
+          <img class="eval-figure-img" src="assets/figures/q2_vla_collaboration.png"
+               alt="Q2: Asymmetric equalizer effect, performance-efficiency shift, and per-task VLA shift">
+          <p class="eval-figure-caption">
+            <strong>(a)</strong> Specialist Pi0.5 policies act as an <em>asymmetric equalizer</em> (<em>r</em> = &minus;0.95),
+            delivering the largest lifts to weaker standalone controllers (<code>Qwen4-Max +44.8</code>, <code>DeepSeek +35.8</code>, <code>GPT-6 +22.3</code>).
+            <strong>(b)</strong> All 7 models shift upward and leftward simultaneously, compressing MLLM decisions by <strong>1.6&times;&ndash;6.0&times;</strong>.
+            <strong>(c)</strong> On language-conditioned <code>Stack Blocks</code>, Pi0.5 degrades <code>Delegate</code> by <strong>&minus;33.3</strong>, while <code>Monitor</code> enables surgical manual takeover on top models (restoring <code>100.0</code> on Carbon and GPT-6.3).
+          </p>
+        </div>
+
+        <!-- Q3 -->
+        <div class="eval-figure-card">
+          <div class="eval-figure-header">
+            <span class="eval-rq-tag">Q3</span>
+            <h3>How do embodiment and task complexity limit current RUA paradigms?</h3>
+          </div>
+          <img class="eval-figure-img" src="assets/figures/q3_embodiment_limits.png"
+               alt="Q3: Embodiment decay profile, task-by-paradigm matrix, and 42-run bimanual photograph failure diagnosis">
+          <p class="eval-figure-caption">
+            <strong>(a&ndash;b)</strong> Across ascending embodiment tiers, all 7 models and 4 paradigms hit a shared capability cliff on dual-arm 32-DoF dexterous manipulation (<code>Bimanual Photo</code>: only 1/84 official successes).
+            <strong>(c)</strong> Full 42-run MuJoCo physics &amp; viewfinder audit decomposes standalone failures into grasp/lift failure (<strong>33/42</strong>), lifted-but-misaligned aiming (<strong>7/42</strong>, 65&deg;&ndash;144&deg; error), and near-miss captures where <code>Gemini-4-Carbon CaP</code> framed the full logo and pressed the shutter (<strong>2/42</strong>).
+          </p>
+        </div>
+
+        <!-- Q4 -->
+        <div class="eval-figure-card">
+          <div class="eval-figure-header">
+            <span class="eval-rq-tag">Q4</span>
+            <h3>When can minimal episodic memory generalize across unseen layouts?</h3>
+          </div>
+          <img class="eval-figure-img" src="assets/figures/q4_cross_layout_memory.png"
+               alt="Q4: Unseen-layout performance, per-task memory gain, and execution error reduction across 6 models">
+          <p class="eval-figure-caption">
+            <strong>(a&ndash;b)</strong> After 2 training layouts rewriting a single &le;3,000-char Markdown playbook, frozen unseen-layout scores rise sharply on capable planners (<code>GPT-6.3-Astra 76.7 &rarr; 100.0</code>, <code>Claude-Opus-5.5 50.6 &rarr; 71.7</code>, and <code>Qwen4-Max 0 &rarr; 100</code> on <code>Click Mouse CaP</code> in 4 decisions), while brittle coordinate memorization can cause negative transfer (<code>Hydrogen &minus;13.3</code>).
+            <strong>(c)</strong> Across IK-constrained benchmarks, <strong>all 6 models</strong> cut execution errors from Ep 1 to Ep 3 (Unseen) by <strong>12%&ndash;90%</strong>.
+          </p>
+        </div>
+
+        <p class="table-caption" style="margin-top: 1.5rem;">
+          <strong>Table 2: Cross-Layout Minimal Episodic Memory Summary (6 Complete MLLMs, 108 Episodes)</strong> —
+          6-condition unseen-layout average (<code>Direct+Memory</code> &amp; <code>CaP+Memory</code> across <code>stack_bowls</code>,
+          <code>click_mouse</code>, and <code>lab/B1</code>) and mean IK/tool execution error reduction from Ep 1 to Ep 3.
         </p>
         <div class="table-container">
-          <table class="table is-fullwidth academic-table">
+          <table class="table is-fullwidth is-hoverable academic-table">
             <thead>
               <tr>
-                <th>Paradigm</th>
-                <th>GPT-6 Astra · Success</th>
-                <th>Tokens / Ep</th>
-                <th>Tokens / Success</th>
-                <th>Qwen4-Max · Success</th>
-                <th>Tokens / Ep</th>
-                <th>Tokens / Success</th>
+                <th>Model</th>
+                <th>No Memory Mean</th>
+                <th>With Memory (Unseen)</th>
+                <th>Net Gain (&Delta;)</th>
+                <th>Execution Errors (Ep 1 &rarr; Ep 3)</th>
+                <th>Error Reduction</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>Delegate</strong></td>
-                <td><strong>36 / 50 (72.0%)</strong></td>
-                <td>25k</td>
-                <td>34k</td>
-                <td>31 / 50 (62.0%)</td>
-                <td>34k</td>
-                <td>55k</td>
+                <td><strong>GPT-6.3-Astra</strong></td>
+                <td>76.7</td>
+                <td><strong>100.0</strong></td>
+                <td><strong>+23.3</strong></td>
+                <td>5.0 &rarr; 0.5</td>
+                <td><strong>&minus;90%</strong></td>
               </tr>
               <tr>
-                <td><strong>Monitor</strong></td>
-                <td>31 / 50 (62.0%)</td>
-                <td><strong>15k</strong></td>
-                <td><strong>24k</strong></td>
-                <td><strong>33 / 50 (66.0%)</strong></td>
-                <td><strong>24k</strong></td>
-                <td><strong>36k</strong></td>
+                <td><strong>Claude-Opus-5.5</strong></td>
+                <td>50.6</td>
+                <td>71.7</td>
+                <td>+21.1</td>
+                <td>10.5 &rarr; 9.3</td>
+                <td>&minus;12%</td>
               </tr>
               <tr>
-                <td><strong><code>cap_delegate</code></strong></td>
-                <td>28 / 50 (56.0%)</td>
-                <td>25k</td>
-                <td>44k</td>
-                <td>30 / 50 (60.0%)</td>
-                <td>59k</td>
-                <td>98k</td>
+                <td><strong>Gemini-4-Hydrogen</strong></td>
+                <td>45.0</td>
+                <td>31.7</td>
+                <td>&minus;13.3</td>
+                <td>10.3 &rarr; 1.5</td>
+                <td>&minus;85%</td>
               </tr>
               <tr>
-                <td>Pi0.5 alone (no MLLM)</td>
-                <td>28 / 50 (56.0%)</td>
-                <td>0</td>
-                <td>0</td>
-                <td>28 / 50 (56.0%)</td>
-                <td>0</td>
-                <td>0</td>
+                <td><strong>GPT-6-Astra</strong></td>
+                <td>28.3</td>
+                <td>32.5</td>
+                <td>+4.2</td>
+                <td>10.5 &rarr; 1.8</td>
+                <td>&minus;83%</td>
+              </tr>
+              <tr>
+                <td><strong>Qwen4-Max</strong></td>
+                <td>6.4</td>
+                <td>21.7</td>
+                <td>+15.3</td>
+                <td>20.5 &rarr; 7.3</td>
+                <td>&minus;65%</td>
+              </tr>
+              <tr>
+                <td><strong>DeepSeek-V4.1-Flash</strong></td>
+                <td>0.0</td>
+                <td>0.0</td>
+                <td>0.0</td>
+                <td>47.0 &rarr; 21.3</td>
+                <td>&minus;55%</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <div class="content" style="font-size: 0.95rem; color: #374151; margin-top: 1rem;">
-          <ul>
-            <li><strong>VLA supervision &amp; delegation:</strong> <code>Delegate</code> with GPT-6 Astra improves standalone DexJoCo Pi0.5 from 56% to 72% via phase-level sub-instructions, while <code>Monitor</code> achieves the lowest token cost across both benchmarks (15k–103k tokens/episode, 5–15× cheaper than <code>Direct</code>).</li>
-            <li><strong>Cross-episode playbook memory:</strong> Short-text playbooks enriched with proprioceptive contact feedback break zero-prior dexterous bottlenecks (<code>pick_bucket</code> without VLA) and reduce held-out exploration cost by <strong>39.6% native steps</strong> on <code>click_mouse</code> and <strong>29.4% code decisions</strong> on <code>stack_blocks</code>.</li>
-            <li><strong>Policy compilation &amp; additional platforms:</strong> <code>experimental/cap_rax_dexjoco.py</code> explores a task with programs, compiles the exploration into one Python policy, and once verified runs it with zero test-time MLLM calls. Detailed protocols and RoboClock / Franka results are documented in <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/docs/evaluation.md" target="_blank" rel="noopener"><code>docs/evaluation.md</code></a>.</li>
-          </ul>
-        </div>
+        <p class="notes has-text-centered" style="margin-top: 1.25rem;">
+          Full per-task breakdowns, VLA intervention audits, and RoboTwin 2.0 / physical Franka validations are documented in
+          <a href="https://github.com/Agentic-Intelligence-Lab/CleanRUA/blob/main/docs/evaluation.md" target="_blank" rel="noopener"><code>docs/evaluation.md</code></a>.
+        </p>
       </div>
     </section>
 

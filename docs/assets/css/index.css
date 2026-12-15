@@ -327,6 +327,76 @@ body {
   color: var(--text-primary);
 }
 
+/* Evaluation RQ figure cards */
+.eval-intro {
+  max-width: 900px;
+  margin: 0 auto 2rem;
+  font-size: 1.03rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.eval-intro strong, .eval-intro code {
+  color: var(--text-primary);
+}
+
+.eval-figure-card {
+  background: var(--background-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 1.35rem 1.5rem 1.25rem;
+  margin: 1.5rem 0;
+  box-shadow: var(--shadow-sm);
+}
+
+.eval-figure-header {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.9rem;
+}
+
+.eval-figure-header h3 {
+  font-size: 1.06rem;
+  font-weight: 650;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.35;
+}
+
+.eval-rq-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: var(--primary-color);
+  border: 1px solid #bfdbfe;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.eval-figure-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.eval-figure-caption {
+  margin-top: 0.9rem;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.eval-figure-caption strong, .eval-figure-caption code {
+  color: var(--text-primary);
+}
+
 /* Code & BibTeX */
 pre {
   background: var(--background-accent) !important;
