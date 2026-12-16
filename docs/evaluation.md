@@ -2,9 +2,11 @@
 
 Every CleanRUA paradigm is evaluated under identical environment physics, native step budgets, and **official native success checks** (`env.evaluate()`). Calling `finish` ends an episode early if invoked, **never** overriding the simulator's official verdict. All formal runs below strictly satisfy **`excluded = 0`** (no model/runtime error episodes included). Reproducible batch sweeps and frozen-memory evaluations run through [`cleanrua_utils/benchmark.py`](../cleanrua_utils/benchmark.py).
 
-## Benchmark Suite & Coverage (528 Formal Episodes, `excluded = 0`)
+## Benchmark Suite & Coverage (528 Core/Memory + 130 Adaptive Episodes, `excluded = 0`)
 
-We benchmark **7 frontier MLLMs** across **4 core minimal-harness RUA paradigms** (`Direct`, `CaP`, `Delegate`, `Monitor`) and **cross-layout single-file Markdown playbook memory** (`Direct+Memory`, `CaP+Memory`) on 5 representative tasks across 3 physics benchmarks:
+We benchmark **7 frontier MLLMs** across **4 core minimal-harness RUA paradigms** (`Direct`, `CaP`, `Delegate`, `Monitor`), **cross-layout single-file Markdown playbook memory** (`Direct+Memory`, `CaP+Memory`), and **adaptive thinking** (`Direct+Adaptive`, `CaP+Adaptive`, evaluated on the 4 models exposing explicit multi-tier reasoning effort controls) over 5 representative tasks spanning 3 physics benchmarks:
+
+<img alt="Representative evaluation tasks across RoboDojo, DexJoCo, and RoboClock" src="assets/figures/tasks_overview.png" width="100%" />
 
 - **RoboDojo** (Dual ARX X5 parallel-jaw arms, Isaac Sim): `stack_bowls`, `stack_blocks_by_language`
 - **DexJoCo** (Panda + 16-DoF Allegro hand(s), MuJoCo): `click_mouse` (single-arm dexterous), `bimanual_photograph` (dual-arm 32-DoF dexterous)
@@ -142,7 +144,42 @@ Cell format: **`Ep1 → Ep2 ⇒ Ep3 (Unseen)`** *(parentheses show zero-shot bas
 
 ---
 
-## 5. Additional Environment Validations
+## 5. Adaptive Thinking & Dynamic Reasoning Allocation (Q5)
+
+> *Can adaptive thinking improve reasoning efficiency without sacrificing embodied performance?*
+
+<img alt="Q5: Efficiency-performance frontier, five-task reasoning token shift, and adaptive effort allocation across models and tasks" src="assets/figures/q5_adaptive_thinking.png" width="100%" />
+
+**Protocol:** On the 4 models exposing explicit multi-tier reasoning effort controls (`Gemini-4-Carbon`, `Gemini-4-Hydrogen`, `GPT-6.3-Astra`, `GPT-6-Astra`), our single-file training-free controller (`*_adaptive_*.py`) dynamically routes each decision across `low`, `medium`, and `high` reasoning tiers while resetting all internal state at every episode boundary. All 6 adaptive implementations preserve byte-identical environment wrappers, exact base system prompts (with a 4-line routing instruction appended), and a single shared hyperparameter configuration across all three benchmarks (`130` formal adaptive, static-tier, and ablation episodes, `excluded = 0`).
+
+### 5.1 Static Effort Tiers vs. Adaptive Thinking on RoboDojo
+
+| Model | Scope | Fixed Low | Fixed Medium | Fixed High | Adaptive | Token Change vs. High |
+|---|---|---:|---:|---:|---:|---:|
+| **GPT-6.3-Astra** | Direct + CaP (4 cells) | 90.0 *(643 rea)* | 100.0 *(898 rea)* | 100.0 *(3,751 rea)* | **100.0** *(1,740 rea)* | **-53.6%** |
+| **GPT-6-Astra** | Direct + CaP (4 cells) | 33.8 *(6,186 rea)* | 38.8 *(5,245 rea)* | 55.8 *(9,549 rea)* | **91.7** *(9,632 rea)* | +0.9% *(+35.8 score)* |
+| **Gemini-4-Hydrogen** | CaP same-bridge (2 cells) | 0.0 *(11.4k rea)* | — | 57.5 *(754.8k rea)* | **100.0** *(70.6k rea)* | **-90.6%** *(+42.5 score)* |
+| **Gemini-4-Carbon\*** | Direct + CaP (4 cells) | — | — | 100.0 *(1.48M\* rea)* | **100.0** *(288.3k rea)* | **-80.5%\*** *(-34.6% dec)* |
+
+### 5.2 Five-Task Generalization (`Fixed High → Adaptive`)
+
+| Model | Scope | Score (`High → Adaptive`) | Reasoning Tokens (`High → Adaptive`) | Latency / Decisions Note |
+|---|---|---:|---:|---|
+| **GPT-6.3-Astra** | All 5 tasks (`30 vs 30`) | 66.0 → **66.7 (+0.7)** | 7,425 → **3,398 (-54.2%)** | Latency **-31.9%** (`845s → 576s`); `-43%` to `-59%` token cuts across every task |
+| **GPT-6-Astra** | All 5 tasks (`30 vs 30`) | 28.3 → **44.7 (+16.3)** | 11,208 → **10,028 (-10.5%)** | `-65.7%` tokens on `lab/B1`; overhead rises on DexJoCo where `High` already scores `0/3` |
+| **Gemini-4-Carbon\*** | RoboDojo + RoboClock (`6/6`) | 100.0 → **100.0 (6/6)** | 1.31M\* → **254.4k (-80.6%\*)** | Decisions **-32.3%** (`26.1 → 17.7`); median single-pass `low` (`19.4s`) is **23.0×** faster than `high` (`446.7s`) |
+| **Gemini-4-Carbon\*** | All 5 tasks (`9` cells, `n=1`) | 81.5 → 66.7 | 1.29M\* → **442.1k (-65.7%\*)** | Automatically scales `High` tier share to `75%` on `bimanual_photograph` |
+
+*\*Note: `Gemini-4-Carbon`'s direct-API fixed-high baseline did not report `reasoning_tokens`; its fixed-high token reference is estimated from its empirically measured single-pass high-tier median (`50,162` reasoning tokens/decision across `44` turns) multiplied by verified baseline decision counts. All adaptive token counts and per-tier latencies are directly measured from `trajectory.jsonl`.*
+
+**Key Findings:**
+- **Pareto improvement over static tiers:** Fixed `low` effort collapses performance (`GPT-6.3` drops to `90.0`, `GPT-6` to `33.8`, `Hydrogen` to `0.0`), while fixed `high` wastes substantial reasoning budget on routine steps. Adaptive thinking matches or exceeds fixed `high` while slashing reasoning tokens by **54%–91%** on solvable RoboDojo tasks.
+- **Cross-benchmark generalization & capability boundary:** Across all 5 tasks (`30 vs 30`), `GPT-6.3-Astra` cuts reasoning tokens by **43%–59%** on every task (`-54.2%` overall, `-31.9%` latency) while improving score (`66.0 → 66.7`), and `GPT-6-Astra` gains `+16.3` points overall (`-10.5%` tokens) while revealing an honest boundary condition when tasks lie beyond the model's fixed-high ceiling (`click_mouse` and `bimanual_photograph`).
+- **Task-adaptive effort scaling without per-task tuning:** Averaged across `Gemini-4-Carbon`, `GPT-6.3-Astra`, and `GPT-6-Astra`, the controller automatically raises `high`-tier share monotonically with task complexity from **33%** (`stack_blocks_by_language`) and **37%** (`stack_bowls`) to **46%** (`lab/B1`), **56%** (`click_mouse`), and **66%** (`bimanual_photograph`).
+
+---
+
+## 6. Additional Environment Validations
 
 - **RoboTwin 2.0 (`cleanrua/experimental/`):** Validated end-to-end on SAPIEN + cuRobo with both model-only planners (`14/14` completed development episodes reaching native success) and the local `robotwin_policy.py` Unix-socket Pi0.5 worker (`8/8` `Delegate`/`Monitor` episodes reaching native success within `~10.7 GiB` combined VRAM).
 - **RoboClock Measured-Latency Accounting:** Verified on Isaac Sim 5.1 (`lab/B1`) with both `--inference-latency zero` and `--inference-latency measured` block-and-replay deadline accounting (`LTSR` vs zero-latency `TSR`).

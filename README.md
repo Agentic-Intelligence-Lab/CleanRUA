@@ -51,6 +51,13 @@ Following the *CleanRL* design philosophy, CleanRUA provides single-file, high-q
   + [`cap_memory_robodojo.py`](cleanrua/cap_memory_robodojo.py)
   + [`cap_memory_roboclock.py`](cleanrua/cap_memory_roboclock.py)
   + [`cap_memory_dexjoco.py`](cleanrua/cap_memory_dexjoco.py)
+- `Adaptive Thinking`: Dynamically allocates per-turn reasoning effort across low, medium, and high tiers via a training-free per-episode controller (Direct and CaP).
+  + [`direct_adaptive_robodojo.py`](cleanrua/direct_adaptive_robodojo.py)
+  + [`direct_adaptive_roboclock.py`](cleanrua/direct_adaptive_roboclock.py)
+  + [`direct_adaptive_dexjoco.py`](cleanrua/direct_adaptive_dexjoco.py)
+  + [`cap_adaptive_robodojo.py`](cleanrua/cap_adaptive_robodojo.py)
+  + [`cap_adaptive_roboclock.py`](cleanrua/cap_adaptive_roboclock.py)
+  + [`cap_adaptive_dexjoco.py`](cleanrua/cap_adaptive_dexjoco.py)
 - `Delegate`: An MLLM breaks the task into sub-task instructions for a VLA, and can also move the arms itself.
   + [`delegate_robodojo.py`](cleanrua/delegate_robodojo.py)
   + [`delegate_roboclock.py`](cleanrua/delegate_roboclock.py)
@@ -62,7 +69,7 @@ Following the *CleanRL* design philosophy, CleanRUA provides single-file, high-q
 
 ## Evaluation Results
 
-We evaluate 7 frontier MLLMs across all 4 minimal-harness RUA paradigms (`Direct`, `CaP`, `Delegate`, `Monitor`) and cross-layout single-file playbook memory (`Direct+Memory`, `CaP+Memory`) on 5 representative tasks spanning RoboDojo, DexJoCo, and RoboClock (528 formal episodes, zero excluded runs).
+We evaluate 7 frontier MLLMs across all 4 minimal-harness RUA paradigms (`Direct`, `CaP`, `Delegate`, `Monitor`), cross-layout single-file playbook memory (`Direct+Memory`, `CaP+Memory`), and adaptive thinking (`Direct+Adaptive`, `CaP+Adaptive`) on 5 representative tasks spanning RoboDojo, DexJoCo, and RoboClock (528 core + memory episodes and 130 adaptive thinking episodes, zero excluded runs).
 
 <img alt="Average performance of 7 frontier MLLMs across Direct, CaP, Delegate, and Monitor paradigms" src="docs/assets/figures/q1_paradigms_overview.png" width="100%" />
 

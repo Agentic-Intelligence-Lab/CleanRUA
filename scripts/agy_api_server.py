@@ -48,39 +48,76 @@ def wait_for_cool_temp(max_temp_c: float, max_wait_s: float = 60.0) -> None:
         time.sleep(6.0)
 
 
-CAP_FINISH_SCHEMA = {
-    'type': 'object',
-    'additionalProperties': False,
-    'properties': {
-        'name': {'type': 'string', 'enum': ['run_code', 'finish']},
+def make_cap_schema(tool_names: list[str], has_plan: bool = False, has_horizon: bool = False) -> dict:
+    tool_set = set(tool_names)
+    ordered = [t for t in ('run_code', 'deliberate', 'finish', 'give_up') if t in tool_set] + sorted(
+        tool_set - {'run_code', 'deliberate', 'finish', 'give_up'}
+    )
+    props: dict = {
+        'name': {'type': 'string', 'enum': ordered},
         'code': {
             'type': 'string',
-            'description': "Python program when name is 'run_code'; empty string when name is 'finish'.",
+            'description': "Python program when name is 'run_code'; empty string otherwise.",
         },
-        'summary': {
+    }
+    req = ['name', 'code']
+    if 'finish' in tool_set:
+        props['summary'] = {
             'type': 'string',
             'description': "Completion evidence summary when name is 'finish'; empty string otherwise.",
-        },
-    },
-    'required': ['name', 'code', 'summary'],
-}
+        }
+        req.append('summary')
+    if 'give_up' in tool_set or 'deliberate' in tool_set:
+        props['reason'] = {
+            'type': 'string',
+            'description': "Brief reason when name is 'give_up' or 'deliberate'; empty string otherwise.",
+        }
+        req.append('reason')
+    if has_plan:
+        props['plan'] = {
+            'type': 'string',
+            'description': (
+                "Concise working plan (<=400 chars) for the next 1-6 fast steps when name is 'run_code'; "
+                "empty string otherwise."
+            ),
+        }
+        req.append('plan')
+    if has_horizon:
+        props['horizon'] = {
+            'type': 'integer',
+            'description': "Planned number of fast routine steps (1-6) before next replan when name is 'run_code'; 0 otherwise.",
+        }
+        req.append('horizon')
+    return {
+        'type': 'object',
+        'additionalProperties': False,
+        'properties': props,
+        'required': req,
+    }
 
-CAP_GIVEUP_SCHEMA = {
-    'type': 'object',
-    'additionalProperties': False,
-    'properties': {
-        'name': {'type': 'string', 'enum': ['run_code', 'give_up']},
-        'code': {
-            'type': 'string',
-            'description': "Python program when name is 'run_code'; empty string when name is 'give_up'.",
-        },
-        'reason': {
-            'type': 'string',
-            'description': "Reason when name is 'give_up'; empty string otherwise.",
-        },
-    },
-    'required': ['name', 'code', 'reason'],
-}
+
+CAP_FINISH_SCHEMA = make_cap_schema(['run_code', 'finish'])
+CAP_GIVEUP_SCHEMA = make_cap_schema(['run_code', 'give_up'])
+
+
+_EFFORT_SUFFIXES = ('-low', '-medium', '-high', '-xhigh')
+
+
+def resolve_agy_model(base_model: str, reasoning_effort: str | None) -> str:
+    """Map an OpenAI `reasoning_effort` value onto the corresponding Antigravity model ID."""
+    if not reasoning_effort:
+        return base_model
+    eff = str(reasoning_effort).strip().lower()
+    if eff not in ('low', 'medium', 'high', 'xhigh'):
+        return base_model
+    stem = base_model
+    for suf in _EFFORT_SUFFIXES:
+        if stem.endswith(suf):
+            stem = stem[:-len(suf)]
+            break
+    if eff == 'xhigh' and (stem.startswith('claude-') or stem == 'gemini-4-carbon'):
+        eff = 'high'
+    return f'{stem}-{eff}'
 
 TEXT_ONLY_SCHEMA = {
     'type': 'object',
@@ -323,7 +360,13 @@ def _unwrap_embedded_tool_json(
     if tool_name not in ('finish', 'give_up'):
         return tool_name, tool_args
     raw_txt = str(tool_args.get('summary') or tool_args.get('reason') or '').strip()
+    if raw_txt.startswith('```'):
+        raw_txt = re.sub(r'^```[a-zA-Z0-9_-]*\s*', '', raw_txt)
+        raw_txt = re.sub(r'\s*```$', '', raw_txt).strip()
     if not raw_txt.startswith('{'):
+        if (is_cap_finish or is_cap_giveup) and 'run_code' in allowed_tools and 'robot.' in raw_txt:
+            print(f'[agy_api] unwrapped coerced {tool_name} python -> run_code ({len(raw_txt)} chars)', flush=True)
+            return 'run_code', {'code': raw_txt}
         return tool_name, tool_args
     try:
         inner = json.loads(raw_txt)
@@ -353,11 +396,14 @@ class AgyAPIHandler(BaseHTTPRequestHandler):
 
     def _send_json(self, status: int, payload: dict) -> None:
         raw = json.dumps(payload).encode('utf-8')
-        self.send_response(status)
-        self.send_header('Content-Type', 'application/json; charset=utf-8')
-        self.send_header('Content-Length', str(len(raw)))
-        self.end_headers()
-        self.wfile.write(raw)
+        try:
+            self.send_response(status)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Content-Length', str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
 
     def _refresh_quota(self, force: bool = False) -> dict:
         srv = self.server  # type: ignore[attr-defined]
@@ -429,6 +475,8 @@ class AgyAPIHandler(BaseHTTPRequestHandler):
             tools = body.get('tools') or []
             tool_choice = body.get('tool_choice')
             use_tools = bool(tools) and tool_choice != 'none'
+            req_effort = body.get('reasoning_effort')
+            effective_model = resolve_agy_model(cfg['agy_model'], req_effort)
 
             if use_tools:
                 if isinstance(tool_choice, dict) and tool_choice.get('type') == 'function':
@@ -436,17 +484,22 @@ class AgyAPIHandler(BaseHTTPRequestHandler):
                 else:
                     tool_names = [t['function']['name'] for t in tools]
                 tool_set = set(tool_names)
-                is_cap_finish = tool_set == {'run_code', 'finish'}
-                is_cap_giveup = tool_set == {'run_code', 'give_up'}
+                is_cap_tools = 'run_code' in tool_set and tool_set <= {'run_code', 'finish', 'give_up', 'deliberate'}
+                run_code_props = next(
+                    ((t.get('function') or {}).get('parameters', {}).get('properties', {})
+                     for t in tools if (t.get('function') or {}).get('name') == 'run_code'),
+                    {},
+                )
+                has_plan = is_cap_tools and ('plan' in run_code_props)
+                has_horizon = is_cap_tools and ('horizon' in run_code_props)
                 schema = (
-                    CAP_FINISH_SCHEMA if is_cap_finish
-                    else CAP_GIVEUP_SCHEMA if is_cap_giveup
+                    make_cap_schema(tool_names, has_plan=has_plan, has_horizon=has_horizon) if is_cap_tools
                     else make_generic_tool_schema(tool_names)
                 )
 
                 parsed, usage, reasoning_text = run_agy_turn(
                     agy_bin=cfg['agy_bin'],
-                    agy_model=cfg['agy_model'],
+                    agy_model=effective_model,
                     prompt=prompt,
                     schema=schema,
                     img_dir=img_dir,
@@ -455,23 +508,31 @@ class AgyAPIHandler(BaseHTTPRequestHandler):
                     clean_ephemeral=cfg['clean_ephemeral'],
                 )
 
-                if is_cap_finish:
+                if is_cap_tools:
                     tool_name = parsed['name']
+                    raw_code = (parsed.get('code') or '').strip()
+                    if tool_name in ('finish', 'give_up') and raw_code and 'robot.' in raw_code:
+                        print(f'[agy_api] recovered coerced {tool_name} with code -> run_code ({len(raw_code)} chars)', flush=True)
+                        tool_name = 'run_code'
                     if tool_name == 'run_code':
-                        tool_args = {'code': parsed['code'].strip() or 'robot.hold(steps=1)'}
+                        default_hold = 'robot.hold(seconds=0.1)' if 'give_up' in tool_set else 'robot.hold(steps=1)'
+                        tool_args = {'code': raw_code or default_hold}
+                        if has_plan and (parsed.get('plan') or '').strip():
+                            tool_args['plan'] = parsed['plan'].strip()
+                        if has_horizon and isinstance(parsed.get('horizon'), int) and parsed['horizon'] > 0:
+                            tool_args['horizon'] = parsed['horizon']
+                    elif tool_name == 'finish':
+                        tool_args = {'status': 'success', 'summary': (parsed.get('summary') or '').strip() or 'Verified.'}
+                    elif tool_name == 'give_up':
+                        tool_args = {'reason': (parsed.get('reason') or '').strip() or 'Unable to complete.'}
+                    elif tool_name == 'deliberate':
+                        tool_args = {'reason': (parsed.get('reason') or '').strip() or 'Need careful deliberation.'}
                     else:
-                        tool_args = {'status': 'success', 'summary': parsed['summary'].strip() or 'Verified.'}
+                        tool_args = {}
                     tool_name, tool_args = _unwrap_embedded_tool_json(
-                        tool_name, tool_args, tool_set, is_cap_finish=True,
-                    )
-                elif is_cap_giveup:
-                    tool_name = parsed['name']
-                    if tool_name == 'run_code':
-                        tool_args = {'code': parsed['code'].strip() or 'robot.hold(seconds=0.1)'}
-                    else:
-                        tool_args = {'reason': parsed['reason'].strip() or 'Unable to complete.'}
-                    tool_name, tool_args = _unwrap_embedded_tool_json(
-                        tool_name, tool_args, tool_set, is_cap_giveup=True,
+                        tool_name, tool_args, tool_set,
+                        is_cap_finish='finish' in tool_set,
+                        is_cap_giveup='give_up' in tool_set,
                     )
                 else:
                     tool_name = parsed['name']
@@ -485,7 +546,7 @@ class AgyAPIHandler(BaseHTTPRequestHandler):
                     if tool_args is None:
                         fix_parsed, fix_usage, _ = run_agy_turn(
                             agy_bin=cfg['agy_bin'],
-                            agy_model=cfg['agy_model'],
+                            agy_model=resolve_agy_model(cfg['agy_model'], 'low'),
                             prompt=(
                                 f'Convert this argument payload for tool `{tool_name}` into a valid JSON object string:\n'
                                 f"{parsed.get('arguments_json')}"
@@ -521,7 +582,7 @@ class AgyAPIHandler(BaseHTTPRequestHandler):
             else:
                 parsed, usage, reasoning_text = run_agy_turn(
                     agy_bin=cfg['agy_bin'],
-                    agy_model=cfg['agy_model'],
+                    agy_model=effective_model,
                     prompt=prompt,
                     schema=TEXT_ONLY_SCHEMA,
                     img_dir=img_dir,
@@ -538,10 +599,11 @@ class AgyAPIHandler(BaseHTTPRequestHandler):
                 finish_reason = 'stop'
 
             elapsed = time.time() - start_t
-            reported_model = body.get('model') or cfg['agy_model']
+            reported_model = body.get('model') or effective_model
             print(
-                f'[agy_api] status=200 model={reported_model} ({cfg["agy_model"]}) imgs={len(image_paths)} '
-                f'tokens={usage["total_tokens"]} (cached={usage["prompt_tokens_details"]["cached_tokens"]}, '
+                f'[agy_api] status=200 model={reported_model} ({effective_model}) effort={req_effort or "default"} '
+                f'imgs={len(image_paths)} tokens={usage["total_tokens"]} '
+                f'(cached={usage["prompt_tokens_details"]["cached_tokens"]}, '
                 f'reason={usage["completion_tokens_details"]["reasoning_tokens"]}) elapsed={elapsed:.1f}s',
                 flush=True,
             )
