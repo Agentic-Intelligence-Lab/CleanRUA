@@ -98,6 +98,10 @@ def run(args) -> None:
         elif layouts:  # RoboDojo: seed `i` means layout `<task>_i.json`; the agent itself always runs seed 0.
             command += ['--layout', str(layouts / f'{task}_{seed}.json')]
         print(f'[{number}/{len(episodes)}] {algorithm} {task} seed {seed} repeat {repeat}', flush=True)
+        prefix = f'{domain}_{task}' if args.benchmark == 'roboclock' else task
+        run_seed = 0 if args.benchmark == 'robodojo' else seed
+        pattern = f'{prefix}__{algorithm}_{args.benchmark}__{run_seed}__*/result.json'
+        previous = {path: path.stat().st_mtime_ns for path in args.output_dir.glob(pattern)}
         start, outcome = time.time(), None
         with log.open('w') as output:
             process = subprocess.Popen(command, stdout=output, stderr=subprocess.STDOUT)
@@ -110,9 +114,7 @@ def run(args) -> None:
                 if outcome:
                     process.kill()
                     process.wait()
-        prefix = f'{domain}_{task}' if args.benchmark == 'roboclock' else task
-        new = [path for path in args.output_dir.glob(f'{prefix}__{algorithm}_{args.benchmark}__*/result.json')
-               if path.stat().st_mtime >= start]
+        new = [path for path in args.output_dir.glob(pattern) if path.stat().st_mtime_ns != previous.get(path)]
         result = json.loads(new[0].read_text()) if new else {}
         if new and layouts:  # Record which layout this run folder used; the folder name only shows seed 0.
             (new[0].parent / 'layout.json').write_text(json.dumps(
