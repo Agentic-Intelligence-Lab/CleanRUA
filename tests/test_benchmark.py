@@ -263,6 +263,18 @@ class RunTest(unittest.TestCase):
                 self.run_benchmark(root, seeds='0-3')
             self.assertEqual(len(FakeAgent.calls), 1)
 
+    def test_learning_log_matches_new_results_without_comparing_wall_clocks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with mock.patch.object(benchmark.time, 'time', return_value=4_102_444_800.):
+                self.run_benchmark(root, seeds='11', learn=True)
+            with mock.patch.object(benchmark.time, 'time', return_value=1.), \
+                    mock.patch.object(FakeAgent, '__init__', return_value=None):
+                self.run_benchmark(root, seeds='11', learn=True)
+            first, second = map(json.loads, (root / 'memory' / 'learning.jsonl').read_text().splitlines())
+            self.assertEqual((first['success'], first['total_tokens']), (True, 100))
+            self.assertEqual((second['run'], second['stop_reason']), (None, 'incomplete'))
+
     def test_seed_sets_and_robodojo_seed(self):
         with tempfile.TemporaryDirectory() as directory:
             self.run_benchmark(Path(directory), seeds='3,0-1,3', memory=False)
