@@ -23,6 +23,7 @@ Following the *CleanRL* design philosophy, CleanRUA provides single-file, high-q
 >   | RoboClock | Simulation | Two ARX X5 arms, time-critical tasks | [Guide](docs/installation/roboclock.md) |
 >   | DexJoCo | Simulation | Panda arms with Allegro hands | [Guide](docs/installation/dexjoco.md) |
 >   | Franka | Real world | Franka arms, your own drivers | [Guide](docs/installation/franka.md) |
+>   | ARX X5 | Real world | ARX X5 arms, your own drivers | [Guide](docs/installation/arx.md) |
 >
 > - **Run an agent.** Each agent file pairs one algorithm with one environment, configure your MLLM and start the agent.
 >   ```sh
@@ -40,6 +41,7 @@ Following the *CleanRL* design philosophy, CleanRUA provides single-file, high-q
   + [`direct_roboclock.py`](cleanrua/direct_roboclock.py)
   + [`direct_dexjoco.py`](cleanrua/direct_dexjoco.py)
   + [`direct_franka.py`](cleanrua/direct_franka.py)
+  + [`direct_arx.py`](cleanrua/direct_arx.py)
 - `CaP`: An MLLM writes Python programs that move the arms through a robot API.
   + [`cap_robodojo.py`](cleanrua/cap_robodojo.py)
   + [`cap_roboclock.py`](cleanrua/cap_roboclock.py)

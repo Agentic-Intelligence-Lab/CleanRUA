@@ -20,6 +20,7 @@ Each environment keeps its own Python environment and simulator. Install the sim
 | DexJoCo | MuJoCo · `dexjoco` conda env | Panda arms with Allegro hands | `6001` | [dexjoco.md](installation/dexjoco.md) |
 | RoboTwin | SAPIEN · RoboTwin 2.0 env | Dual arms (native embodiment) | subprocess or `--policy-url` | [robotwin.md](installation/robotwin.md) |
 | Franka | Real world · your driver env | Franka arms, your own drivers | — | [franka.md](installation/franka.md) |
+| ARX X5 | Real world · your driver env | ARX X5 arms, your own drivers | — | [arx.md](installation/arx.md) |
 
 The client packages are almost the same everywhere:
 
