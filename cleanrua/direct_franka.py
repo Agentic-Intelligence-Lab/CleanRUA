@@ -333,8 +333,8 @@ it unchanged.
         self.client.close()
 
 
-if __name__ == '__main__':
-    args = tyro.cli(Args)
+def run(args: Args, *, env_cls=FrankaEnv, agent_cls=RUAgent):
+    """Run Direct with the workstation environment and its robot prompt."""
     run_name = f'{args.config.stem}__{args.exp_name}__{args.seed}__{int(time.time())}'
     run_dir = args.output_dir / run_name
     (run_dir / 'images').mkdir(parents=True)
@@ -347,12 +347,12 @@ if __name__ == '__main__':
         trajectory.write(json.dumps(record, default=lambda x: x.tolist() if hasattr(x, 'tolist') else str(x)) + '\n')
         trajectory.flush()
 
-    env = FrankaEnv(args.config, enable_motion=True, step_limit=args.step_limit,
+    env = env_cls(args.config, enable_motion=True, step_limit=args.step_limit,
                     render_mode='rgb_array' if args.capture_video else None)
     if args.capture_video:
         env = gym.wrappers.RecordVideo(env, str(run_dir / 'videos'), episode_trigger=lambda _: True, disable_logger=True)
     env = FrankaWrapper(env)
-    agent = RUAgent(args, env.schemas())
+    agent = agent_cls(args, env.schemas())
     try:
         observation, info = env.reset(seed=args.seed)
         home = {name: np.round(arm['pose'], 4).tolist() for name, arm in observation['arms'].items()}
@@ -433,3 +433,7 @@ if __name__ == '__main__':
         env.close()
         writer.close()
         trajectory.close()
+
+
+if __name__ == '__main__':
+    run(tyro.cli(Args))

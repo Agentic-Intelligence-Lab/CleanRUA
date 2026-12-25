@@ -228,3 +228,7 @@ logs/
 /figures/
 .claude/
 ruaboard/
+
+# Local workstation profiles
+/station.json
+/station_arx*.json*

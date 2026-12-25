@@ -85,7 +85,8 @@ class _OpenCVCamera:
 class _Arm:
     """One arm: its drivers, its base in the station frame and its limits."""
 
-    def __init__(self, name: str, profile: dict, enable_motion: bool, devices: list):
+    def __init__(self, name: str, profile: dict, enable_motion: bool, devices: list, joint_count: int):
+        self.joint_count = joint_count
         base = _array(profile.get('station_T_base', [0.] * 6), (6,), f'{name} station_T_base')
         self.offset, self.rotation = base[:3], Rotation.from_euler('xyz', base[3:])
         self.workspace = (_array(profile['workspace_m'], (2, 3), f'{name} workspace_m')
@@ -124,7 +125,8 @@ class _Arm:
                                'measured gripper opening'))
         if not 0 <= opening <= 1:
             raise RuntimeError(f'Measured gripper opening {opening} is outside [0, 1]')
-        return {'pose': _array(raw['pose'], (6,), 'measured pose'), 'joints': _array(raw['joints'], (7,), 'joints'),
+        return {'pose': _array(raw['pose'], (6,), 'measured pose'),
+                'joints': _array(raw['joints'], (self.joint_count,), 'joints'),
                 'gripper': np.float64(opening)}
 
 
@@ -134,7 +136,28 @@ def _distance(a: np.ndarray, b: np.ndarray) -> tuple[float, float]:
     return float(np.linalg.norm(b[:3] - a[:3])), float(turn.magnitude())
 
 
+class _MotionSpace(spaces.Dict):
+    """A command can omit stationary arms and unchanged grippers."""
+
+    def contains(self, action):
+        if not isinstance(action, dict) or action.keys() != {'arms'}:
+            return False
+        targets = action['arms']
+        if not isinstance(targets, dict) or not targets or not targets.keys() <= self['arms'].spaces.keys():
+            return False
+        for name, target in targets.items():
+            if not isinstance(target, dict) or target.keys() - {'pose', 'gripper'}:
+                return False
+            space = self['arms'][name]
+            if 'pose' not in target or not space['pose'].contains(target['pose']):
+                return False
+            if target.get('gripper') is not None and not space['gripper'].contains(target['gripper']):
+                return False
+        return True
+
+
 class FrankaEnv(gym.Env):
+    joint_count = 7
     metadata = {'render_modes': ['rgb_array'], 'render_fps': 2}
 
     def __init__(self, config: Path | dict, enable_motion: bool = False, step_limit: int = 100,
@@ -148,7 +171,7 @@ class FrankaEnv(gym.Env):
             raise ValueError('camera_calibration must use configured camera names')
         self.devices, self.cameras, self.coordinator = [], {}, None
         try:
-            self.arms = {name: _Arm(name, profile, enable_motion, self.devices)
+            self.arms = {name: _Arm(name, profile, enable_motion, self.devices, self.joint_count)
                          for name, profile in config['arms'].items()}
             if enable_motion and 'coordinator' in config:
                 self.coordinator = _driver(config['coordinator'], ('move_poses', 'stop'),
@@ -163,11 +186,12 @@ class FrankaEnv(gym.Env):
             raise
 
         box = lambda shape, low=-np.inf, high=np.inf, dtype=np.float64: spaces.Box(low, high, shape, dtype)
-        self.action_space = spaces.Dict({'arms': spaces.Dict({name: spaces.Dict(
+        self.action_space = _MotionSpace({'arms': spaces.Dict({name: spaces.Dict(
             {'pose': box((6,)), 'gripper': box((), 0., 1.)}) for name in self.arms})})
         self.observation_space = spaces.Dict({
-            'arms': spaces.Dict({name: spaces.Dict({'pose': box((6,)), 'joints': box((7,)), 'gripper': box((), 0., 1.)})
-                                 for name in self.arms}),
+            'arms': spaces.Dict({name: spaces.Dict({
+                'pose': box((6,)), 'joints': box((self.joint_count,)), 'gripper': box((), 0., 1.)})
+                for name in self.arms}),
             'cameras': spaces.Dict({name: spaces.Dict({
                 'rgb': box(camera['rgb'].shape, 0, 255, np.uint8),
                 **{key: box(np.shape(value)) for key, value in camera.items() if key != 'rgb'}})
@@ -217,11 +241,13 @@ class FrankaEnv(gym.Env):
             for name, (_, opening, _) in goals.items():
                 if opening is not None:
                     self.arms[name].gripper.set_gripper(opening)
+            # A failed read after dispatch must never become a retryable pre-motion refusal.
+            self.steps += 1
+            observation = self._observe()
         except BaseException as exc:
             self._halt()
             raise RuntimeError(f'Robot fault after motion: {exc}') from exc
-        self.steps += 1
-        return self._observe(), 0., False, self.steps >= self.step_limit, {}
+        return observation, 0., False, self.steps >= self.step_limit, {}
 
     def evaluate(self) -> dict:
         """There is no automatic success check on a real workstation; the operator judges the outcome."""
@@ -283,14 +309,14 @@ class FrankaEnv(gym.Env):
         return self._last
 
 
-if __name__ == '__main__':
+def check_station(env_cls, default_out: Path):
     import argparse
     parser = argparse.ArgumentParser(description='Read-only check: save each camera image, then print the measured '
                                                  'state and the station limits.')
     parser.add_argument('config', type=Path)
-    parser.add_argument('--out', type=Path, default=Path('runs/franka_check'))
+    parser.add_argument('--out', type=Path, default=default_out)
     cli = parser.parse_args()
-    env = FrankaEnv(cli.config)
+    env = env_cls(cli.config)
     try:
         observation, _ = env.reset()
         cli.out.mkdir(parents=True, exist_ok=True)
@@ -300,3 +326,7 @@ if __name__ == '__main__':
                          default=lambda x: np.round(x, 4).tolist(), indent=2))
     finally:
         env.close()
+
+
+if __name__ == '__main__':
+    check_station(FrankaEnv, Path('runs/franka_check'))
